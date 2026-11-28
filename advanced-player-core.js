@@ -57,7 +57,7 @@ function buildGame(box,points,pbp,{teamDna=false,observeLineups,observeShots}={}
  for(const side of ['local','road'])for(const r of box[side]?.players||[]){
   const p=r.player?.person||{},s=r.stats||{},id=pid(p.code);
   if(!id||!p.name)continue;
-  people[id]={id,name:p.name,teamCode:String(r.player?.club?.code||'').trim(),team:r.player?.club?.name||'',height:n(p.height),minutes:n(s.timePlayed)===null?null:n(s.timePlayed)/60,stats:s,shots:[],shotCoverage:false,lineups:[],lineupCoverage:false};
+  people[id]={id,name:p.name,teamCode:String(r.player?.club?.code||'').trim(),team:r.player?.club?.name||'',height:n(p.height),minutes:n(s.timePlayed)===null?null:n(s.timePlayed)/60,stats:s,shots:[],fieldShotCoverage:false,shotCoverage:false,lineups:[],lineupCoverage:false};
  }
  // A complete per-player shooting ledger must reconcile with the box score.
  const raw=Array.isArray(points?.Rows)?points.Rows:[],seen=new Set(),duplicates=new Set();
@@ -72,13 +72,16 @@ function buildGame(box,points,pbp,{teamDna=false,observeLineups,observeShots}={}
   p.shots.push({event:n(r.NUM_ANOT),type,points:shotTypes[type],made:type.endsWith('M'),x,y,fastbreak:flag('FASTBREAK'),secondChance:flag('SECOND_CHANCE'),offTurnover:flag('POINTS_OFF_TURNOVER')});
  }
  for(const p of Object.values(people)){
-  const s=p.stats,counts=[['2','fieldGoalsAttempted2','fieldGoalsMade2'],['3','fieldGoalsAttempted3','fieldGoalsMade3'],['FT','freeThrowsAttempted','freeThrowsMade']];
-  p.shotCoverage=raw.length>0&&!duplicates.has(p.id)&&counts.every(([prefix,a,m])=>n(s[a])!==null&&n(s[m])!==null&&p.shots.filter(r=>r.type.startsWith(prefix)).length===n(s[a])&&p.shots.filter(r=>r.type.startsWith(prefix)&&r.made).length===n(s[m]));
-  // Points may omit missed free throws. Verify field attempts and all made shots
-  // independently before deriving location and tagged scoring shares.
-  const verified=raw.length>0&&!duplicates.has(p.id)&&counts.every(([prefix,a,m])=>
-   n(s[m])!==null&&p.shots.filter(r=>r.type.startsWith(prefix)&&r.made).length===n(s[m])&&
-   (prefix==='FT'||(n(s[a])!==null&&p.shots.filter(r=>r.type.startsWith(prefix)).length===n(s[a]))));
+  const s=p.stats;
+  const matches=(prefix,attempted,made)=>{
+   const rows=p.shots.filter(r=>r.type.startsWith(prefix));
+   return rows.length===n(attempted)&&rows.filter(r=>r.made).length===n(made);
+  };
+  p.fieldShotCoverage=raw.length>0&&!duplicates.has(p.id)&&
+   matches('2',s.fieldGoalsAttempted2,s.fieldGoalsMade2)&&matches('3',s.fieldGoalsAttempted3,s.fieldGoalsMade3);
+  const freeThrows=p.shots.filter(r=>r.type.startsWith('FT'));
+  const verified=p.fieldShotCoverage&&freeThrows.filter(r=>r.made).length===n(s.freeThrowsMade);
+  p.shotCoverage=verified&&freeThrows.length===n(s.freeThrowsAttempted);
   if(verified){
    const field=p.shots.filter(r=>!r.type.startsWith('FT')),located=field.filter(r=>r.x!==null&&r.y!==null);
    const scoring=p.shots.filter(r=>r.made),points=sum(scoring,'points');
@@ -97,7 +100,7 @@ function buildGame(box,points,pbp,{teamDna=false,observeLineups,observeShots}={}
      offTurnover:marked('offTurnover')?.[0]??null};
    }
   }
-  if(!p.shotCoverage)p.shots=[];
+  if(!p.fieldShotCoverage)p.shots=[];
  }
  if(!pbp||pbp.Live!==false)return people;
  const teams={};
