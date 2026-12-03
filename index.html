@@ -2880,7 +2880,7 @@ function court(){
   const name=esc(player?.name||s.original.name);
   const media=player?identity(player):null;
   return `<article class="simCourtPlayer">
-   ${player?`<button type="button" class="simRemoveX" data-sim-remove="${i}" aria-label="הסר את ${name}">×</button>`:''}
+   ${player?`<button type="button" class="simRemoveX" data-sim-remove="${i}" aria-label="בחר מחליף עבור ${name}">×</button>`:''}
    ${player&&s.pos!=='coach'?window.PlayerAnalysis.control(player,`${media.media}<b class="simPlayerName"><bdi>${name}</bdi></b>`,'simCourtIdentity'):''}
    <button type="button" class="simPlayerAction" data-sim-slot="${i}" aria-label="${player?'מחליפים עבור':'בחר מחליף עבור'} ${name}">
     ${!player||s.pos==='coach'?`${media?.media||'<span class="simVacantIcon" aria-hidden="true">+</span>'}<b class="simPlayerName"><bdi>${player?name:'בחר מחליף'}</bdi></b>`:''}
@@ -2916,7 +2916,7 @@ function render(force=false){
  const free=money(balance(draft)),vacancies=draft.slots.filter(s=>!s.current).length;
  const cost=money(draft.slots.reduce((sum,s)=>sum+(s.current?.price||0),0));
  root.innerHTML=`<div class="simToolbar"><button type="button" id="simReset">התחל מחדש מהסגל שלי</button></div>
- <p class="simNote">לחיצה על שם או תמונה פותחת פרופיל. הכפתור ״החלף״ פותח את רשימת המחליפים, ו־＋ מאשר את ההחלפה בטיוטה.</p>
+ <p class="simNote">לחיצה על שם או תמונה פותחת פרופיל. לחיצה על × או ״החלף״ פותחת את רשימת המחליפים. לחיצה על ＋ מאשרת את ההחלפה בטיוטה.</p>
  ${draft.bank===null?'<p class="simBalanceNotice" role="status">יתרת הפנטזי טרם התקבלה בסנכרון. כרגע מוצג הקרדיט שהתפנה בהחלפות.</p>':'<p class="simNote">יתרה פנויה מהפנטזי: '+money(draft.bank)+' CR</p>'}
  <div class="simTotals">
   <div><b>${free}</b><small>${draft.bank===null?'קרדיט מהחלפות בלבד':'קרדיט פנוי עכשיו'}</small></div>
@@ -3072,7 +3072,14 @@ function refreshVisible(){
 try{
  const d=JSON.parse(localStorage.getItem(key)||'null');
  if(d&&(d.bank===null||(num(d.bank)!==null&&d.bank>=0))&&Array.isArray(d.slots)&&
-    d.slots.every(s=>s.original&&num(s.original.price)!==null&&(!s.current||num(s.current.price)!==null)&&['G','F','C','coach'].includes(s.pos)))draft=d;
+    d.slots.every(s=>s.original&&num(s.original.price)!==null&&(!s.current||num(s.current.price)!==null)&&['G','F','C','coach'].includes(s.pos))){
+  draft=d;
+  const vacancies=draft.slots.filter(s=>!s.current);
+  if(vacancies.length){
+   vacancies.forEach(s=>{s.current={...s.original}});
+   persist();
+  }
+ }
 }catch{}
 let lastSyncedRoster;
 document.addEventListener('fantasy-roster-updated',()=>{
@@ -3091,18 +3098,8 @@ root.addEventListener('click',e=>{
  if(e.target===dialog){dialog.close();return}
  if(e.target.closest('#simBack')){paintCandidates();dialog.querySelector('#simSort').focus();return}
  if(e.target.closest('#simReset')){render(true);return}
- const remove=e.target.closest('[data-sim-remove]');
- if(remove){
-  const index=Number(remove.dataset.simRemove);
-  draft.slots[index].current=null;
-  persist();
-  render();
-  root.querySelector(`[data-sim-slot="${index}"]`).focus();
-  openPicker(index);
-  return;
- }
- const slot=e.target.closest('[data-sim-slot]');
- if(slot){openPicker(Number(slot.dataset.simSlot));return}
+ const slot=e.target.closest('[data-sim-remove],[data-sim-slot]');
+ if(slot){openPicker(Number(slot.dataset.simRemove??slot.dataset.simSlot));return}
  const details=e.target.closest('[data-sim-details]');
  if(details){
   const p=candidatePool().find(p=>p.name===details.dataset.simDetails);
