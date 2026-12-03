@@ -5,8 +5,9 @@
   const historyButton = document.getElementById('squadOrigin');
   const status = document.getElementById('squadSyncStatus');
   const tabs = document.getElementById('teamView');
-  let current, previous, preview = false, pending;
+  let current, previous, preview = false, pending, queuedManual;
   let directRetry = 0;
+  let syncProblem = '';
   const readStorage = (key, store = 'localStorage') => {
     try { return window[store].getItem(key); } catch { return null; }
   };
@@ -16,7 +17,11 @@
       signal: AbortSignal.timeout(12000),
       ...(token ? {headers: {Authorization: 'Bearer ' + token}} : {})
     });
-    if (!response.ok) throw new Error('Roster HTTP ' + response.status);
+    if (!response.ok) {
+      const error = new Error('Roster HTTP ' + response.status);
+      error.status = response.status;
+      throw error;
+    }
     return response.json();
   };
   const resolveNames = (names, pool) => {
@@ -66,22 +71,43 @@
     return matches.length === 1 ? playerName(matches[0]) || null : null;
   }
 
+  async function connectedTeam(token) {
+    const payload = await read(api + '/user/fantasy-teams?league=10&game_mode=1', token);
+    const teams = Array.isArray(payload.data) ? payload.data : [];
+    const selected = teams.length === 1 ? teams[0] : null;
+    if (!(Number(selected?.id) > 0)) {
+      const error = new Error('Choose a Fantasy team');
+      error.chooseTeam = true;
+      throw error;
+    }
+    return String(selected.id);
+  }
+
   async function connectedRoster(teamId, token) {
     const config = await read(api + '/leagues/10/config');
     const league = config.data || config;
-    const md = league.current_matchday;
+    const md = league.current_matchday || config.current_matchday || league.matchday || config.matchday;
     if (!(Number(md?.id) > 0)) throw new Error('Missing Fantasy matchday');
     async function load(day, historical) {
       const path = api + '/fantasy-teams/' + teamId + '/matchdays/' + Number(day.id) + '/roster';
+      let failure;
       for (const url of historical ? [path] : [path + '/preview', path]) {
-        const data = (await read(url, token).catch(() => null))?.data;
-        const names = data?.players?.map(playerName).filter(Boolean);
-        if (!names?.length) continue;
+        let data;
+        try {
+          const payload = await read(url, token);
+          data = payload.data || payload;
+        } catch (error) {
+          if (!failure || error.status === 401 || error.status === 403) failure = error;
+          continue;
+        }
+        const names = Array.isArray(data.players) ? data.players.map(playerName).filter(Boolean) : [];
+        if (names.length !== 11 || new Set(names).size !== 11) continue;
         const balance = ['available_credits','remaining_credits','credits_remaining','credits_available','remaining_budget']
           .map(key => data[key]).find(v => v != null && v !== '' && typeof v !== 'boolean' && Number.isFinite(Number(v)) && Number(v) >= 0);
         return {team_id:teamId, matchday_id:Number(day.id), matchday_number:Number(day.number),
           players:names, captain:captainName(data), available_credits:balance == null ? null : Number(balance), updated_at:new Date().toISOString()};
       }
+      if (!historical && failure) throw failure;
       return null;
     }
     const result = await load(md, false);
@@ -111,6 +137,21 @@
       : current ? 'סגל אמת · מחזור ' + current.matchday_number + ' · עודכן ב־' +
         new Date(current.updated_at).toLocaleTimeString('he-IL', {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})
       : 'ממתין לסנכרון עם Fantasy';
+    if (!preview && syncProblem) {
+      const messages = {
+        disconnected: 'כדי לרענן מיורוליג, יש לחבר את חשבון ה־Fantasy.',
+        expired: 'החיבור ל־Fantasy נדחה. יש לחבר את החשבון מחדש.',
+        chooseTeam: 'כדי לרענן מיורוליג, יש לבחור קבוצה בחשבון ה־Fantasy.',
+        unavailable: 'הרענון מיורוליג נכשל כרגע. אפשר לנסות שוב.'
+      };
+      status.textContent += ' · ' + messages[syncProblem];
+      if (syncProblem !== 'unavailable') {
+        const link = document.createElement('a');
+        link.href = './connect.html';
+        link.textContent = 'חיבור ל־Fantasy';
+        status.append(' ', link);
+      }
+    }
   }
 
   function apply(roster, force = false) {
@@ -152,20 +193,37 @@
   }
 
   function refresh(force = false) {
-    if (pending) return pending;
-    const team = readStorage('efa2_fantasy_team_id');
+    if (pending) {
+      if (!force || pending.force) return pending.result;
+      queuedManual ??= pending.result.then(() => {
+        queuedManual = null;
+        return refresh(true);
+      });
+      return queuedManual;
+    }
+    let team = readStorage('efa2_fantasy_team_id');
     const token = readStorage('efa_fantasy_token') || readStorage('efa_fantasy_token', 'sessionStorage');
-    pending = (async () => {
+    const result = (async () => {
       syncButton.disabled = true;
       try {
         let roster;
-        if (/^\d+$/.test(team || '') && token && (force || Date.now() >= directRetry)) {
-          roster = await connectedRoster(team, token).catch(() => {
+        if (token && (force || Date.now() >= directRetry)) {
+          try {
+            if (!/^\d+$/.test(team || '')) team = await connectedTeam(token);
+            roster = await connectedRoster(team, token);
+            try { localStorage.setItem('efa2_fantasy_team_id', team); } catch {}
+          } catch (error) {
             directRetry = Date.now() + 5 * 60 * 1000;
-            return null;
-          });
-        }
-        if (!valid(roster)) {
+            syncProblem = error.chooseTeam ? 'chooseTeam'
+              : error.status === 401 || error.status === 403 ? 'expired' : 'unavailable';
+          }
+        } else if (force && !token) syncProblem = 'disconnected';
+
+        const live = valid(roster);
+        if (live) {
+          directRetry = 0;
+          syncProblem = '';
+        } else {
           const published = await read('./data/roster.json?t=' + Date.now());
           if (!team || String(published.team_id) === team) roster = published;
           else {
@@ -175,22 +233,30 @@
           }
         }
         if (!valid(roster)) throw new Error('No roster for the selected team');
-        if (current && String(current.team_id) === String(roster.team_id) &&
-            Date.parse(current.updated_at) > Date.parse(roster.updated_at)) {
+        if (!live && current && String(current.team_id) === String(roster.team_id) &&
+            Date.parse(current.updated_at) >= Date.parse(roster.updated_at)) {
           const fallback = roster.previous;
           const usableHistory = !current.previous && fallback?.matchday_number <= current.matchday_number &&
             (!current.completed_matchday_id || Number(fallback.matchday_id) === current.completed_matchday_id);
-          apply(usableHistory ? {...current, previous:fallback} : current, force);
-        } else apply(roster, force);
-        return true;
+          if (usableHistory) apply({...current, previous:fallback});
+          else paint();
+        } else {
+          const returnToCurrent = force && live && preview;
+          if (returnToCurrent) preview = false;
+          apply(roster, force && live);
+          if (returnToCurrent) renderTeam();
+        }
+        return live || !force;
       } catch {
-        if (!preview) status.textContent = 'הסגל לא התרענן כרגע. אפשר לנסות שוב.';
+        syncProblem ||= 'unavailable';
+        paint();
         return false;
       } finally {
         syncButton.disabled = false;
       }
     })().finally(() => { pending = null; });
-    return pending;
+    pending = {force, result};
+    return result;
   }
 
   syncButton.addEventListener('click', () => void refresh(true));
@@ -221,5 +287,11 @@
   window.addEventListener('pageshow', () => void refresh());
   setInterval(() => { if (!document.hidden) void refresh(); }, 60 * 1000);
   document.addEventListener('fantasy-live-updated', () => void refresh());
-  void refresh();
+  const url = new URL(window.location.href);
+  const refreshAll = /^\d+$/.test(url.searchParams.get('refresh') || '');
+  if (refreshAll) {
+    url.searchParams.delete('refresh');
+    window.history.replaceState(window.history.state, '', url);
+  }
+  void refresh(refreshAll);
 })();

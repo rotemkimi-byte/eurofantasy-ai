@@ -127,8 +127,13 @@ async function connect(){
     const md=await resolveMatchday();
     const teams=await api('/user/fantasy-teams?league=10&game_mode=1');
     const arr=Array.isArray(teams?.data)?teams.data:[];
-    if($('remember').checked) localStorage.setItem('efa_fantasy_token',currentToken);
-    else sessionStorage.setItem('efa_fantasy_token',currentToken);
+    if($('remember').checked){
+      localStorage.setItem('efa_fantasy_token',currentToken);
+      sessionStorage.removeItem('efa_fantasy_token');
+    }else{
+      sessionStorage.setItem('efa_fantasy_token',currentToken);
+      localStorage.removeItem('efa_fantasy_token');
+    }
     $('syncPlayers').disabled=false;
     $('loadTeams').disabled=false;
     setStatus('status',`החיבור הצליח ✓\nמחזור נוכחי: ${md.number||'?'}\nנמצאו ${arr.length} קבוצות בחשבון.`,'ok');
