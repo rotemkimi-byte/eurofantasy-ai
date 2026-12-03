@@ -2,6 +2,9 @@ name: EuroFantasy scheduled roster-sync
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/scheduled-roster-sync.yml']
   schedule:
     - cron: '3-58/5 * * * *'
 
