@@ -188,7 +188,7 @@ html[data-theme="light"] .audit-compact .miss,html[data-theme="light"] .ac-value
 html[data-theme="light"] .ac-row summary,html[data-theme="light"] .ac-method summary{color:var(--blue)}
 </style><style>.weakHelp{font-size:12px;line-height:1.65}.weakControls{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}.weakControls label{min-width:0}.weakCard{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:12px}.weakCard h4{font-size:20px;margin:6px 0;overflow-wrap:anywhere}.weakCard .sectionHead>div{min-width:0}.weakCard .sectionHead>div>small{font-size:10px}.weakScore{text-align:center;flex:0 0 110px}.weakScore>b{display:block;font-size:29px;color:var(--accent);direction:ltr}.weakScore>small{font-size:10px}.weakMeta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:12px 0}.weakMeta>span{border:1px solid var(--line);border-radius:8px;padding:5px}.weakPositions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.weakPositions>div{text-align:center;padding:10px 3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.weakPositions b{color:var(--blue);font-size:14px}.weakPositions strong{display:block;font-size:22px;margin:5px 0;direction:ltr}.weakPositions small{display:block;font-size:9px;line-height:1.6}.weakPositions .weakSelected{border-color:var(--accent)}.weakDetails{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.weakCard .weakPlayersTitle{font-size:16px;color:var(--blue);margin:0 0 5px}.weakPosBadge{display:inline-block;padding:1px 5px;background:var(--card);border:1px solid var(--line);border-radius:5px;color:var(--blue);font-weight:800}.weakPerformances{max-height:420px;overflow:auto}.weakPerformance{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.weakPerformance small{display:block;font-size:10px;line-height:1.6;margin-top:4px}.weakPlayer{padding:0;background:transparent;color:var(--text);text-align:right;font-size:14px;overflow-wrap:anywhere;line-height:1.4}.weakPerformance>div:last-child{text-align:left;white-space:nowrap}.weakPerformance>div:last-child>b{color:var(--accent);font-size:20px}@media(max-width:600px){.weakControls{grid-template-columns:1fr 1fr}.weakControls button{grid-column:1/-1}.weakCard{padding:12px}.weakScore{flex-basis:95px}.weakScore>b{font-size:26px}.weakCard h4{font-size:18px}}</style><style>
 [hidden]{display:none!important}.rr-price{display:inline-flex;flex-direction:column;gap:4px;text-align:left;direction:ltr;white-space:nowrap}.rr-price>span{font-weight:800;color:var(--accent)}.rr-price small{font-size:10px}.rr-price .rr-delta{font-size:11px;font-weight:600}.marketTable td:nth-child(2):has(.rr-price)::after{content:none}.rr-toggle{display:flex;gap:8px;margin:0 0 16px}.rr-toggle button{background:var(--card2);color:var(--muted);border:1px solid var(--line)}.rr-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}.rr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}.rr-name{padding:0;background:none;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}.rr-name small{display:block;font-size:11px;margin-top:5px}.rr-card>p{grid-column:1/-1;font-size:12px;margin:0}.rr-metrics,.rr-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}.rr-metrics{grid-column:1/-1}.rr-metrics>div,.rr-summary>div{background:var(--card);border-radius:9px;padding:10px 4px}.rr-metrics b,.rr-summary b{display:block;font-size:21px}.rr-metrics small,.rr-summary small{font-size:10px;display:block;margin-top:5px}.rr-summary{margin:14px 0}.rr-note{font-size:12px;line-height:1.65}@media(max-width:780px){.rr-list{grid-template-columns:1fr}}
-</style><link rel="stylesheet" href="./squad-layout.css?v=3"><link rel="stylesheet" href="./round-lab.css?v=2"><link rel="stylesheet" href="./usage.css?v=market-player-tools-1"><link rel="stylesheet" href="./player-analysis.css?v=stat-visuals-1"><link rel="stylesheet" href="./defense.css?v=statistics-1"><link rel="stylesheet" href="./team-metrics.css?v=4"><style>#market>.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.clubPlayer>.squadJersey{width:65px;height:72px;margin:auto}@media(max-width:780px){#market>.filters{grid-template-columns:1fr 1fr}}</style><style>
+</style><link rel="stylesheet" href="./squad-layout.css?v=saved-lineup-1"><link rel="stylesheet" href="./round-lab.css?v=2"><link rel="stylesheet" href="./usage.css?v=market-player-tools-1"><link rel="stylesheet" href="./player-analysis.css?v=stat-visuals-1"><link rel="stylesheet" href="./defense.css?v=statistics-1"><link rel="stylesheet" href="./team-metrics.css?v=4"><style>#market>.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.clubPlayer>.squadJersey{width:65px;height:72px;margin:auto}@media(max-width:780px){#market>.filters{grid-template-columns:1fr 1fr}}</style><style>
 .absenceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:16px}.absenceClub{background:var(--card2);border:1px solid var(--line);border-radius:18px;overflow:hidden}.absenceClub h4{margin:0;padding:16px;background:#172d49;color:#fff;font-size:20px}.absenceMissing{padding:12px;border-bottom:1px solid var(--line)}.absenceMissing button[data-absence-player]{display:block;text-align:right;background:transparent;color:var(--text);padding:5px 0;font-size:14px}.absenceMissing small{display:block;color:var(--muted);font-size:11px;margin:4px 0 10px}.absencePick{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:14px;border-bottom:1px solid var(--line)}.absencePick .squadJersey{width:48px;height:60px}.absencePick button[data-absence-player]{background:transparent;color:var(--text);padding:0;text-align:right;font-size:16px}.absencePick p{font-size:12px;line-height:1.6;margin:6px 0;color:var(--muted)}.absenceMetrics{display:flex;flex-wrap:wrap;gap:7px}.absenceMetrics span{background:#087e6014;border:1px solid #087e6055;padding:7px;border-radius:8px;font-size:12px}.absenceMetrics b{display:block;font-size:18px}.absenceEmpty{padding:16px;line-height:1.7}
 </style><link rel="stylesheet" href="./advanced-player-tools.css?v=shot-list-button-1">
 </head>
@@ -649,10 +649,20 @@ let squadPreferences;try{squadPreferences=JSON.parse(localStorage.getItem(SQUAD_
 if(!squadPreferences||typeof squadPreferences!=='object'||Array.isArray(squadPreferences))squadPreferences={};
 function squadSave(){cacheValue(SQUAD_KEY,JSON.stringify(squadPreferences))}
 const SQUAD_SLOTS=[['C','סנטר'],['F','פורוורד 1'],['F','פורוורד 2'],['G','גארד 1'],['G','גארד 2'],['*','שחקן שישי']];
-function squadArrangement(selected, preferences=squadPreferences){
- const used=new Set(),slots=SQUAD_SLOTS.map(([pos],i)=>{const p=selected.find(p=>p.name===preferences.slots?.[i]&&(pos==='*'||p.pos===pos)&&!used.has(p.name));if(p)used.add(p.name);return p||null});
- slots.forEach((p,i)=>{if(p)return;const pos=SQUAD_SLOTS[i][0];const next=selected.find(p=>!used.has(p.name)&&(pos==='*'||p.pos===pos));if(next){slots[i]=next;used.add(next.name)}});
- return {slots,bench:selected.filter(p=>!used.has(p.name))};
+function squadArrangement(selected, preferences=squadPreferences, official=window.SquadRoster?.lineup()){
+ const byName=new Map(selected.map(p=>[p.name,p]));
+ const localRoles=official&&preferences.lineupKey===official.key;
+ if(official&&!localRoles){
+  const slots=official.names.slice(0,6).map(name=>byName.get(name)||null);
+  const bench=official.names.slice(6).map(name=>byName.get(name)).filter(Boolean);
+  const positions=slots.map((p,i)=>i===5?'*':p?.pos||'*');
+  return {slots,bench,positions,official};
+ }
+ const positions=(localRoles||!official)&&preferences.positions?.length===6
+  ?preferences.positions:SQUAD_SLOTS.map(([pos])=>pos);
+ const used=new Set(),slots=positions.map((pos,i)=>{const p=byName.get(preferences.slots?.[i]);if(p&&(pos==='*'||p.pos===pos)&&!used.has(p.name)){used.add(p.name);return p}return null});
+ slots.forEach((p,i)=>{if(p)return;const pos=positions[i];const next=selected.find(p=>!used.has(p.name)&&(pos==='*'||p.pos===pos));if(next){slots[i]=next;used.add(next.name)}});
+ return {slots,bench:selected.filter(p=>!used.has(p.name)),positions,official};
 }
 // Club identity colours; these icons do not predict the kit worn in a specific game.
 const TEAM_KITS={
@@ -697,6 +707,13 @@ function squadOpponentFor(p,match){
  }
  return {team,rival:null};
 }
+function squadCourtRows(slots,positions,card){
+ const starters=slots.slice(0,5);
+ const rows=['C','F','G'].map(pos=>starters.map((p,i)=>({p,i})).filter(({p,i})=>(p?.pos||positions[i])===pos));
+ const unplaced=starters.map((p,i)=>({p,i})).filter(({p,i})=>!['C','F','G'].includes(p?.pos||positions[i]));
+ if(unplaced.length)rows.push(unplaced);
+ return rows.filter(row=>row.length).map(row=>`<div class="squadCourtRow squadRow${row.length}">${row.map(({p,i})=>card(p,i)).join('')}</div>`).join('');
+}
 function renderTeam(){
  const historical=window.SquadRoster?.preview();
  const roster=historical?window.SquadRoster.resolveNames(historical.players,players):myTeam;
@@ -704,9 +721,15 @@ function renderTeam(){
  const root=document.getElementById('teamCards');root.classList.add('squadBoard');root.classList.remove('grid2');
  const cost=selected.reduce((s,p)=>s+Number(p.price||0),0),proj=selected.reduce((s,p)=>s+Number(model(p).expected||0),0);
  document.getElementById('teamCost').textContent=n1(cost);document.getElementById('teamProj').textContent=n1(proj);
- const {slots,bench}=squadArrangement(basket,historical?{}:squadPreferences);
- const captain=historical?null:basket.find(p=>p.name===squadPreferences.captain)||[...basket].filter(p=>p.status!=='out').sort((a,b)=>model(b).expected-model(a).expected)[0];
+ const {slots,bench,positions,official}=squadArrangement(basket,historical?{}:squadPreferences,
+  window.SquadRoster?.lineup(historical));
+ const localRoles=official&&squadPreferences.lineupKey===official.key&&!historical;
+ const explicitCaptain=official?(localRoles?squadPreferences.captain:official.captain):squadPreferences.captain;
+ const captain=slots.slice(0,5).find(p=>p&&p.name===explicitCaptain)||
+  (!official&&!historical?[...slots.slice(0,5)].filter(p=>p&&p.status!=='out').sort((a,b)=>model(b).expected-model(a).expected)[0]:null);
  const optimizing=root.classList.contains('squadOptimizing');
+ const compact=!optimizing&&!historical;
+ root.classList.toggle('squadCompactLineup',compact);
  const signed=v=>v==null||!Number.isFinite(Number(v))?'—':`${Number(v)>0?'+':''}${Number(v).toFixed(1)}`;
  const managed=new Set([...document.querySelectorAll('#teamCards .squadRosterTools .squadActions[open] [data-role]')].map(el=>el.dataset.role));
  const managerOpen=root.querySelector('.squadRosterTools')?.open;
@@ -714,19 +737,37 @@ function renderTeam(){
   if(!p)return `<div class="squadEmpty"><span>${slot<5?SQUAD_SLOTS[slot][1]:'שחקן שישי'}</span><small>מקום פנוי</small></div>`;
   const x=model(p),isCaptain=captain?.name===p.name;
   const panel='squad-panel-'+basket.indexOf(p);
+  if(compact)return `<article class="squadPlayer squadLineupPlayer" data-player="${esc(p.name)}">
+   ${isCaptain?'<span class="squadCaptain" aria-label="קפטן" title="קפטן">C</span>':''}
+   <button type="button" class="squadOpen squadLineupIdentity" data-details="${esc(p.name)}" ${window.PlayerAnalysis.attrs(p)} aria-label="פרטים מלאים: ${esc(p.name)}">
+    ${squadJersey(p)}<span class="squadLineupName"><bdi>${esc(p.name)}</bdi> <small>${esc(p.pos)}</small></span>
+   </button>
+   <div class="squadLineupMetrics"><b><span data-squad-price="${esc(p.name)}">${clubNumber(p.price)}</span><small>קרדיט</small></b><b>${clubNumber(x.expected)}<small>PIR צפוי</small></b></div>
+   ${window.SquadOptimizer?.fixtureLine(p)||''}
+   ${['out','questionable'].includes(p.status)?'<span class="squadLineupStatus '+statusClass(p.status)+'">'+statusText(p.status)+'</span>':''}
+   ${window.SquadOptimizer?.controls(panel,false)||''}
+  </article>`;
   return `<article class="squadPlayer" data-player="${esc(p.name)}"><section class="squadOwnCard">${isCaptain?'<span class="squadCaptain" title="קפטן">C</span>':''}<button class="squadOpen squadIdentity" data-details="${esc(p.name)}" ${window.PlayerAnalysis.attrs(p)} aria-label="פרטים מלאים: ${esc(p.name)}">${squadJersey(p)}<span class="squadIdentityText"><span class="squadName"><bdi>${esc(p.name)}</bdi> <small>${esc(p.pos)}</small></span><span class="squadClub"><bdi>${esc(canonicalTeam(p.team)||'קבוצה לא זמינה')}</bdi></span></span></button>
   ${window.SquadOptimizer?.fixtureLine(p)||''}<div class="squadInfo">${physicalLine(p,true)}<div class="squadTop"><b><span data-squad-price="${esc(p.name)}">${clubNumber(p.price)}</span><small>קרדיט כעת</small></b><b>${clubNumber(x.expected)}<small>PIR צפוי</small></b></div><div class="squadStatus ${statusClass(p.status)}">${statusText(p.status)}</div>
   ${window.SquadOptimizer?.controls(panel,optimizing)||''}
   ${window.SquadOptimizer?.rivalPreview(p)||''}</div></section></article>`;
+ };
+ const positionNames={C:'סנטר',F:'פורוורד',G:'גארד','*':'שחקן'};
+ const roleOptions=positions.map((pos,i)=>[pos,i===5?'שחקן שישי':positionNames[pos]+' '+(positions.slice(0,i).filter(p=>p===pos).length+1)]);
+ const saveRoles=()=>{
+  squadPreferences.slots=slots.map(p=>p?.name||null);
+  squadPreferences.positions=positions;
+  squadPreferences.lineupKey=official?.key||null;
+  squadPreferences.captain=captain?.name||null;
  };
  const rosterTools=basket.map(p=>{
   const slot=slots.indexOf(p),isCaptain=captain?.name===p.name;
   const creditChange=`<div class="squadCreditChange"><span>שינוי קרדיט</span><b data-squad-credit="${esc(p.name)}" dir="ltr">${window.RoundReviewUI?signed(window.RoundReviewUI.delta(p)):'—'}</b></div>`;
   return `<details class="squadActions"${managed.has(p.name)?' open':''}><summary><bdi>${esc(p.name)}</bdi>${isCaptain?' · קפטן':''}</summary>
    ${creditChange}<label>תפקיד<select data-role="${esc(p.name)}">
-    ${SQUAD_SLOTS.map(([pos,label],i)=>(pos==='*'||p.pos===pos)?`<option value="${i}" ${slot===i?'selected':''}>${label}</option>`:'').join('')}
+    ${roleOptions.map(([pos,label],i)=>(pos==='*'||p.pos===pos)?`<option value="${i}" ${slot===i?'selected':''}>${label}</option>`:'').join('')}
     <option value="bench" ${slot<0?'selected':''}>ספסל</option></select></label>
-    <button class="squadCaptainAction" data-captain="${esc(p.name)}">${isCaptain?'קפטן נבחר':'בחר כקפטן'}</button>
+    ${slot>=0&&slot<5?`<button class="squadCaptainAction" data-captain="${esc(p.name)}">${isCaptain?'קפטן נבחר':'בחר כקפטן'}</button>`:''}
     <button type="button" class="secondary squadRemoveAction" data-remove="${esc(p.name)}" aria-label="הסר את ${esc(p.name)} מהסגל">הסר מהסגל</button></details>`;
  }).join('');
  const coachName=historical?window.SquadRoster.resolveNames(historical.players,COACHES).find(n=>COACHES.some(c=>c.name===n)):squadPreferences.coach;
@@ -745,14 +786,13 @@ function renderTeam(){
    <span><bdi>${esc(coach.team)}</bdi> · מול <bdi>${esc(coachMatch?.opponent||'—')}</bdi></span>
    <span>ניצחון ${coachMatch?pct(coachMatch.winProb):'—'}</span>
    ${window.SquadOptimizer?.controls('squad-coach-matchup',false)||''}</div>`:''}</div>`;
+ const courtRows=squadCourtRows(slots,positions,card);
  root.innerHTML=`<div class="squadCourt"><div class="squadCourtLines" aria-hidden="true"></div>
-  <div class="squadCourtRow squadCenter">${card(slots[0],0)}</div>
-  <div class="squadCourtRow">${card(slots[1],1)}${card(slots[2],2)}</div>
-  <div class="squadCourtRow">${card(slots[3],3)}${card(slots[4],4)}</div>
+  ${courtRows}
   <div class="squadLower"><section class="squadReserve"><h4>ספסל <small>FPT 50%</small></h4>
    <div class="squadBenchGrid">${bench.map(p=>card(p,'bench')).join('')||'<p class="squadCoachEmpty">אין שחקני ספסל</p>'}</div></section>
    <section class="squadSixth"><h4>שחקן שישי <small>FPT 100%</small></h4>${card(slots[5],5)}<h4>מאמן</h4>${coachHtml}</section></div>
-  ${historical?'<p class="squadFootnote">מיקום במגרש להמחשה · מחירים ותחזיות לפי המחזור הקרוב</p>':''}
+  ${historical?'<p class="squadFootnote">מחירים ותחזיות לפי המחזור הקרוב</p>':''}
   ${missing.length?'<p class="squadFootnote">בסגל המקורי · ללא כרטיס בשוק הנוכחי: '+missing.map(n=>'<bdi>'+esc(n)+'</bdi>').join(', ')+'</p>':''}
   ${!historical&&rosterTools?`<details class="squadRosterTools"${managerOpen?' open':''}><summary>הרכב וקפטן</summary>${rosterTools}</details>`:''}
   <p class="squadFootnote">לחץ על הגופייה לפרטי השחקן. ההרכב והקפטן נשמרים במכשיר. התחזיות הן אומדן. עלות מאמן ${coach?clubNumber(coach.price):'—'} · סך עלות כולל מאמן ${clubNumber(cost+Number(coach?.price||0))}</p></div>`;
@@ -760,18 +800,18 @@ function renderTeam(){
  root.onclick=e=>{
   const remove=e.target.closest('[data-remove]');if(remove){toggle(remove.dataset.remove);return}
   const detail=e.target.closest('[data-details]');if(detail){window.PlayerAnalysis.open(detail.dataset.details);return}
-  const cap=e.target.closest('[data-captain]');if(cap){squadPreferences.captain=cap.dataset.captain;squadSave();renderTeam();return}
+  const cap=e.target.closest('[data-captain]');if(cap){saveRoles();squadPreferences.captain=cap.dataset.captain;squadSave();renderTeam();return}
   if(!e.target.closest('button,select,summary,details,label')){const player=e.target.closest('.squadPlayer');if(player)showPlayer(player.dataset.player)}
  };
  root.onchange=e=>{
   if(e.target.id==='squadCoachSelect'){squadPreferences.coach=e.target.value;squadSave();renderTeam();return}
   const name=e.target.dataset.role;if(!name)return;const value=e.target.value;
-  squadPreferences.slots=slots.map(p=>p?.name||null);const old=slots.findIndex(p=>p?.name===name);
+  saveRoles();const old=slots.findIndex(p=>p?.name===name);
   if(value==='bench'){
-   if(old>=0){const pos=SQUAD_SLOTS[old][0],replacement=bench.find(p=>pos==='*'||p.pos===pos);if(!replacement){renderTeam();return}squadPreferences.slots[old]=replacement.name}
+   if(old>=0){const pos=positions[old],replacement=bench.find(p=>pos==='*'||p.pos===pos);if(!replacement){renderTeam();return}squadPreferences.slots[old]=replacement.name}
   }else{
    const target=Number(value),displaced=slots[target];squadPreferences.slots[target]=name;
-   if(old>=0){const oldPos=SQUAD_SLOTS[old][0];squadPreferences.slots[old]=displaced&&(oldPos==='*'||displaced.pos===oldPos)?displaced.name:null}
+   if(old>=0){const oldPos=positions[old];squadPreferences.slots[old]=displaced&&(oldPos==='*'||displaced.pos===oldPos)?displaced.name:null}
   }
   squadSave();renderTeam();
  };
@@ -1163,7 +1203,7 @@ for(const id of ['clubSelect','clubSort','clubView'])document.getElementById(id)
 renderAll();
 if(!last || Date.now()-new Date(last).getTime()>6*3600*1000)syncOfficial();
 </script>
-<script src="./live.js?v=roster-refresh-1"></script><script src="./roster-live.js?v=3"></script><script src="./position-matchups.js?v=position-defense-2"></script><script>
+<script src="./live.js?v=roster-refresh-1"></script><script src="./roster-live.js?v=saved-lineup-1"></script><script src="./position-matchups.js?v=position-defense-2"></script><script>
 (async () => {
   try {
     const response = await fetch(
@@ -2523,7 +2563,7 @@ $('weakReload').onclick=()=>void load(true);
 document.querySelector('[data-tab="pirWeakness"]').addEventListener('click',()=>void load());
 })();
 
-</script><script src="./round-review.js?v=scouting-1"></script><script src="./round-lab.js?v=scouting-1"></script>
+</script><script src="./round-review.js?v=saved-lineup-1"></script><script src="./round-lab.js?v=scouting-1"></script>
 <script>
 // In this RTL navigation, the last buttons appear at the far left.
 for (const id of ['data', 'learning']) {
@@ -3203,5 +3243,5 @@ html.ef-redesign[data-theme=light] #playerMatchups .pmModes button[aria-pressed=
 .pmHistoryControls{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .pmHistoryControls label,.pmHistoryControls select{min-width:0}
 .pmHistoryControls select{width:100%}
-</style><script src="./player-matchup-history.js?v=statistics-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./squad-matchup.js?v=position-defense-2"></script><link rel="stylesheet" href="./squad-history.css?v=detail-close-1"><script src="./squad-history-core.js?v=coach-1"></script><script src="./squad-history.js?v=coach-results-1"></script><script src="./squad-optimizer.js?v=coach-1"></script><link rel="stylesheet" href="./fantasy-compact.css?v=statistics-1"><link rel="stylesheet" href="./control-design.css?v=solid-focus-1"><link rel="stylesheet" href="./player-statistics.css?v=2"><script src="./learning-model-version.js"></script><script src="./learning.js"></script></body></html>
+</style><script src="./player-matchup-history.js?v=statistics-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./squad-matchup.js?v=position-defense-2"></script><link rel="stylesheet" href="./squad-history.css?v=detail-close-1"><script src="./squad-history-core.js?v=coach-1"></script><script src="./squad-history.js?v=coach-results-1"></script><script src="./squad-optimizer.js?v=saved-lineup-1"></script><link rel="stylesheet" href="./fantasy-compact.css?v=statistics-1"><link rel="stylesheet" href="./control-design.css?v=solid-focus-1"><link rel="stylesheet" href="./player-statistics.css?v=2"><script src="./learning-model-version.js"></script><script src="./learning.js"></script></body></html>
 

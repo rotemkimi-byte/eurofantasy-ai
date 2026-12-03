@@ -199,9 +199,11 @@ function replace(candidate) {
     paint();
     return;
   }
-  const {slots} = squadArrangement(myTeam.map(n => players.find(q => q.name === n))
+  const {slots,positions,official} = squadArrangement(myTeam.map(n => players.find(q => q.name === n))
     .filter(q => q && ['G','F','C'].includes(q.pos)));
   squadPreferences.slots = slots.map(q => q?.name === p.name ? candidate : q?.name || null);
+  squadPreferences.positions = positions;
+  if (official && squadPreferences.lineupKey !== official.key) squadPreferences.captain = official.captain;
   if (squadPreferences.captain === p.name) squadPreferences.captain = candidate;
   myTeam = myTeam.map(n => n === p.name ? candidate : n);
   const synced = cachedValue('efa2_roster_snapshot',null);

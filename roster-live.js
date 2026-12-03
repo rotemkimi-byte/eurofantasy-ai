@@ -29,11 +29,41 @@
     coach: () => current?.coach,
     current: () => current,
     refresh,
+    lineup,
     resolveNames
   };
 
   function valid(roster) {
     return Number(roster?.team_id) > 0 && Array.isArray(roster.players) && roster.players.length > 0;
+  }
+
+  function lineupKey(roster) {
+    return JSON.stringify([roster.team_id, roster.matchday_id, roster.players, roster.captain ?? null]);
+  }
+
+  function lineup(historical) {
+    const roster = historical || current;
+    if (!roster || (!historical && JSON.stringify(myTeam) !== JSON.stringify(current.names))) return null;
+    const names = resolveNames(roster.players, players);
+    if (roster.players.length !== 11 || new Set(names).size !== 11) return null;
+    return {
+      key: lineupKey(roster),
+      names: names.slice(0, 10),
+      captain: roster.captain ? resolveNames([roster.captain], players)[0] : null
+    };
+  }
+
+  function playerName(p) {
+    return [p.first_name, p.last_name].filter(Boolean).join(' ').trim() || p.name || p.label;
+  }
+
+  function captainName(data) {
+    const named = data.players.filter(p => [true, 1, '1'].includes(p.is_captain) ||
+      [true, 1, '1'].includes(p.captain));
+    if (named.length === 1) return playerName(named[0]) || null;
+    if (named.length || !/^\d+$/.test(String(data.captain_id ?? ''))) return null;
+    const matches = data.players.filter(p => [p.player_id, p.id].some(id => String(id) === String(data.captain_id)));
+    return matches.length === 1 ? playerName(matches[0]) || null : null;
   }
 
   async function connectedRoster(teamId, token) {
@@ -45,12 +75,12 @@
       const path = api + '/fantasy-teams/' + teamId + '/matchdays/' + Number(day.id) + '/roster';
       for (const url of historical ? [path] : [path + '/preview', path]) {
         const data = (await read(url, token).catch(() => null))?.data;
-        const names = data?.players?.map(p => [p.first_name,p.last_name].filter(Boolean).join(' ').trim() || p.name || p.label).filter(Boolean);
+        const names = data?.players?.map(playerName).filter(Boolean);
         if (!names?.length) continue;
         const balance = ['available_credits','remaining_credits','credits_remaining','credits_available','remaining_budget']
           .map(key => data[key]).find(v => v != null && v !== '' && typeof v !== 'boolean' && Number.isFinite(Number(v)) && Number(v) >= 0);
         return {team_id:teamId, matchday_id:Number(day.id), matchday_number:Number(day.number),
-          players:names, available_credits:balance == null ? null : Number(balance), updated_at:new Date().toISOString()};
+          players:names, captain:captainName(data), available_credits:balance == null ? null : Number(balance), updated_at:new Date().toISOString()};
       }
       return null;
     }
@@ -95,6 +125,12 @@
     const names = resolveNames(roster.players, players);
     const canonicalChanged = before && JSON.stringify(before.names) !== JSON.stringify(names);
     current.names = names;
+    const lineupChanged = before && lineupKey(before) !== lineupKey(roster);
+    const resetLocalRoles = force && squadPreferences.lineupKey != null;
+    if (resetLocalRoles) {
+      delete squadPreferences.lineupKey;
+      squadSave();
+    }
     const snapshot = JSON.stringify([roster.team_id, roster.matchday_id, [...roster.players].sort()]);
     const changed = cachedValue('efa2_roster_snapshot', null) !== snapshot;
     cacheValue('efa2_roster_snapshot', JSON.stringify(snapshot));
@@ -110,7 +146,7 @@
       }
       cacheValue(LS.team, JSON.stringify(myTeam));
       renderAll();
-    } else if (preview && historical) renderTeam();
+    } else if ((preview && historical) || lineupChanged || resetLocalRoles) renderTeam();
     paint();
     document.dispatchEvent(new Event('fantasy-roster-updated'));
   }
