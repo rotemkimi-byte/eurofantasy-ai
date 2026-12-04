@@ -15,7 +15,7 @@ section.innerHTML=`<header class="tm-heading">
  <h4 id="tmLeagueTitle">טבלת הליגה</h4><div id="tmLeagueTabs" class="tm-tabs" role="group" aria-label="נתונים בטבלת הליגה"></div><div id="tmStandings"></div><p id="tmRankNote" class="muted"></p>
 </div>
 <div id="tmDetail" hidden><button type="button" id="tmBack" data-control="back">→ חזרה לטבלת הליגה</button><div id="tmSummary" aria-live="polite"></div><div class="tm-controls"><label>קבוצה<select id="tmTeam"></select></label><label>משחק לבדיקה · מהחדש לישן<select id="tmGame"></select></label></div><div class="tm-chart-card"><div class="tm-section-heading"><h4>העונה במשחקים</h4><label id="tmRangeLabel">טווח<select id="tmRange"><option value="all">כל העונה</option><option value="5">5 אחרונים</option><option value="home">משחקי בית</option><option value="away">משחקי חוץ</option></select></label></div><div class="tm-chart-tabs tm-tabs" role="group" aria-label="נתוני הקבוצה"><button type="button" data-tm-metric="points" aria-pressed="true">זכות וחובה</button><button type="button" data-tm-metric="for" aria-pressed="false">נקודות זכות</button><button type="button" data-tm-metric="against" aria-pressed="false">נקודות חובה</button><button type="button" data-tm-metric="streak" aria-pressed="false">רצף</button><button type="button" data-tm-metric="recent" aria-pressed="false">5 אחרונים</button><button type="button" data-tm-metric="difference" aria-pressed="false">הפרש נקודות</button><button type="button" data-tm-metric="pir" aria-pressed="false">PIR מול היריבה</button></div><div id="tmChart"></div><p class="tm-note" id="tmChartNote">משמאל לימין לפי סדר המשחקים · לחץ על משחק בגרף לפירוט</p><div id="tmGameInsight" aria-live="polite"></div></div><details class="tm-comparison"><summary>נתוני המשחק המלאים · קליעות, ריבאונדים ו־PIR</summary><div id="tmComparison"></div></details><details class="tm-history"><summary>כל משחקי הקבוצה · נקודות ו־PIR מול היריבה</summary><div id="tmHistory"></div></details></div><details class="tm-method"><summary>מקור הנתונים והסבר</summary><p>עונת 2026/27 בלבד. נקודות זכות וחובה כוללות הארכות. מיקום ומאזן הם לכל העונה, גם כשמסננים את הגרף. PIR קבוצתי נלקח משורת הסיכום הרשמית בדוח המשחק; נתון חסר נשאר חסר ואינו מוצג כאפס.</p><p><a href="https://www.euroleaguebasketball.net/euroleague/standings/" target="_blank" rel="noopener">טבלת היורוליג</a> · <a href="https://mediagamecenter.euroleague.net/" target="_blank" rel="noopener">מקור נתוני המשחק</a></p></details>`;
-main.appendChild(section);const $=id=>document.getElementById(id);let data=null,report=null,loading=null,loadedAt=0,metric='points',leagueMetric='record';
+main.appendChild(section);const $=id=>document.getElementById(id);let data=null,report=null,loading=null,loadedAt=0,metric='points',leagueMetric='recent';
 const leagueMetrics={record:'מאזן',for:'נקודות זכות',against:'נקודות חובה',streak:'רצף',recent:'5 אחרונים',difference:'הפרש'};
 function table(headers,rows,wide=false){return `<div class="tm-table-wrap"><table class="tm-table${wide?' tm-wide':''}"><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
 function teams(){const old=$('tmTeam').value;$('tmTeam').innerHTML=report.teams.map(t=>`<option value="${esc(t.team)}">${t.rank}. ${esc(t.team)}</option>`).join('');if(report.teams.some(t=>t.team===old))$('tmTeam').value=old;games(true);league();}
@@ -33,31 +33,34 @@ function league(){
  if(!$('tmLeagueTabs').children.length){
   $('tmLeagueTabs').innerHTML=Object.entries(leagueMetrics).map(([key,label])=>`<button type="button" data-tm-league="${key}" aria-pressed="${key===leagueMetric}">${label}</button>`).join('');
  }
+ const showForm=leagueMetric==='recent';
+ const record=t=>`<bdi dir="ltr">${t.wins}–${t.losses}</bdi>`;
  const column={
-  record:t=>`<bdi>${t.wins}–${t.losses}</bdi>`,
+  record,
   for:t=>`<b>${integer(t.for)}</b><small>${fmt(t.for/t.played)} למשחק</small>`,
   against:t=>`<b>${integer(t.against)}</b><small>${fmt(t.against/t.played)} למשחק</small>`,
   streak:t=>streak(t.games),
-  recent:t=>`<div class="tm-form" dir="ltr">${t.games.slice(0,5).reverse().map(resultBadge).join('')||'—'}</div>`,
+  recent:t=>`<div class="tm-form" dir="ltr">${t.games.slice(0,5).reverse().map(g=>resultBadge(g,true)).join('')||'—'}</div>`,
   difference:t=>`<bdi class="${t.difference>=0?'tm-positive':'tm-negative'}">${signed(t.difference)}</bdi>`
  }[leagueMetric];
  const rows=report.teams.map(t=>`
-  <tr data-tm-team="${esc(t.team)}">
+  <tr data-tm-team="${esc(t.team)}"${t.rank===7||t.rank===11?` data-tm-cutoff="${t.rank===7?'playoff':'playin'}"`: ''}>
    <td><span class="tm-rank" data-zone="${t.rank<=6?'playoff':t.rank<=10?'playin':'regular'}">${t.rank}</span></td>
-   <th scope="row"><button type="button" class="tm-club" data-tm-team="${esc(t.team)}"><bdi>${esc(t.team)}</bdi></button></th>
+   <th scope="row"><button type="button" class="tm-club" data-tm-team="${esc(t.team)}">${window.ChartGameCard.crest(t.team)}<bdi>${esc(t.team)}</bdi></button></th>
+   ${showForm?`<td class="tm-league-value tm-league-record">${record(t)}</td>`:''}
    <td class="tm-league-value">${column(t)}</td>
-   <td class="tm-league-arrow" dir="ltr" aria-hidden="true">‹</td>
+   ${showForm?'':'<td class="tm-league-arrow" dir="ltr" aria-hidden="true">‹</td>'}
   </tr>`).join('');
  $('tmStandings').innerHTML=`
-  <table class="tm-table tm-league-table" aria-labelledby="tmLeagueTitle">
-   <thead><tr><th scope="col">#</th><th scope="col">קבוצה</th><th scope="col">${leagueMetrics[leagueMetric]}</th><th aria-hidden="true"></th></tr></thead>
+  <table class="tm-table tm-league-table${showForm?' tm-with-form':''}" aria-labelledby="tmLeagueTitle">
+   <thead><tr><th scope="col">#</th><th scope="col">קבוצה</th>${showForm?'<th scope="col" class="tm-league-record">מאזן</th>':''}<th scope="col">${leagueMetrics[leagueMetric]}</th>${showForm?'':'<th aria-hidden="true"></th>'}</tr></thead>
    <tbody>${rows}</tbody>
   </table>`;
 }
 const won=g=>g.points>g.against;
-function resultBadge(g){
+function resultBadge(g,useEnglish=false){
  const win=won(g),label=`${win?'ניצחון':'הפסד'} מול ${g.opponent}`;
- return `<span class="${win?'tm-w':'tm-l'}" title="${esc(label)}" aria-label="${esc(label)}">${win?'נ׳':'ה׳'}</span>`;
+ return `<span class="${win?'tm-w':'tm-l'}" title="${esc(label)}" aria-label="${esc(label)}">${useEnglish?(win?'W':'L'):(win?'נ׳':'ה׳')}</span>`;
 }
 function streak(games){
  if(!games.length)return '—';

@@ -219,3 +219,68 @@
 }
 
 #teamMetrics #tmSummary {margin-top: 12px}
+
+#teamMetrics #tmLeagueTabs {
+  gap: 4px;
+  background: transparent;
+}
+#teamMetrics #tmLeagueTabs button {
+  --control-on-surface: var(--control-tool);
+  min-height: 38px;
+}
+#teamMetrics #tmLeagueTabs button[aria-pressed=true]:not(:focus-visible) {
+  outline: none !important;
+}
+#teamMetrics .tm-league-table .tm-club {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 700;
+}
+#teamMetrics .tm-club .ef-game-crest {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: transparent;
+}
+#teamMetrics .tm-club .ef-game-crest img {
+  padding: 0;
+  background: transparent;
+}
+#teamMetrics .tm-league-table tbody tr[data-tm-cutoff] > * {
+  border-top: 2px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+}
+#teamMetrics .tm-league-table tbody tr[data-tm-cutoff=playin] > * {
+  border-top-color: color-mix(in srgb, var(--blue) 55%, var(--line));
+}
+#teamMetrics .tm-league-table.tm-with-form .tm-league-record {
+  width: clamp(46px, 15%, 96px);
+}
+#teamMetrics .tm-league-table.tm-with-form :is(th,td):last-child {
+  width: clamp(90px, 31%, 145px);
+}
+#teamMetrics .tm-with-form .tm-form span {
+  box-sizing: border-box;
+  width: clamp(14px, 4vw, 23px);
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  font-size: 10px;
+}
+#teamMetrics .tm-with-form .tm-w {
+  background: color-mix(in srgb, var(--accent) 19%, var(--card));
+}
+#teamMetrics .tm-with-form .tm-l {
+  background: color-mix(in srgb, #dc4557 20%, var(--card));
+  color: #a82136;
+}
+html[data-theme=dark] #teamMetrics .tm-with-form .tm-l {color: #ff9ba8}
+@media (max-width: 360px) {
+  #teamMetrics .tm-league-table.tm-with-form :is(th,td):first-child {width: 26px}
+  #teamMetrics .tm-with-form .tm-club {font-size: 12px; gap: 4px}
+  #teamMetrics .tm-with-form .tm-club .ef-game-crest {width: 17px; height: 17px}
+}
