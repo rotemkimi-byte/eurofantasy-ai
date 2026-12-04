@@ -203,9 +203,6 @@ html[data-theme="light"] .ac-row summary,html[data-theme="light"] .ac-method sum
   --weak-ink: #132945;
   --weak-outline: #52657c;
   --weak-date-mark: #f7e6a1;
-  --weak-guard: #09654f;
-  --weak-forward: #2253a0;
-  --weak-center: #844264;
   display: grid;
   gap: 18px;
 }
@@ -214,9 +211,6 @@ html[data-theme="dark"] #weakList {
   --weak-ink: #e5edf8;
   --weak-outline: #758da8;
   --weak-date-mark: #796022;
-  --weak-guard: #7ee0be;
-  --weak-forward: #a9ccff;
-  --weak-center: #f3a9ca;
 }
 #weakList .weakCard {
   display: grid;
@@ -230,7 +224,7 @@ html[data-theme="dark"] #weakList {
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  padding: 12px;
+  padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--weak-hero-ink) 40%, transparent);
   border-radius: 13px;
   color: var(--weak-hero-ink);
@@ -254,7 +248,7 @@ html[data-theme="dark"] #weakList {
 .weakRank { font-size: 12px; color: inherit; }
 .weakScore b {
   display: block;
-  font-size: clamp(36px, 12vw, 55px);
+  font-size: clamp(33px, 10.8vw, 50px);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -282,10 +276,18 @@ html[data-theme="dark"] #weakList {
   color: var(--weak-ink);
   text-align: center;
 }
-.weakPositionLetter { font-size: 19px; line-height: 1.15; font-weight: 850; }
-[data-weak-position="G"] .weakPositionLetter { color: var(--weak-guard); }
-[data-weak-position="F"] .weakPositionLetter { color: var(--weak-forward); }
-[data-weak-position="C"] .weakPositionLetter { color: var(--weak-center); }
+.weakPositionLetter {
+  padding-inline: 4px;
+  color: #171717;
+  background: linear-gradient(transparent 53%, #f7e6a1 53% 93%, transparent 93%);
+  font-size: 19px;
+  line-height: 1.15;
+  font-weight: 850;
+}
+html[data-theme="dark"] .weakPositionLetter {
+  border-radius: 3px;
+  background: linear-gradient(#faefd0 53%, #f7e6a1 53%);
+}
 .weakPositions strong {
   font-size: clamp(23px, 8vw, 36px);
   line-height: 1.05;
@@ -317,7 +319,7 @@ html[data-theme="dark"] #weakList {
 .weakListCount { margin-inline-start: auto; font-size: 12px; color: var(--muted); }
 .weakPerformance {
   display: grid;
-  grid-template-columns: minmax(65px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(61px, auto) minmax(0, 1fr);
   align-items: stretch;
   gap: 8px;
   padding: 4px;
@@ -364,7 +366,7 @@ html[data-theme="dark"] #weakList {
   display: grid;
   place-items: center;
   align-content: center;
-  padding: 5px 7px;
+  padding: 4px 6px;
   border: 1px solid #3e5570;
   border-radius: 7px;
   background: var(--weak-navy);
@@ -372,11 +374,11 @@ html[data-theme="dark"] #weakList {
   line-height: 1.1;
 }
 .weakPlayerScore span { font-size: 11px; font-weight: 750; }
-.weakPlayerScore b { font-size: clamp(24px, 7.2vw, 30px); font-variant-numeric: tabular-nums; }
+.weakPlayerScore b { font-size: clamp(22px, 6.5vw, 27px); font-variant-numeric: tabular-nums; }
 @media (max-width: 380px) {
   #weakRange .season-choice { font-size: 11px; }
   #weakRange [data-season-range="history"]::after { display: none; }
-  .weakHero { gap: 7px; padding: 9px; }
+  .weakHero { gap: 7px; padding: 8px 9px; }
   .weakHeroMeta { padding-inline-start: 7px; font-size: 11px; }
   .weakPerformance { gap: 5px; }
 }
@@ -2790,7 +2792,7 @@ function render(updateGames=true){
   const deltaLabel=delta===null?'':(delta>=0?'+':'')+delta.toFixed(0)+'%';
   const scoreLabel=sort==='perGame'?'PIR שספגה למשחק':'PIR ל־30 דק׳ שחקן';
   const rankLabel=single?'משחק נבחר':'<bdi dir="ltr">#'+rank+'</bdi>';
-  const positions=['G','F','C'].map(p=>`<div data-weak-position="${p}" class="${pos===p?'weakSelected':''}">
+  const positions=['G','F','C'].map(p=>`<div class="${pos===p?'weakSelected':''}">
     <b class="weakPositionLetter">${p}</b><strong dir="ltr">${fmt(t[p].perGame)}</strong><small>PIR למשחק</small>
     <small class="weakRate"><b dir="ltr">${fmt(t[p].per30)}</b> ל־30 דק׳</small>
     <small>${t[p].games.size} משחקים</small></div>`).join('');
