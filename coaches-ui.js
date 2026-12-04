@@ -40,32 +40,65 @@
     return `<div class="coach-result ${g.won?'won':'lost'}"><b>${g.won?'ניצחון':'הפסד'}</b><strong>${score}</strong><span>${e(g.opponent)}</span><small>${venue(g.home)}${dateLabel?' · '+dateLabel:''}</small></div>`;
   }
   const percent=value=>value===null?'—':Math.round(value*100)+'%';
-  const photoFile='Álex_Mumbrú_Virtus_Pallacanestro_Bologna_Euroleague_20261113_(2).JPG';
-  const photoName=encodeURIComponent(photoFile);
-  const photoSource='https://commons.wikimedia.org/wiki/File:'+photoName;
-  const photoThumb='https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/'+photoName+'/250px-'+photoName;
-  const photoLicense='https://creativecommons.org/licenses/by-sa/4.0/';
+  const coachPhotos={
+    'georgios-bartzokas':'georgios-bartzokas-olympiacos.webp',
+    'zeljko-obradovic':'zeljko-obradovic-panathinaikos.webp',
+    'pedro-martinez':'pedro-martinez-real-madrid.webp',
+    'saras-jasikevicius':'sarunas-jasikevicius-fenerbahce.webp',
+    'dimitris-itoudis':'dimitris-itoudis-hapoel-tel-aviv.webp',
+    'aleksander-sekulic':'aleksander-sekulic-barcelona.webp',
+    'xavi-pascual':'xavi-pascual-dubai.webp',
+    'pablo-laso':'pablo-laso-anadolu-efes.webp',
+    'tomas-masiulis':'tomas-masiulis-zalgiris.webp',
+    'giuseppe-poeta':'giuseppe-poeta-milano.webp',
+    'ibon-navarro':'ibon-navarro-crvena-zvezda.webp',
+    'xavi-albert':'xavi-albert-valencia.webp',
+    'joan-penarroya':'joan-penarroya-partizan.webp',
+    'oded-kattash':'oded-kattash-maccabi-tel-aviv.webp',
+    'dusan-alimpijevic':'dusan-alimpijevic-besiktas.webp',
+    'tony-parker':'tony-parker-asvel.webp',
+    'alex-mumbru':'alex-mumbru-virtus.webp',
+    'anton-gavel':'anton-gavel-bayern.webp',
+    'maxime-lefevre':'maxime-lefevre-paris.webp',
+    'paolo-galbiati':'paolo-galbiati-baskonia.webp',
+  };
 
   function coachPhoto(name){
-    const isMumbru=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()==='alex mumbru';
-    if(!isMumbru)return '';
-    return `<figure class="coach-portrait">
-      <a href="${photoSource}" target="_blank" rel="noopener noreferrer" aria-label="מקור התמונה של ${e(name)}">
-        <img src="${photoThumb}" alt="${e(name)}" width="250" height="375" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-      </a>
-    </figure>`;
+    const slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'-');
+    const filename=coachPhotos[slug];
+    const initials=name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('');
+    const source='https://basketballsphere.com/en/';
+    const image=filename?`<a href="${source}coaches/${e(slug)}/" target="_blank" rel="noopener noreferrer" aria-label="מקור התמונה של ${e(name)}">
+      <img src="${source}wp-content/uploads/2026/09/${filename}" alt="" width="192" height="192" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+    </a>`:'';
+    return `<figure class="coach-portrait"><span aria-hidden="true">${e(initials)}</span>${image}</figure>`;
   }
 
-  function fixtureClub(team){
+  function fixtureClub(team, className = "coach-fixture-club"){
     const code=TEAM_KITS[canonical(team)]?.[0]||'';
     const crest=window.ChartGameCard?.crest(team)??`<span class="ef-game-crest" data-crest-team="${e(canonical(team))}" aria-hidden="true"><b>${e(code)}</b></span>`;
-    return `<span class="coach-fixture-club">${crest}<bdi>${e(team)}</bdi></span>`;
+    return `<span class="${className}">${crest}<bdi>${e(team)}</bdi></span>`;
+  }
+
+  function fixtureHTML(match){
+    const opponent=match?.opponent;
+    if(!opponent)return '<div class="coach-fixture">יריבה לא זמינה</div>';
+    const home=[true,1,'1'].includes(match.home);
+    const away=[false,0,'0'].includes(match.home);
+    const venueType=match.isNeutralVenue===true?'neutral':home?'home':away?'away':'unknown';
+    const label={home:'משחק בית',away:'משחק חוץ',neutral:'מגרש ניטרלי',unknown:'מיקום לא זמין'}[venueType];
+    return `<div class="coach-fixture" aria-label="המשחק הבא">
+      <span class="coach-versus">מול</span>${fixtureClub(opponent)}
+      <span class="coach-venue" data-venue="${venueType}">${label}</span>
+    </div>`;
   }
 
   function oddsHTML(win,p11,p20){
     return `<div class="coach-probabilities">
-      <div class="coach-win"><span>סיכוי לניצחון</span><strong dir="ltr">${percent(win)}</strong></div>
-      ${win===null?'':`<div class="coach-track" aria-hidden="true"><i style="width:${win*100}%"></i></div>`}
+      <div class="coach-win-panel">
+        <div class="coach-win"><span>סיכוי לניצחון</span><strong dir="ltr">${percent(win)}</strong></div>
+        ${win===null?'':`<div class="coach-track" aria-hidden="true"><i style="width:${win*100}%"></i></div>`}
+      </div>
       <div class="coach-margins">
         <span>ניצחון בהפרש</span>
         <dl><div><dt dir="ltr">+11</dt><dd dir="ltr">${percent(p11)}</dd></div>
@@ -108,24 +141,18 @@
     target.className='coach-grid';
     target.innerHTML=coaches.map(c=>{
       const team=canonical(c.team),m=MATCHUPS[team],h=history(team),recent=h.games.slice(-3).reverse();
-      const opponent=m?.opponent,win=probability(m?.winProb),p20=probability(m?.p20),mid=probability(m?.p11_20),p11=mid!==null&&p20!==null?mid+p20:null;
+      const win=probability(m?.winProb),p20=probability(m?.p20),mid=probability(m?.p11_20),p11=mid!==null&&p20!==null?mid+p20:null;
       const expected=m?number(coachExpected(team)):null;
-      const portrait=coachPhoto(c.name);
       return `<article class="coach-card" dir="rtl">
-      <header class="coach-card-head">${portrait}<div class="coach-identity">
-        <bdi class="coach-team">${e(team)}</bdi><h4><bdi>${e(c.name)}</bdi></h4>
+      <header class="coach-card-head">${coachPhoto(c.name)}<div class="coach-identity">
+        <h4><bdi>${e(c.name)}</bdi></h4>${fixtureClub(team,'coach-team')}
       </div><span class="coach-price"><bdi>${Number(c.price).toFixed(1)}</bdi> קרדיט</span></header>
-      <div class="coach-fixture" aria-label="המשחק הבא">
-        ${fixtureClub(team)}
-        <span class="coach-venue">${opponent?(m.isNeutralVenue===true?'ניטרלי':venue(m.home)):'—'}</span>
-        ${opponent?fixtureClub(opponent):'<span class="coach-fixture-club">יריבה לא זמינה</span>'}
-      </div>
+      ${fixtureHTML(m)}
       ${oddsHTML(win,p11,p20)}
       ${rosterHTML(m,team)}
       <div class="coach-form-head"><b>שלושת המשחקים האחרונים</b><span>${streak(h.games,h.complete)}</span></div><div class="coach-results">${recent.map(resultHTML).join('')||'<p class="muted">אין תוצאות משחקים זמינות.</p>'}</div>
       ${recent.length&&recent.length<3?`<small class="coach-sample">זמינים ${recent.length} משחקים בעונה הנוכחית.</small>`:''}${!h.complete&&recent.length?'<small class="coach-sample">הרצף מבוסס על מדגם התוצאות הזמין.</small>':''}
       <footer><span>נקודות פנטזי צפויות</span><b dir="ltr">${expected===null?'—':expected.toFixed(1)}</b><small>ממוצע משוקלל של ניצחונות והפסדים, כולל ניקוד שלילי בהפסד.</small>
-      ${portrait?`<small class="coach-photo-credit">צילום <a href="${photoSource}" target="_blank" rel="noopener noreferrer">Zafer</a> · <a href="${photoLicense}" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · תצוגה חתוכה</small>`:''}
       </footer></article>`;
     }).join('')||'<p class="muted">אין מאמנים במחיר שמתאים לתקציב.</p>';
   }
@@ -133,7 +160,7 @@
   if(typeof renderGames==='function')renderGames();
   const section=document.getElementById('coach'),head=section?.querySelector('.sectionHead');
   section?.addEventListener('error',event=>{
-    event.target.closest?.('.coach-portrait')?.remove();
+    if(event.target.matches?.('.coach-portrait img'))event.target.closest('a').remove();
   },true);
   document.addEventListener('fantasy-player-media-ready',()=>{
     if(section?.classList.contains('active'))render();

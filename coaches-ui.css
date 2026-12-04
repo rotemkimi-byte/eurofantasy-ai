@@ -36,9 +36,10 @@
   box-shadow: none;
   backdrop-filter: none;
 }
-.coach-identity { flex: 1; min-width: 0; }
-.coach-team { color: var(--coach-muted); font-size: 12px; }
-.coach-card h4 { margin: 3px 0 0; color: inherit; font-size: clamp(17px, 4.5vw, 23px); line-height: 1.12; overflow-wrap: anywhere; }
+.coach-identity { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 5px 9px; min-width: 0; }
+.coach-team { display: inline-flex; align-items: center; gap: 4px; color: var(--coach-muted); font-size: 12px; font-weight: 700; min-width: 0; }
+.coach-team bdi { overflow-wrap: anywhere; }
+.coach-card h4 { margin: 0; color: inherit; font-size: clamp(16px, 4.5vw, 23px); line-height: 1.12; overflow-wrap: anywhere; min-width: 0; }
 .coach-price {
   flex: none;
   display: grid;
@@ -50,29 +51,48 @@
   color: var(--coach-muted);
 }
 .coach-price bdi { font-size: 19px; line-height: 1.1; font-weight: 800; color: var(--coach-ink); }
-.coach-portrait { flex: none; width: 49px; height: 53px; margin: 0; }
-.coach-portrait a { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 8px; background: var(--coach-panel); }
-.coach-portrait img { position: absolute; width: 160%; max-width: none; height: auto; top: -5px; left: -30%; }
-.coach-photo-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.coach-fixture {
+.coach-portrait {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  place-items: center;
+  flex: none;
+  width: 49px;
+  aspect-ratio: 1;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--coach-panel);
+  color: var(--coach-muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+.coach-portrait a { position: absolute; inset: 0; }
+.coach-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--coach-panel); }
+.coach-fixture {
+  display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 7px;
   padding: 10px 0;
   border-block: 1px solid var(--coach-line);
   text-align: center;
+  color: var(--coach-muted);
+  font-size: 12px;
 }
-.coach-fixture-club { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; font-size: 12px; line-height: 1.15; font-weight: 750; }
-.coach-fixture-club:last-child { flex-direction: row-reverse; }
+.coach-fixture-club { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: var(--coach-ink); font-size: 13px; line-height: 1.15; font-weight: 750; }
 .coach-fixture-club bdi { overflow-wrap: anywhere; }
-.coach-fixture .ef-game-crest { flex: 0 0 27px; width: 27px; height: 27px; border: 1px solid #bfc9d5; background: #f2f5fa; color: #122033; font-size: 8px; }
-.coach-venue { border-radius: 6px; padding: 3px 6px; background: #2b3a4d; color: var(--coach-ink); font-size: 11px; white-space: nowrap; }
+.coach-fixture .ef-game-crest, .coach-team .ef-game-crest { flex: 0 0 27px; width: 27px; height: 27px; border: 1px solid #bfc9d5; background: #f2f5fa; color: #122033; font-size: 8px; }
+.coach-team .ef-game-crest { flex-basis: 19px; width: 19px; height: 19px; }
+.coach-venue { border-radius: 6px; padding: 4px 7px; background: #2b3a4d; color: var(--coach-ink); font-size: 11px; font-weight: 750; white-space: nowrap; }
+.coach-venue[data-venue="home"] { background: #173b34; color: #b4f5cc; }
+.coach-venue[data-venue="away"] { background: #263e60; color: #d9eaff; }
 
-.coach-probabilities { padding-block-start: 9px; }
-.coach-win { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
-.coach-win strong { color: var(--coach-accent); font-size: clamp(27px, 8vw, 35px); line-height: 1.1; font-variant-numeric: tabular-nums; }
-.coach-track { height: 7px; margin: 7px 0 9px; border-radius: 99px; overflow: hidden; background: #314052; direction: ltr; }
+.coach-probabilities { padding-block-start: 10px; }
+.coach-win-panel { padding: 9px 11px 10px; margin-block-end: 4px; border: 1px solid #397455; border-radius: 11px; background: #162e2b; }
+.coach-win { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: clamp(14px, 4vw, 17px); font-weight: 800; }
+.coach-win strong { color: var(--coach-accent); font-size: clamp(31px, 9vw, 43px); line-height: 1; font-weight: 850; font-variant-numeric: tabular-nums; }
+.coach-track { height: 7px; margin-block-start: 8px; border-radius: 99px; overflow: hidden; background: #304b45; direction: ltr; }
 .coach-track i { display: block; height: 100%; background: var(--coach-accent); border-radius: inherit; }
 .coach-margins { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); align-items: center; gap: 9px; padding-block: 6px; }
 .coach-margins > span { font-size: 12px; color: var(--coach-muted); }
