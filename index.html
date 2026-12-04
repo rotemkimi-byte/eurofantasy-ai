@@ -376,7 +376,41 @@ html[data-theme="dark"] .weakPositionLetter {
 </style><style>
 [hidden]{display:none!important}.rr-price{display:inline-flex;flex-direction:column;gap:4px;text-align:left;direction:ltr;white-space:nowrap}.rr-price>span{font-weight:800;color:var(--accent)}.rr-price small{font-size:10px}.rr-price .rr-delta{font-size:11px;font-weight:600}.marketTable td:nth-child(2):has(.rr-price)::after{content:none}.rr-toggle{display:flex;gap:8px;margin:0 0 16px}.rr-toggle button{background:var(--card2);color:var(--muted);border:1px solid var(--line)}.rr-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}.rr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}.rr-name{padding:0;background:none;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}.rr-name small{display:block;font-size:11px;margin-top:5px}.rr-card>p{grid-column:1/-1;font-size:12px;margin:0}.rr-metrics,.rr-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}.rr-metrics{grid-column:1/-1}.rr-metrics>div,.rr-summary>div{background:var(--card);border-radius:9px;padding:10px 4px}.rr-metrics b,.rr-summary b{display:block;font-size:21px}.rr-metrics small,.rr-summary small{font-size:10px;display:block;margin-top:5px}.rr-summary{margin:14px 0}.rr-note{font-size:12px;line-height:1.65}@media(max-width:780px){.rr-list{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="./squad-layout.css?v=original-cards-1"><link rel="stylesheet" href="./round-lab.css?v=2"><link rel="stylesheet" href="./usage.css?v=market-player-tools-1"><link rel="stylesheet" href="./player-analysis.css?v=stat-visuals-1"><link rel="stylesheet" href="./defense.css?v=statistics-1"><link rel="stylesheet" href="./team-metrics.css?v=league-design-c"><style>#market>.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.clubPlayer>.squadJersey{width:65px;height:72px;margin:auto}@media(max-width:780px){#market>.filters{grid-template-columns:1fr 1fr}}</style><style>
-.absenceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:16px}.absenceClub{background:var(--card2);border:1px solid var(--line);border-radius:18px;overflow:hidden}.absenceClub h4{margin:0;padding:16px;background:#172d49;color:#fff;font-size:20px}.absenceMissing{padding:12px;border-bottom:1px solid var(--line)}.absenceMissing button[data-absence-player]{display:block;text-align:right;background:transparent;color:var(--text);padding:5px 0;font-size:14px}.absenceMissing small{display:block;color:var(--muted);font-size:11px;margin:4px 0 10px}.absencePick{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:14px;border-bottom:1px solid var(--line)}.absencePick .squadJersey{width:48px;height:60px}.absencePick button[data-absence-player]{background:transparent;color:var(--text);padding:0;text-align:right;font-size:16px}.absencePick p{font-size:12px;line-height:1.6;margin:6px 0;color:var(--muted)}.absenceMetrics{display:flex;flex-wrap:wrap;gap:7px}.absenceMetrics span{background:#087e6014;border:1px solid #087e6055;padding:7px;border-radius:8px;font-size:12px}.absenceMetrics b{display:block;font-size:18px}.absenceEmpty{padding:16px;line-height:1.7}
+.absenceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-top:16px;align-items:start}
+.absenceTeamCard{min-width:0;padding:clamp(8px,2.4vw,14px);border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.absenceTeamCard>h4{display:flex;align-items:center;gap:8px;margin:0;padding:0 0 9px;border-bottom:1px solid var(--line);font-size:17px}
+.absenceTeamCard>h4 .fc-crest{width:30px;height:30px;object-fit:contain}
+.absenceGroup{margin-top:10px}
+.absenceGroup>h5{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin:0 0 6px;font-size:14px}
+.absenceGroup>h5 small{color:var(--muted);font-size:11px;font-weight:600}
+.absenceTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.absenceTiles.is-missing{grid-template-columns:repeat(2,minmax(0,1fr))}
+.absenceTile{min-width:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
+.absenceTile.is-out{border-color:#dd4356}
+.absenceTile.is-questionable{border-color:#ba7c29}
+#absenceCards .absenceTile>button{display:flex;min-width:0;width:100%;align-items:center;flex-direction:column;gap:4px;padding:3px 3px 5px;border-radius:0;background:transparent;font-size:12px;text-align:center}
+#absenceCards .absenceTile>button:focus-visible{outline-offset:-3px}
+#absenceCards .is-missing .absenceTile>button{display:grid;grid-template-columns:minmax(32px,1fr) minmax(0,1.3fr);gap:4px;padding:4px}
+.absenceIdentity{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;width:100%}
+.absenceName{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.absencePortrait{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--card2);width:100%;height:clamp(48px,17vw,76px);border-radius:7px}
+.absencePortrait .squadJersey{width:34px;height:40px}
+.absencePortrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;background:var(--card2)}
+.absenceBadge{color:#fff;background:#be2140;border-radius:999px;padding:1px 6px;font-size:11px;white-space:nowrap}
+.is-questionable .absenceBadge{background:#875213}
+.absenceStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));direction:ltr;margin:0;padding:4px 0;background:#132640;color:#fff;text-align:center}
+.absenceStats>div{display:flex;flex-direction:column-reverse}
+.absenceStats>div+div{border-inline-start:1px solid #ffffff36}
+.absenceStats dt{font-size:10px;color:#c8d7e9}
+.absenceStats dd{margin:0;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.is-missing .absenceStats{background:transparent;color:var(--text);border-top:1px solid var(--line)}
+.is-missing .absenceStats dt{color:var(--muted)}
+.is-missing .absenceStats>div+div{border-color:var(--line)}
+.absenceTeamCard .ef-help{margin:8px 0 0}
+.absenceTeamCard .ef-help>summary{min-height:32px;padding:4px 8px;font-size:11px}
+.absenceTeamCard .ef-help ul{margin:0;padding-inline-start:16px}
+.absenceTeamCard .ef-help li+li,.absenceTeamCard .ef-help ul+p{margin-top:5px}
+.absenceEmpty{margin:0;padding:8px 0;color:var(--muted);font-size:13px;line-height:1.6}
 </style><link rel="stylesheet" href="./advanced-player-tools.css?v=shot-list-button-1">
 </head>
 <body>
@@ -1071,6 +1105,13 @@ function renderGames(){
   }).join('')||'<p class="muted">אין תחזיות משחק זמינות כרגע.</p>';
 }
 const injuryPhotoAliases={'dozier perry':'dozier pj','nikos rogkavopoulos':'nikolaos rogkavopoulos'};
+function injuryPlayerPhoto(p){
+  const key=lastThreeName(p.name);
+  // The official roster photo covers Cordinier while he is absent from current-season box scores.
+  const clubPortrait=key==='cordinier isaia'?'https://prodanadoluefesstorge.blob.core.windows.net/public/teamplayer/865a2ec3-3d14-41f2-9b85-b6dd6d1c029a/Mobile/9ad4914e-4f88-42d7-8389-09ac739a006f.png':'';
+  const profile=playerCardProfile(p)||playerCardMedia?.players?.[injuryPhotoAliases[key]];
+  return playerCardImageUrl(profile?.photo)||clubPortrait;
+}
 function renderInjuries(){
  const select=document.getElementById('injuryTeam'),old=select.value;
  const teams=[...new Set(players.map(p=>canonicalTeam(p.team)).filter(Boolean))].sort();
@@ -1087,11 +1128,7 @@ function renderInjuries(){
  root.innerHTML=arr.map((p,index)=>{
   const team=canonicalTeam(p.team)||'קבוצה לא זמינה',color=TEAM_KITS[team]?.[1]||'#65748a';
   const crest=playerCardCrests.get(team),name=reorderCommaName(p.name);
-  const key=lastThreeName(p.name);
-  // The official roster photo covers Cordinier while he is absent from current-season box scores.
-  const clubPortrait=key==='cordinier isaia'?'https://prodanadoluefesstorge.blob.core.windows.net/public/teamplayer/865a2ec3-3d14-41f2-9b85-b6dd6d1c029a/Mobile/9ad4914e-4f88-42d7-8389-09ac739a006f.png':'';
-  const profile=playerCardProfile(p)||playerCardMedia?.players?.[injuryPhotoAliases[key]];
-  const photo=playerCardImageUrl(profile?.photo)||clubPortrait;
+  const photo=injuryPlayerPhoto(p);
   const image=url=>url?`<img src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:'';
   const mates=players.filter(x=>canonicalTeam(x.team)===team&&x.pos===p.pos&&x.status==='active')
    .sort((a,b)=>(price(b)??-1)-(price(a)??-1)).slice(0,3);
@@ -1397,17 +1434,55 @@ function absenceGroups(list,onlyOut,forecast){
  }
  return [...groups.values()].sort((a,b)=>Math.max(...b.missing.map(p=>Number(p.price)))-Math.max(...a.missing.map(p=>Number(p.price))));
 }
+function absencePlayerTile(p,forecast,missing=false){
+ const name=reorderCommaName(p.name);
+ const [first,...rest]=name.split(/\s+/);
+ const shortName=rest.length?first.charAt(0)+'. '+rest.join(' '):name;
+ const photo=injuryPlayerPhoto(p);
+ const form=forecast.recentForm;
+ const season=form?.latestSeason==='E2026'&&Number(form.currentSeasonGames)>0?form.season:null;
+ const metrics=[['PIR',season?.avgPir],['דק׳',season?.avgMinutes]];
+ const status=missing?statusText(p.status):'';
+ return `<article class="absenceTile${missing?' is-'+p.status:''}">
+  <button type="button" data-absence-player="${esc(p.name)}" aria-label="${esc(name+(status?' · '+status:''))}" title="${esc(name)}">
+   <span class="absencePortrait" aria-hidden="true">${squadJersey(p)}${photo?`<img src="${esc(photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}</span>
+   <span class="absenceIdentity"><bdi class="absenceName">${esc(shortName)}</bdi>${status?`<span class="absenceBadge">${esc(status)}</span>`:''}</span>
+  </button>
+  <dl class="absenceStats" aria-label="ממוצע עונתי">${metrics.map(([label,value])=>`<div><dt>${label}</dt><dd>${clubNumber(value)}</dd></div>`).join('')}</dl>
+ </article>`;
+}
+function absenceUpdate(p){
+ const date=p.injury_updated||p.status_updated||p.data_updated;
+ const parsed=date?new Date(date):null;
+ const valid=parsed&&!Number.isNaN(parsed.getTime());
+ const stale=valid&&Date.now()-parsed.getTime()>72*3600000;
+ let source='';
+ try{
+  const url=new URL(p.injury_source);
+  if(['https:','http:'].includes(url.protocol))source=` · <a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">מקור</a>`;
+ }catch{}
+ return `<li><bdi>${esc(reorderCommaName(p.name))}</bdi> · ${valid?'תאריך נתון: '+parsed.toLocaleDateString('he-IL')+(stale?' · נתון ישן — יש לאמת זמינות':''):'מועד עדכון לא זמין — יש לאמת זמינות'}${source}</li>`;
+}
 function renderAbsencePicks(){
  const select=document.getElementById('absenceTeam');if(!select)return;
  const old=select.value,groups=absenceGroups(players,document.getElementById('absenceStatus').value==='out',model);
  select.replaceChildren(new Option('כל הקבוצות',''),...groups.map(g=>new Option(g.team,g.team)));if(groups.some(g=>g.team===old))select.value=old;
- const fmt=v=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(1);
  const host=document.getElementById('absenceCards');
- host.innerHTML=groups.filter(g=>!select.value||g.team===select.value).map(g=>`<article class="absenceClub"><h4>${esc(g.team)}</h4><details class="absenceMissing"><summary>חסרים בקבוצה · ${g.missing.length}</summary>${g.missing.map(p=>{
- const date=p.injury_updated||p.status_updated||p.data_updated;const parsed=date?new Date(date):null;const valid=parsed&&!Number.isNaN(parsed.getTime());const stale=valid&&Date.now()-parsed.getTime()>72*3600000;
- let source='';try{const url=new URL(p.injury_source);if(['https:','http:'].includes(url.protocol))source=` · <a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">מקור</a>`}catch{}
- return `<button type="button" data-absence-player="${esc(p.name)}">${p.status==='out'?'🔴 בחוץ':'🟠 בספק'} · <bdi>${esc(p.name)}</bdi> · ${esc(p.pos)}</button><small>${valid?'תאריך נתון: '+parsed.toLocaleDateString('he-IL')+(stale?' · נתון ישן — יש לאמת זמינות':''):'מועד עדכון לא זמין — יש לאמת זמינות'}${source}</small>`;
- }).join('')}</details>${g.picks.map(({p,x,same,boost},i)=>`<article class="fc-player">${FantasyCompactUI.header(p,i+1)}${FantasyCompactUI.metrics([['CR',fmt(p.price)],['PIR צפוי',fmt(x.expected)],['דקות צפויות',fmt(x.minutes)],['שינוי דקות במודל',(boost>0?'+':'')+fmt(boost)]])}<details><summary>הסבר ההמלצה</summary><p>${same.length?'מועמד להרוויח באותה עמדה: '+same.map(m=>esc(m.name)).join(', '):'מועמד לתוספת אחריות התקפית בעמדה אחרת'}${g.missing.some(m=>m.status==='questionable')?' · כולל תרחיש חיסור של שחקן בספק':''}</p><p>ביטחון בהחלפה: מוגבל · דירוג משוער לפי עמדה ותוספת דקות, ללא אישור רוטציה. תחזית ה־PIR ותוספת הדקות כבר כוללות את כל החיסורים והספקות בקבוצה; הסינון משנה את התצוגה בלבד.</p></details></article>`).join('')||'<p class="absenceEmpty">אין כרגע מועמד פעיל עם תוספת דקות במודל. לא הומצא מחליף.</p>'}</article>`).join('')||'<p class="absenceEmpty">לא נמצאו חיסורים של שחקנים מעל 8 CR בסינון הנבחר. הרשימה תתעדכן עם נתוני הזמינות.</p>';
+ host.innerHTML=groups.filter(g=>!select.value||g.team===select.value).map(g=>`
+  <article class="absenceTeamCard">
+   <h4>${FantasyCompactUI.teamLogo(g.team)}<bdi>${esc(g.team)}</bdi></h4>
+   <section class="absenceGroup">
+    <h5>חסרים בקבוצה · ${g.missing.length}<small>ממוצע עונתי</small></h5>
+    <div class="absenceTiles is-missing">${g.missing.map(p=>absencePlayerTile(p,model(p),true)).join('')}</div>
+    <details class="ef-help"><summary>עדכון זמינות</summary><div class="ef-help-body"><ul>${g.missing.map(absenceUpdate).join('')}</ul></div></details>
+   </section>
+   <section class="absenceGroup">
+    <h5>מחליפים מומלצים<small>ממוצע עונתי</small></h5>
+    ${g.picks.length?`<div class="absenceTiles">${g.picks.map(({p,x})=>absencePlayerTile(p,x)).join('')}</div>
+     <details class="ef-help"><summary>הסבר ההמלצות</summary><div class="ef-help-body"><ul>${g.picks.map(({p,x,same,boost})=>`<li><bdi>${esc(reorderCommaName(p.name))}</bdi> · ${same.length?'אותה עמדה כמו '+same.map(m=>`<bdi>${esc(reorderCommaName(m.name))}</bdi>`).join(', '):'תוספת אחריות בעמדה אחרת'} · +${clubNumber(boost)} דק׳ במודל · ${clubNumber(x.expected)} PIR צפוי</li>`).join('')}</ul>
+     <p>ביטחון מוגבל · תחזית המודל כוללת גם שחקנים בספק.</p></div></details>`:'<p class="absenceEmpty">אין כרגע מועמד פעיל עם תוספת דקות במודל.</p>'}
+   </section>
+  </article>`).join('')||'<p class="absenceEmpty">לא נמצאו חיסורים של שחקנים מעל 8 CR בסינון הנבחר.</p>';
 }
 
 function renderAll(){renderAbsencePicks();renderClubMarket();renderPlayerMatchups();document.getElementById("cntPlayers").textContent=players.length;renderMarket();renderTeam();renderCaptain();renderCoaches();renderGames();renderInjuries();}
@@ -1417,6 +1492,7 @@ document.getElementById('absenceTeam').addEventListener('change',renderAbsencePi
 document.getElementById('absenceStatus').addEventListener('change',renderAbsencePicks);
 document.querySelector('[data-tab="absencePicks"]').addEventListener('click',renderAbsencePicks);
 document.getElementById('absenceCards').addEventListener('click',e=>{const b=e.target.closest('[data-absence-player]');if(b)window.PlayerAnalysis.open(b.dataset.absencePlayer)});
+document.getElementById('absenceCards').addEventListener('error',e=>{if(e.target.matches('.absencePortrait img'))e.target.remove()},true);
 document.getElementById('injuryTeam').addEventListener('change',renderInjuries);
 document.getElementById("coachBudget").addEventListener("input",renderCoaches);
 document.getElementById("clearTeam").onclick=()=>{myTeam=[];save();renderAll()};
@@ -3485,7 +3561,7 @@ const selectors=[
  '.marketHelp','.sectionNote','.squadFootnote','.pirNote:not([role])',
  '#clubMarket>.card>p:not([id])','#team .sectionHead p',
  '#captain>.card>p:not([id])','#coach .sectionHead p','#matchups>.card>p:not([id])',
- '#absencePicks>.card>p','#absenceCards .absencePick p',
+ '#absencePicks>.card>p',
  '#injuries>.card>p:not([id])','#optimizer>.card>p:not([id])',
  '#data .syncBox p','#data>.card>p:not([id])','#data>.card>.notice:not([id])',
  '#learning>.card>p:not([id])','#pirWeakness>.card>p:not([id])',
