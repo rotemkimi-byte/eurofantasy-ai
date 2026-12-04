@@ -186,7 +186,162 @@ html[data-theme="light"] .ac-metrics b,html[data-theme="light"] .ac-values b{col
 html[data-theme="light"] .audit-compact .hit,html[data-theme="light"] .ac-values .hit b{color:var(--accent)}
 html[data-theme="light"] .audit-compact .miss,html[data-theme="light"] .ac-values .miss b,html[data-theme="light"] .auditMiss{color:var(--bad)}
 html[data-theme="light"] .ac-row summary,html[data-theme="light"] .ac-method summary{color:var(--blue)}
-</style><style>.weakHelp{font-size:12px;line-height:1.65}.weakControls{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}.weakControls label{min-width:0}.weakCard{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:12px}.weakCard h4{font-size:20px;margin:6px 0;overflow-wrap:anywhere}.weakCard .sectionHead>div{min-width:0}.weakCard .sectionHead>div>small{font-size:10px}.weakScore{text-align:center;flex:0 0 110px}.weakScore>b{display:block;font-size:29px;color:var(--accent);direction:ltr}.weakScore>small{font-size:10px}.weakMeta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:12px 0}.weakMeta>span{border:1px solid var(--line);border-radius:8px;padding:5px}.weakPositions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.weakPositions>div{text-align:center;padding:10px 3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.weakPositions b{color:var(--blue);font-size:14px}.weakPositions strong{display:block;font-size:22px;margin:5px 0;direction:ltr}.weakPositions small{display:block;font-size:9px;line-height:1.6}.weakPositions .weakSelected{border-color:var(--accent)}.weakDetails{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.weakCard .weakPlayersTitle{font-size:16px;color:var(--blue);margin:0 0 5px}.weakPosBadge{display:inline-block;padding:1px 5px;background:var(--card);border:1px solid var(--line);border-radius:5px;color:var(--blue);font-weight:800}.weakPerformances{max-height:420px;overflow:auto}.weakPerformance{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.weakPerformance small{display:block;font-size:10px;line-height:1.6;margin-top:4px}.weakPlayer{padding:0;background:transparent;color:var(--text);text-align:right;font-size:14px;overflow-wrap:anywhere;line-height:1.4}.weakPerformance>div:last-child{text-align:left;white-space:nowrap}.weakPerformance>div:last-child>b{color:var(--accent);font-size:20px}@media(max-width:600px){.weakControls{grid-template-columns:1fr 1fr}.weakControls button{grid-column:1/-1}.weakCard{padding:12px}.weakScore{flex-basis:95px}.weakScore>b{font-size:26px}.weakCard h4{font-size:18px}}</style><style>
+</style><style id="pir-weakness-style">
+#pirWeakness .weakToolbar { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: stretch; }
+#weakRange .season-ranges { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 4px; margin: 0; }
+#weakRange .season-choice { min-width: 0; padding: 5px 3px; font-size: 12px; line-height: 1.25; white-space: normal; }
+#weakRange [data-season-range="history"]::after { margin-inline-start: 3px; }
+#weakReload { display: grid; place-items: center; width: 44px; padding: 0; margin: 0; }
+#weakReload svg { width: 18px; height: 18px; }
+#pirWeakness .weakControls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); align-items: end; gap: 8px; }
+#pirWeakness .weakControls label { min-width: 0; }
+#pirWeakness .weakControls select { width: 100%; }
+#weakStatus { margin: 9px 0; }
+#pirWeakness .weakHelp { font-size: 12px; line-height: 1.5; }
+#weakList {
+  --weak-green: #09654f;
+  --weak-pale: #edf7f1;
+  --weak-badge: #d9f2e4;
+  --weak-score-ink: #075840;
+  display: grid;
+  gap: 18px;
+}
+html[data-theme="dark"] #weakList {
+  --weak-pale: #1b342f;
+  --weak-badge: #254f43;
+  --weak-score-ink: #a9f0d3;
+}
+#weakList .weakCard {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding-block-end: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.weakHero {
+  display: grid;
+  gap: 6px;
+  padding: 11px 9px;
+  border-radius: 13px;
+  color: #fff;
+  background: var(--weak-green);
+}
+.weakHeroTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+}
+.weakTeamIdentity {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+#weakList .weakTeamIdentity h4 { margin: 0; color: #fff; font-size: 15px; line-height: 1.15; overflow-wrap: anywhere; }
+.weakTeamIdentity .ef-game-crest {
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #f5faf8;
+  color: #154137;
+  font-size: 8px;
+}
+.weakScore { padding-inline-start: 6px; border-inline-start: 1px solid #ffffff6b; text-align: center; }
+.weakScore b { display: block; font-size: clamp(20px, 6vw, 29px); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.weakScore small { display: block; color: #e5f5ee; font-size: 10px; line-height: 1.2; }
+.weakRank { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.weakHeroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  align-items: center;
+  color: #e5f5ee;
+  font-size: 10px;
+}
+.weakHeroMeta b { color: #fff; }
+.weakDelta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: #e5f5ee;
+  color: #134d3e;
+  font-size: 11px;
+}
+.weakDelta[data-sign="up"] { background: #bff0d2; color: #074831; }
+.weakDelta[data-sign="down"] { background: #fce1e5; color: #861b37; }
+.weakPositions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.weakPositions > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 7px 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card);
+  text-align: center;
+}
+.weakPositions b { font-size: 15px; }
+.weakPositions strong { font-size: clamp(18px, 5.5vw, 25px); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.weakPositions small { color: var(--muted); font-size: 10px; line-height: 1.3; }
+.weakPositions .weakRate {
+  margin-top: 3px;
+  padding: 3px 4px;
+  border-radius: 5px;
+  background: var(--weak-badge);
+  color: var(--weak-score-ink);
+}
+.weakRate b { font-size: 11px; }
+.weakPositions .weakSelected { border-color: var(--weak-score-ink); box-shadow: inset 0 0 0 1px var(--weak-score-ink); }
+#weakList .weakNote { margin: 0; }
+.weakDetails { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+#weakList .weakPlayersTitle {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--weak-green);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.weakDetails .ef-help { margin: 5px 8px; }
+.weakPerformances { max-height: 420px; overflow: auto; padding: 6px; }
+.weakPerformance {
+  display: grid;
+  grid-template-columns: minmax(52px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--weak-pale);
+}
+.weakPerformance + .weakPerformance { margin-top: 5px; }
+.weakPlayerInfo { min-width: 0; overflow-wrap: anywhere; }
+#weakList button.weakPlayer { padding: 0; border: 0; background: transparent; color: var(--text); text-align: start; font-size: 14px; font-weight: 800; line-height: 1.25; min-height: 44px; }
+.weakPerformance small { display: block; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.weakPlayerScore {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 5px;
+  min-height: 44px;
+  border-radius: 7px;
+  background: var(--weak-badge);
+  color: var(--weak-score-ink);
+}
+.weakPlayerScore span { font-size: 10px; font-weight: 800; }
+.weakPlayerScore b { font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.weakPosBadge { padding: 3px 5px; border-radius: 6px; background: var(--card2); color: var(--text); font-size: 12px; font-weight: 800; }
+@media (max-width: 380px) {
+  #weakRange .season-choice { font-size: 11px; }
+  #weakRange [data-season-range="history"]::after { display: none; }
+  .weakPerformance { padding: 5px; }
+}
+</style><style>
 [hidden]{display:none!important}.rr-price{display:inline-flex;flex-direction:column;gap:4px;text-align:left;direction:ltr;white-space:nowrap}.rr-price>span{font-weight:800;color:var(--accent)}.rr-price small{font-size:10px}.rr-price .rr-delta{font-size:11px;font-weight:600}.marketTable td:nth-child(2):has(.rr-price)::after{content:none}.rr-toggle{display:flex;gap:8px;margin:0 0 16px}.rr-toggle button{background:var(--card2);color:var(--muted);border:1px solid var(--line)}.rr-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}.rr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}.rr-name{padding:0;background:none;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}.rr-name small{display:block;font-size:11px;margin-top:5px}.rr-card>p{grid-column:1/-1;font-size:12px;margin:0}.rr-metrics,.rr-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}.rr-metrics{grid-column:1/-1}.rr-metrics>div,.rr-summary>div{background:var(--card);border-radius:9px;padding:10px 4px}.rr-metrics b,.rr-summary b{display:block;font-size:21px}.rr-metrics small,.rr-summary small{font-size:10px;display:block;margin-top:5px}.rr-summary{margin:14px 0}.rr-note{font-size:12px;line-height:1.65}@media(max-width:780px){.rr-list{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="./squad-layout.css?v=original-cards-1"><link rel="stylesheet" href="./round-lab.css?v=2"><link rel="stylesheet" href="./usage.css?v=market-player-tools-1"><link rel="stylesheet" href="./player-analysis.css?v=stat-visuals-1"><link rel="stylesheet" href="./defense.css?v=statistics-1"><link rel="stylesheet" href="./team-metrics.css?v=league-design-c"><style>#market>.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.clubPlayer>.squadJersey{width:65px;height:72px;margin:auto}@media(max-width:780px){#market>.filters{grid-template-columns:1fr 1fr}}</style><style>
 .absenceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:16px}.absenceClub{background:var(--card2);border:1px solid var(--line);border-radius:18px;overflow:hidden}.absenceClub h4{margin:0;padding:16px;background:#172d49;color:#fff;font-size:20px}.absenceMissing{padding:12px;border-bottom:1px solid var(--line)}.absenceMissing button[data-absence-player]{display:block;text-align:right;background:transparent;color:var(--text);padding:5px 0;font-size:14px}.absenceMissing small{display:block;color:var(--muted);font-size:11px;margin:4px 0 10px}.absencePick{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:14px;border-bottom:1px solid var(--line)}.absencePick .squadJersey{width:48px;height:60px}.absencePick button[data-absence-player]{background:transparent;color:var(--text);padding:0;text-align:right;font-size:16px}.absencePick p{font-size:12px;line-height:1.6;margin:6px 0;color:var(--muted)}.absenceMetrics{display:flex;flex-wrap:wrap;gap:7px}.absenceMetrics span{background:#087e6014;border:1px solid #087e6055;padding:7px;border-radius:8px;font-size:12px}.absenceMetrics b{display:block;font-size:18px}.absenceEmpty{padding:16px;line-height:1.7}
@@ -289,7 +444,15 @@ html[data-theme="light"] .ac-row summary,html[data-theme="light"] .ac-method sum
 <p id="pirLegend" class="pirLegend" hidden><span>PIR · ציר שמאל</span><span>דקות · ציר ימין</span></p><div id="pirChart" class="pirChart player-result-summary" dir="rtl"></div>
  <div id="pirDetail" class="pirOverviewDetail" aria-live="polite"></div>
 <p id="pirStatus" class="muted" role="status" aria-live="polite" hidden></p><details class="ef-help pa-disclosure" data-disclosure="games"><summary>כל המשחקים בטווח שנבחר</summary><div id="pirGames"></div></details><details class="ef-help pir-help pa-disclosure" data-disclosure="help"><summary>הסבר על הגרף</summary><div class="ef-help-body"><p class="muted pirNote">הגרף נפתח במשחקים האחרונים מימין · גלול שמאלה למשחקים קודמים · לחץ על נקודה לפרטי המשחק</p><p id="pirNote" class="muted pirNote"></p><p id="pirCoverage" class="muted pirNote">מוצגים משחקים שזמינים בדוחות העונה בלבד. היעדרות מרישום המשחק אינה מוצגת כאפס.</p><button id="pirReload" type="button" class="secondary">רענן נתונים</button></div></details></div></div></section>
-<section id="pirWeakness" class="tab"><div class="card"><h3>חולשת PIR · מול מי השחקנים מצליחים?</h3><p class="muted weakHelp">ככל שהקבוצה אפשרה ליריבות יותר PIR, היא מדורגת גבוה יותר. הפירוט לפי עמדה מראה היכן נצבר המדד. אלה ביצועים בפועל בעונת 2026/27; המדגם מושפע מהיריבות, מדקות המשחק ומההרכבים.</p><div class="filters weakControls"><label>עמדת היריבים<select id="weakPos"><option value="">כל העמדות</option><option value="G">G · גארדים</option><option value="F">F · פורוורדים</option><option value="C">C · סנטרים</option></select></label><label>מול קבוצה<select id="weakTeam"><option value="">כל הקבוצות</option></select></label><label>מיון<select id="weakSort"><option value="perGame">PIR שספגה למשחק</option><option value="per30">PIR ל־30 דקות שחקן</option></select></label><button class="secondary" id="weakReload">רענן נתונים</button></div><div id="weakRange"></div><div id="weakGames" hidden></div><p id="weakStatus" class="muted weakHelp" role="status" aria-live="polite"></p><div id="weakList"></div></div></section>
+<section id="pirWeakness" class="tab"><div class="card">
+<h3>חולשת PIR</h3>
+<div class="weakToolbar"><div id="weakRange"></div>
+<button class="secondary" id="weakReload" type="button" aria-label="רענן נתונים" title="רענן נתונים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5"/></svg></button></div>
+<div id="weakGames" hidden></div>
+<details class="ef-help weakFilters"><summary>סינון ומיון</summary><div class="filters weakControls"><label>עמדת היריבים<select id="weakPos"><option value="">כל העמדות</option><option value="G">G · גארדים</option><option value="F">F · פורוורדים</option><option value="C">C · סנטרים</option></select></label><label>מול קבוצה<select id="weakTeam"><option value="">כל הקבוצות</option></select></label><label>מיון<select id="weakSort"><option value="perGame">PIR שספגה למשחק</option><option value="per30">PIR ל־30 דקות שחקן</option></select></label></div></details>
+<p class="muted weakHelp">ככל שהקבוצה אפשרה ליריבות יותר PIR, היא מדורגת גבוה יותר. הפירוט לפי עמדה מראה היכן נצבר המדד. אלה ביצועים בפועל בעונת 2026/27; המדגם מושפע מהיריבות, מדקות המשחק ומההרכבים.</p>
+<p id="weakStatus" class="muted weakHelp" role="status" aria-live="polite"></p>
+<div id="weakList"></div></div></section>
 <section id="absencePicks" class="tab"><div class="card"><h3>המלצות בעקבות חיסורים</h3><p class="muted">מי עשוי להרוויח דקות ואחריות כששחקן מפתח חסר?</p><div class="filters"><label>קבוצה<select id="absenceTeam"><option value="">כל הקבוצות</option></select></label><label>זמינות<select id="absenceStatus"><option value="all">בחוץ ובספק</option><option value="out">בחוץ בלבד</option></select></label></div><p class="notice">הערכה לפי המודל הקיים: עמדה, מחיר ותפקיד משוער. שחקן מפתח מוגדר כאן במחיר מעל 8 CR. תוספת הדקות אינה הבטחה לפתיחה בחמישייה; אין כאן ניתוח מאומת של משחקים ללא השחקן החסר.</p><div id="absenceCards" class="absenceGrid"></div></div></section>
 <section id="injuries" class="tab"><div class="card"><h3>פציעות וזמינות</h3><p class="muted">המודל מוריד דקות לשחקן בספק ומעלה מעט דקות לחברים פעילים באותה עמדה כאשר חסרים שחקנים.</p><div class="filters injuryControls"><label>קבוצה<select id="injuryTeam"><option value="">כל הקבוצות</option></select></label></div><p id="injurySummary" class="muted injurySummary" aria-live="polite"></p><div id="injuryCards" class="injuryList"></div></div></section>
 
@@ -2564,10 +2727,48 @@ function render(updateGames=true){
  $('weakStatus').textContent=`${scope} · ${visible.length} קבוצות בתצוגה · ${pos==='all'?'כל העמדות':pos}${history.missing&&!single?' · חסרים '+history.missing+' דוחות משחק':''}${single?'':' · ממוצע הליגה בעמדה: '+fmt(league)+' PIR למשחק'}`;
  $('weakList').innerHTML=visible.map(({t,rank})=>{
   const group=t[pos],delta=league>0?(group.perGame/league-1)*100:null;
-  return `<article class="weakCard"><div class="sectionHead"><div><small>${single?'המשחק שנבחר':'דירוג '+rank+' · יותר PIR ליריבים'}</small><h4>${esc(t.team)}</h4></div><span class="weakScore"><b>${fmt(group[sort])}</b><small>${sort==='perGame'?'PIR שספגה למשחק':'PIR ל־30 דק׳ שחקן'}</small></span></div><div class="weakMeta"><span>${group.games.size===1?'משחק אחד':group.games.size+' משחקים'}</span><span>${group.records.length} הופעות שחקנים</span>${single?'':`<span>${delta===null?'—':(delta>=0?'+':'')+delta.toFixed(0)+'%'} מול ממוצע הליגה</span>`}</div><div class="weakPositions">${['G','F','C'].map(p=>`<div class="${pos===p?'weakSelected':''}"><b>${p}</b><strong>${fmt(t[p].perGame)}</strong><small>PIR שספגה למשחק</small><small>${t[p].games.size} משחקים · ${fmt(t[p].per30)} ל־30 דק׳</small></div>`).join('')}</div>${!single&&group.games.size<(Number(range.value)||5)?'<p class="weakHelp muted">מדגם קטן: '+group.games.size+' משחקים זמינים.</p>':''}${t.unknown?'<p class="weakHelp muted">לחלק מההופעות אין עמדה ידועה; הן נכללות בסך הכול בלבד.</p>':''}<section class="weakDetails"><h4 class="weakPlayersTitle">מה השחקנים עשו מול ${esc(t.team)}?</h4><p class="weakHelp muted">${group.records.length} הופעות שחקנים${pos==='all'?'':' · עמדה '+esc(pos)}</p><p class="muted weakHelp">כל הופעה היא משחק אחד של שחקן. הרשימה מסודרת לפי PIR בפועל מהגבוה לנמוך.</p><div class="weakPerformances">${group.records.map(r=>{
+  const deltaLabel=delta===null?'':(delta>=0?'+':'')+delta.toFixed(0)+'%';
+  const crest=window.ChartGameCard?.crest(t.team)||'';
+  const scoreLabel=sort==='perGame'?'PIR שספגה למשחק':'PIR ל־30 דק׳ שחקן';
+  const rankLabel=single?'משחק נבחר':'<bdi dir="ltr">#'+rank+'</bdi>';
+  const positions=['G','F','C'].map(p=>`<div class="${pos===p?'weakSelected':''}">
+    <b>${p}</b><strong dir="ltr">${fmt(t[p].perGame)}</strong><small>למשחק</small>
+    <small class="weakRate"><b dir="ltr">${fmt(t[p].per30)}</b> ל־30 דק׳</small>
+    <small>${t[p].games.size} משחקים</small></div>`).join('');
+  const performances=group.records.map(r=>{
    const p=players.find(p=>key(p.name)===key(r.name));
-   return `<div class="weakPerformance"><div>${p?`<button class="weakPlayer" data-weak-player="${esc(p.name)}">${esc(p.name)}</button>`:`<b>${esc(typeof reorderCommaName==='function'?reorderCommaName(r.name):r.name)}</b>`}<small><span class="weakPosBadge">${esc(r.pos||'—')}</span> · ${esc(r.team)} · ${date(r.date)} · ${r.home?'בית':'חוץ'}${r.round?' · מ׳ '+r.round:''}</small></div><div><b>${fmt(r.value)} PIR</b><small>${fmt(r.minutes)} דקות${number(r.price)!==null?' · '+fmt(r.price)+' קרדיט':''}</small></div></div>`;
-  }).join('')}</div></section></article>`;
+   const name=p?reorderCommaName(p.name):reorderCommaName(r.name);
+   return `<div class="weakPerformance">
+     <div class="weakPlayerScore"><span>PIR</span><b dir="ltr">${fmt(r.value)}</b></div>
+     <div class="weakPlayerInfo">
+       ${p?`<button type="button" class="weakPlayer" data-weak-player="${esc(p.name)}"><bdi>${esc(name)}</bdi></button>`:`<bdi><b>${esc(name)}</b></bdi>`}
+       <small><bdi dir="ltr">${date(r.date)}</bdi> · ${fmt(r.minutes)} דקות · <bdi>${esc(r.team)}</bdi></small>
+       <small>${r.home?'בית':'חוץ'}${r.round?' · מ׳ '+esc(r.round):''}${number(r.price)!==null?' · '+fmt(r.price)+' קרדיט':''}</small>
+     </div>
+     <span class="weakPosBadge">${esc(r.pos||'—')}</span></div>`;
+  }).join('');
+  return `<article class="weakCard">
+    <header class="weakHero">
+      <div class="weakHeroTop">
+        <div class="weakTeamIdentity">${crest}<h4><bdi>${esc(t.team)}</bdi></h4></div>
+        <div class="weakScore"><b dir="ltr">${fmt(group[sort])}</b><small>${scoreLabel}</small></div>
+        <span class="weakRank" aria-label="${single?'משחק נבחר':'דירוג '+rank}">${rankLabel}</span>
+      </div>
+      <div class="weakHeroMeta">
+        ${deltaLabel?`<b class="weakDelta" data-sign="${delta<0?'down':delta>0?'up':'flat'}"><bdi dir="ltr">${deltaLabel}</bdi> מול הליגה למשחק</b>`:''}
+        ${single?'':`<span>ממוצע ליגה למשחק <b dir="ltr">${fmt(league)}</b></span>`}
+        <span>${group.games.size} משחקים · ${group.records.length} הופעות</span>
+      </div>
+    </header>
+    <div class="weakPositions" role="group" aria-label="PIR שספגה הקבוצה לפי עמדה">${positions}</div>
+    ${!single&&group.games.size<(Number(range.value)||5)?'<p class="weakNote weakHelp muted">מדגם קטן: '+group.games.size+' משחקים זמינים.</p>':''}
+    ${t.unknown?'<p class="weakNote weakHelp muted">לחלק מההופעות אין עמדה ידועה; הן נכללות בסך הכול בלבד.</p>':''}
+    <section class="weakDetails">
+      <h5 class="weakPlayersTitle">ביצועי שחקנים מול <bdi>${esc(t.team)}</bdi></h5>
+      <div class="weakPerformances" tabindex="0" role="region" aria-label="ביצועי שחקנים מול ${esc(t.team)}">${performances}</div>
+      <p class="muted weakHelp">כל הופעה היא משחק אחד של שחקן. הרשימה מסודרת לפי PIR בפועל מהגבוה לנמוך.</p>
+    </section>
+  </article>`;
  }).join('')||'<p class="muted">אין מספיק משחקים לסינון שנבחר.</p>';
  $('weakList').onclick=e=>{const target=e.target.closest('[data-weak-player]');if(target)window.PlayerAnalysis.open(target.dataset.weakPlayer)};
 }
