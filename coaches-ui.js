@@ -39,9 +39,39 @@
     const score=number(g.score)!==null&&number(g.against)!==null?`<span dir="ltr">${g.score}–${g.against}</span>`:number(g.margin)!==null?`הפרש <span dir="ltr">${g.margin>0?'+':''}${g.margin}</span>`:'תוצאה לא זמינה';
     return `<div class="coach-result ${g.won?'won':'lost'}"><b>${g.won?'ניצחון':'הפסד'}</b><strong>${score}</strong><span>${e(g.opponent)}</span><small>${venue(g.home)}${dateLabel?' · '+dateLabel:''}</small></div>`;
   }
-  function metric(label,value,kind){
-    const p=probability(value),display=p===null?'—':Math.round(p*100)+'%';
-    return `<div class="coach-prob ${kind}"><div><span>${label}</span><b dir="ltr">${display}</b></div><div class="coach-track" role="img" aria-label="${label}: ${display}"><i style="width:${p===null?0:p*100}%"></i></div></div>`;
+  const percent=value=>value===null?'—':Math.round(value*100)+'%';
+  const photoFile='Álex_Mumbrú_Virtus_Pallacanestro_Bologna_Euroleague_20261113_(2).JPG';
+  const photoName=encodeURIComponent(photoFile);
+  const photoSource='https://commons.wikimedia.org/wiki/File:'+photoName;
+  const photoThumb='https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/'+photoName+'/250px-'+photoName;
+  const photoLicense='https://creativecommons.org/licenses/by-sa/4.0/';
+
+  function coachPhoto(name){
+    const isMumbru=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()==='alex mumbru';
+    if(!isMumbru)return '';
+    return `<figure class="coach-portrait">
+      <a href="${photoSource}" target="_blank" rel="noopener noreferrer" aria-label="מקור התמונה של ${e(name)}">
+        <img src="${photoThumb}" alt="${e(name)}" width="250" height="375" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      </a>
+    </figure>`;
+  }
+
+  function fixtureClub(team){
+    const code=TEAM_KITS[canonical(team)]?.[0]||'';
+    const crest=window.ChartGameCard?.crest(team)??`<span class="ef-game-crest" data-crest-team="${e(canonical(team))}" aria-hidden="true"><b>${e(code)}</b></span>`;
+    return `<span class="coach-fixture-club">${crest}<bdi>${e(team)}</bdi></span>`;
+  }
+
+  function oddsHTML(win,p11,p20){
+    return `<div class="coach-probabilities">
+      <div class="coach-win"><span>סיכוי לניצחון</span><strong dir="ltr">${percent(win)}</strong></div>
+      ${win===null?'':`<div class="coach-track" aria-hidden="true"><i style="width:${win*100}%"></i></div>`}
+      <div class="coach-margins">
+        <span>ניצחון בהפרש</span>
+        <dl><div><dt dir="ltr">+11</dt><dd dir="ltr">${percent(p11)}</dd></div>
+          <div><dt dir="ltr">+20</dt><dd dir="ltr">${percent(p20)}</dd></div></dl>
+      </div>
+    </div>`;
   }
   function rosterHTML(m,team,matchup=false){
     const audit=window.MatchupContext?.teamExplanation?.(m,window.__matchupContextData);
@@ -57,8 +87,8 @@
     const own=audit?.own?.missing||liveMissing(team),rival=audit?.opponent?.missing||liveMissing(m?.opponent);
     const updated=audit?new Date(audit.updated_at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'}):'';
     const changeClass=audit?.change<0?'negative':audit?.change>0?'positive':'neutral';
-    const matchupImpact=audit&&matchup?`<div class="matchup-impact">
-      <div class="matchup-impact-label">סיכויי ניצחון · <bdi>${e(team)}</bdi></div>
+    const impact=audit?`<div class="matchup-impact">
+      ${matchup?`<div class="matchup-impact-label">סיכויי ניצחון · <bdi>${e(team)}</bdi></div>`:""}
       <div class="matchup-impact-values">
         <div><strong dir="ltr">${pct(audit.before)}</strong><small>לפני חיסורים</small></div>
         <span class="matchup-impact-arrow" aria-hidden="true">←</span>
@@ -67,7 +97,7 @@
       </div>
     </div>`:'';
     return `<section class="coach-availability ${matchup?'matchup-availability ':''}${audit?'is-verified':'is-pending'}" aria-label="חיסורים והשפעתם על התחזית"><div class="coach-availability-title"><b>חיסורים וזמינות</b><span class="coach-auto-status"><i aria-hidden="true"></i>${audit?'משוקלל אוטומטית':'ממתין לשקלול עדכני'}</span></div>
-    ${matchupImpact||(audit?`<div class="coach-impact"><div class="coach-impact-title"><span>השפעה על סיכויי הניצחון</span><b class="${changeClass}"><bdi>${signed(audit.change*100)}</bdi> נק׳ אחוז</b></div><div class="coach-impact-row before"><span>לפני חיסורים</span><div class="coach-impact-track"><i style="width:${Math.max(0,Math.min(100,audit.before*100))}%"></i></div><b dir="ltr">${pct(audit.before)}</b></div><div class="coach-impact-row after"><span>אחרי שקלול</span><div class="coach-impact-track"><i style="width:${Math.max(0,Math.min(100,audit.after*100))}%"></i></div><b dir="ltr">${pct(audit.after)}</b></div></div>`:'<p class="coach-roster-note">תחזית בסיס · שקלול החיסורים למשחק הזה אינו מאומת.</p>')}
+    ${impact||'<p class="coach-roster-note">תחזית בסיס · שקלול החיסורים למשחק הזה אינו מאומת.</p>'}
     ${group(team,own)}${m?.opponent?group(m.opponent,rival):''}<p class="coach-availability-foot">${audit?'מחושב לפי זמינות, דקות ומחיר בשתי הקבוצות · '+e(updated):'השקלול יתעדכן אוטומטית כשיתקבלו נתונים תואמים למשחק.'}</p></section>`;
   }
   function render(){
@@ -80,18 +110,34 @@
       const team=canonical(c.team),m=MATCHUPS[team],h=history(team),recent=h.games.slice(-3).reverse();
       const opponent=m?.opponent,win=probability(m?.winProb),p20=probability(m?.p20),mid=probability(m?.p11_20),p11=mid!==null&&p20!==null?mid+p20:null;
       const expected=m?number(coachExpected(team)):null;
-      return `<article class="coach-card" dir="rtl"><header><div><span class="coach-team">${e(team)}</span><h4>${e(c.name)}</h4></div><span class="coach-price"><b>${Number(c.price).toFixed(1)}</b> קרדיט</span></header>
-      <div class="coach-fixture"><div><small>המשחק הבא</small><b>${opponent?'מול '+e(opponent):'יריבה לא זמינה'}</b></div><span class="coach-venue">${opponent?venue(m.home):'מועד לא זמין'}</span></div>
-      <div class="coach-probabilities">${metric('סיכוי לניצחון',win,'main')}${metric('ניצחון בהפרש 11+',p11,'margin')}${metric('ניצחון בהפרש 20+',p20,'margin large')}</div>
+      const portrait=coachPhoto(c.name);
+      return `<article class="coach-card" dir="rtl">
+      <header class="coach-card-head">${portrait}<div class="coach-identity">
+        <bdi class="coach-team">${e(team)}</bdi><h4><bdi>${e(c.name)}</bdi></h4>
+      </div><span class="coach-price"><bdi>${Number(c.price).toFixed(1)}</bdi> קרדיט</span></header>
+      <div class="coach-fixture" aria-label="המשחק הבא">
+        ${fixtureClub(team)}
+        <span class="coach-venue">${opponent?(m.isNeutralVenue===true?'ניטרלי':venue(m.home)):'—'}</span>
+        ${opponent?fixtureClub(opponent):'<span class="coach-fixture-club">יריבה לא זמינה</span>'}
+      </div>
+      ${oddsHTML(win,p11,p20)}
       ${rosterHTML(m,team)}
       <div class="coach-form-head"><b>שלושת המשחקים האחרונים</b><span>${streak(h.games,h.complete)}</span></div><div class="coach-results">${recent.map(resultHTML).join('')||'<p class="muted">אין תוצאות משחקים זמינות.</p>'}</div>
       ${recent.length&&recent.length<3?`<small class="coach-sample">זמינים ${recent.length} משחקים בעונה הנוכחית.</small>`:''}${!h.complete&&recent.length?'<small class="coach-sample">הרצף מבוסס על מדגם התוצאות הזמין.</small>':''}
-      <footer><span>נקודות פנטזי צפויות</span><b dir="ltr">${expected===null?'—':expected.toFixed(1)}</b><small>ממוצע משוקלל של ניצחונות והפסדים, כולל ניקוד שלילי בהפסד.</small></footer></article>`;
+      <footer><span>נקודות פנטזי צפויות</span><b dir="ltr">${expected===null?'—':expected.toFixed(1)}</b><small>ממוצע משוקלל של ניצחונות והפסדים, כולל ניקוד שלילי בהפסד.</small>
+      ${portrait?`<small class="coach-photo-credit">צילום <a href="${photoSource}" target="_blank" rel="noopener noreferrer">Zafer</a> · <a href="${photoLicense}" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · תצוגה חתוכה</small>`:''}
+      </footer></article>`;
     }).join('')||'<p class="muted">אין מאמנים במחיר שמתאים לתקציב.</p>';
   }
   window.CoachesUI={buildHistories,streak,render,rosterHTML};
   if(typeof renderGames==='function')renderGames();
   const section=document.getElementById('coach'),head=section?.querySelector('.sectionHead');
+  section?.addEventListener('error',event=>{
+    event.target.closest?.('.coach-portrait')?.remove();
+  },true);
+  document.addEventListener('fantasy-player-media-ready',()=>{
+    if(section?.classList.contains('active'))render();
+  });
   if(head){
     const title=head.querySelector('h3'),description=head.querySelector('p');
     if(title)title.textContent='מאמנים · מחיר, יריבה וכושר אחרון';
