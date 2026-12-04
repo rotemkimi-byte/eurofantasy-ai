@@ -188,9 +188,10 @@ html[data-theme="light"] .audit-compact .miss,html[data-theme="light"] .ac-value
 html[data-theme="light"] .ac-row summary,html[data-theme="light"] .ac-method summary{color:var(--blue)}
 </style><style id="pir-weakness-style">
 #pirWeakness .weakToolbar { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: stretch; }
-#weakRange .season-ranges { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 4px; margin: 0; }
-#weakRange .season-choice { min-width: 0; padding: 5px 3px; font-size: 12px; line-height: 1.25; white-space: normal; }
-#weakRange [data-season-range="history"]::after { margin-inline-start: 3px; }
+#weakRange, #weakPos { display: grid; gap: 4px; }
+#weakRange { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+#weakPos { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); margin-block: 8px; }
+#weakRange .season-choice, #weakPos button { min-width: 0; min-height: 44px; margin: 0; padding: 5px 3px; font-size: 12px; line-height: 1.25; white-space: normal; }
 #weakReload { display: grid; place-items: center; width: 44px; padding: 0; margin: 0; }
 #weakReload svg { width: 18px; height: 18px; }
 #pirWeakness .weakControls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); align-items: end; gap: 8px; }
@@ -379,7 +380,6 @@ html[data-theme="dark"] .weakPositionLetter {
 .weakPlayerScore b { font-size: clamp(20px, 5.9vw, 24px); font-variant-numeric: tabular-nums; }
 @media (max-width: 380px) {
   #weakRange .season-choice { font-size: 11px; }
-  #weakRange [data-season-range="history"]::after { display: none; }
   .weakHero { gap: 7px; padding: 8px 9px; }
   .weakHeroMeta { padding-inline-start: 7px; font-size: 11px; }
   .weakPerformance { gap: 5px; }
@@ -489,10 +489,19 @@ html[data-theme="dark"] .weakPositionLetter {
 <p id="pirStatus" class="muted" role="status" aria-live="polite" hidden></p><details class="ef-help pa-disclosure" data-disclosure="games"><summary>כל המשחקים בטווח שנבחר</summary><div id="pirGames"></div></details><details class="ef-help pir-help pa-disclosure" data-disclosure="help"><summary>הסבר על הגרף</summary><div class="ef-help-body"><p class="muted pirNote">הגרף נפתח במשחקים האחרונים מימין · גלול שמאלה למשחקים קודמים · לחץ על נקודה לפרטי המשחק</p><p id="pirNote" class="muted pirNote"></p><p id="pirCoverage" class="muted pirNote">מוצגים משחקים שזמינים בדוחות העונה בלבד. היעדרות מרישום המשחק אינה מוצגת כאפס.</p><button id="pirReload" type="button" class="secondary">רענן נתונים</button></div></details></div></div></section>
 <section id="pirWeakness" class="tab"><div class="card">
 <h3>חולשת PIR</h3>
-<div class="weakToolbar"><div id="weakRange"></div>
+<div class="weakToolbar">
+<div id="weakRange" role="group" aria-label="טווח משחקים">
+  <button type="button" class="season-choice" data-season-range="0" aria-pressed="true">כל העונה</button>
+  <button type="button" class="season-choice" data-season-range="3" aria-pressed="false">ממוצע 3 משחקים</button>
+</div>
 <button class="secondary" id="weakReload" type="button" aria-label="רענן נתונים" title="רענן נתונים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5"/></svg></button></div>
-<div id="weakGames" hidden></div>
-<details class="ef-help weakFilters"><summary>סינון ומיון</summary><div class="filters weakControls"><label>עמדת היריבים<select id="weakPos"><option value="">כל העמדות</option><option value="G">G · גארדים</option><option value="F">F · פורוורדים</option><option value="C">C · סנטרים</option></select></label><label>מול קבוצה<select id="weakTeam"><option value="">כל הקבוצות</option></select></label><label>מיון<select id="weakSort"><option value="perGame">PIR שספגה למשחק</option><option value="per30">PIR ל־30 דקות שחקן</option></select></label></div></details>
+<div id="weakPos" role="group" aria-label="סינון לפי עמדת היריבים">
+  <button type="button" data-control="filter" data-weak-pos="all" aria-pressed="true">כל העמדות</button>
+  <button type="button" data-control="filter" data-weak-pos="G" aria-pressed="false">גארדים</button>
+  <button type="button" data-control="filter" data-weak-pos="F" aria-pressed="false">פורוורדים</button>
+  <button type="button" data-control="filter" data-weak-pos="C" aria-pressed="false">סנטרים</button>
+</div>
+<details class="ef-help weakFilters"><summary>סינון ומיון</summary><div class="filters weakControls"><label>מול קבוצה<select id="weakTeam"><option value="">כל הקבוצות</option></select></label><label>מיון<select id="weakSort"><option value="perGame">PIR שספגה למשחק</option><option value="per30">PIR ל־30 דקות שחקן</option></select></label></div></details>
 <p class="muted weakHelp">ככל שהקבוצה אפשרה ליריבות יותר PIR, היא מדורגת גבוה יותר. הפירוט לפי עמדה מראה היכן נצבר המדד. אלה ביצועים בפועל בעונת 2026/27; המדגם מושפע מהיריבות, מדקות המשחק ומההרכבים.</p>
 <p id="weakStatus" class="muted weakHelp" role="status" aria-live="polite"></p>
 <div id="weakList"></div></div></section>
@@ -2734,9 +2743,8 @@ function aggregate(history,market,include=()=>true){
 }
 function baseline(teams,pos){let pir=0,games=0;for(const t of teams){pir+=t[pos].pir;games+=t[pos].games.size}return games?pir/games:null}
 window.PIRWeaknessCore={aggregate,baseline};
-let history=null,busy=false,selectedGame='';
-const picker=window.SeasonGamePicker;
-const range=picker.picker($('weakRange'),$('weakGames'),()=>render());
+let history=null,busy=false;
+const activeChoice=(id,attribute)=>$(id).querySelector(`[${attribute}][aria-pressed="true"]`).getAttribute(attribute);
 const performancePageSize=6;
 const dateFormat=new Intl.DateTimeFormat('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Jerusalem'});
 function fixtureDate(value){
@@ -2755,36 +2763,23 @@ function performanceHTML(r,market){
      <small>${fmt(r.minutes)} דקות · ${r.home?'בית':'חוץ'}${r.round?' · מ׳ '+esc(r.round):''}${number(r.price)!==null?' · '+fmt(r.price)+' קרדיט':''}</small>
    </div></div>`;
 }
-function render(updateGames=true){
+function render(){
  if(!history)return;
- const pos=$('weakPos').value||'all',sort=$('weakSort').value,team=$('weakTeam').value;
- const single=range.value==='history';
- const games=history.fixtures.filter(g=>!team||g.team===team||g.opponent===team);
- const selected=single?games.find(g=>String(g.code)===selectedGame):null;
- if(single&&range.expanded&&updateGames){
-  range.games(games.map(g=>({...g,detail:g.score+'–'+g.against})),selectedGame,code=>{
-   selectedGame=code;render(false);
-  },'תוצאה');
- }
- if(single&&!selected){
-  $('weakStatus').textContent=games.length?'בחר משחק כדי לראות את ה־PIR שספגו הקבוצות.':'';
-  $('weakList').replaceChildren();
-  return;
- }
+ const pos=activeChoice('weakPos','data-weak-pos'),sort=$('weakSort').value,team=$('weakTeam').value;
+ const recent=activeChoice('weakRange','data-season-range')==='3';
  const latest=new Map();
- if(range.value==='3'){
-  for(const g of [...history.fixtures].sort(picker.latestFirst))for(const name of [g.team,g.opponent]){
+ if(recent){
+  for(const g of [...history.fixtures].sort(window.SeasonGamePicker.latestFirst))for(const name of [g.team,g.opponent]){
    if(!latest.has(name))latest.set(name,new Set());
    if(latest.get(name).size<3)latest.get(name).add(g.code);
   }
  }
- const all=aggregate(history,players,g=>single?g.code===selected.code:!latest.size||latest.get(g.opponent)?.has(g.code));
- const league=single?null:baseline(all,pos);
+ const all=aggregate(history,players,g=>!recent||latest.get(g.opponent)?.has(g.code));
+ const league=baseline(all,pos);
  const ranked=all.filter(t=>t[pos].games.size>0).sort((a,b)=>(b[pos][sort]??-Infinity)-(a[pos][sort]??-Infinity)||a.team.localeCompare(b.team));
- const visible=ranked.map((t,i)=>({t,rank:i+1})).filter(({t})=>single||!team||t.team===team);
- const scope=selected?fixtureDate(selected.date)+' · '+selected.team+' מול '+selected.opponent:
-  range.value==='3'?'עד 3 משחקים אחרונים לכל קבוצה':history.games+' משחקים בעונת 2026/27';
- $('weakStatus').textContent=`${scope} · ${visible.length} קבוצות בתצוגה · ${pos==='all'?'כל העמדות':pos}${history.missing&&!single?' · חסרים '+history.missing+' דוחות משחק':''}${single?'':' · ממוצע הליגה בעמדה: '+fmt(league)+' PIR למשחק'}`;
+ const visible=ranked.map((t,i)=>({t,rank:i+1})).filter(({t})=>!team||t.team===team);
+ const scope=recent?'עד 3 משחקים אחרונים לכל קבוצה':history.games+' משחקים בעונת 2026/27';
+ $('weakStatus').textContent=`${scope} · ${visible.length} קבוצות בתצוגה · ${pos==='all'?'כל העמדות':pos}${history.missing?' · חסרים '+history.missing+' דוחות משחק':''} · ממוצע הליגה בעמדה: ${fmt(league)} PIR למשחק`;
  const market=new Map();
  for(const p of players)if(!market.has(key(p.name)))market.set(key(p.name),p);
  const list=$('weakList');
@@ -2793,7 +2788,6 @@ function render(updateGames=true){
   const group=t[pos],delta=league>0?(group.perGame/league-1)*100:null;
   const deltaLabel=delta===null?'':(delta>=0?'+':'')+delta.toFixed(0)+'%';
   const scoreLabel=sort==='perGame'?'PIR שספגה למשחק':'PIR ל־30 דק׳ שחקן';
-  const rankLabel=single?'משחק נבחר':'<bdi dir="ltr">#'+rank+'</bdi>';
   const positions=['G','F','C'].map(p=>`<div class="${pos===p?'weakSelected':''}">
     <b class="weakPositionLetter">${p}</b><strong dir="ltr">${fmt(t[p].perGame)}</strong><small>PIR למשחק</small>
     <small class="weakRate"><b dir="ltr">${fmt(t[p].per30)}</b> ל־30 דק׳</small>
@@ -2804,18 +2798,18 @@ function render(updateGames=true){
     <header class="weakHero" style="--weak-club-color:${clubColor};--weak-hero-ink:${ink}" ${ink==='#ffffff'?'data-light-ink':''}>
       <div class="weakHeroTop">
         <h4 class="weakTeamIdentity"><bdi>${esc(t.team)}</bdi>
-          <span class="weakRank" aria-label="${single?'משחק נבחר':'דירוג '+rank}">${rankLabel}</span></h4>
+          <span class="weakRank" aria-label="דירוג ${rank}"><bdi dir="ltr">#${rank}</bdi></span></h4>
         <div class="weakScore"><b dir="ltr">${fmt(group[sort])}</b><small>${scoreLabel}</small></div>
         ${deltaLabel?`<div class="weakDelta"><bdi dir="ltr">${deltaLabel}</bdi> מול הליגה למשחק</div>`:''}
       </div>
       <div class="weakHeroMeta">
-        ${single?'':`<span>ממוצע הליגה למשחק <b dir="ltr">${fmt(league)}</b></span>`}
+        <span>ממוצע הליגה למשחק <b dir="ltr">${fmt(league)}</b></span>
         <span>${group.games.size} משחקים</span>
         <span>${group.records.length} הופעות</span>
       </div>
     </header>
     <div class="weakPositions" role="group" aria-label="PIR שספגה הקבוצה לפי עמדה">${positions}</div>
-    ${!single&&group.games.size<(Number(range.value)||5)?'<p class="weakNote weakHelp muted">מדגם קטן: '+group.games.size+' משחקים זמינים.</p>':''}
+    ${group.games.size<(recent?3:5)?'<p class="weakNote weakHelp muted">מדגם קטן: '+group.games.size+' משחקים זמינים.</p>':''}
     ${t.unknown?'<p class="weakNote weakHelp muted">לחלק מההופעות אין עמדה ידועה; הן נכללות בסך הכול בלבד.</p>':''}
     <section class="weakDetails">
       <h5 class="weakPlayersTitle">ביצועי שחקנים מול <bdi>${esc(t.team)}</bdi></h5>
@@ -2869,8 +2863,17 @@ async function load(force=false){
   render();
  }finally{busy=false;$('weakReload').disabled=false}
 }
-for(const id of ['weakPos','weakSort'])$(id).addEventListener('change',()=>render(false));
-$('weakTeam').addEventListener('change',()=>{selectedGame='';render();});
+for(const id of ['weakPos','weakRange']){
+ const controls=$(id);
+ controls.addEventListener('click',event=>{
+  const button=event.target.closest('button[aria-pressed]');
+  if(!button||button.getAttribute('aria-pressed')==='true')return;
+  controls.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed','false');
+  button.setAttribute('aria-pressed','true');
+  render();
+ });
+}
+for(const id of ['weakTeam','weakSort'])$(id).addEventListener('change',render);
 $('weakReload').onclick=()=>void load(true);
 document.querySelector('[data-tab="pirWeakness"]').addEventListener('click',()=>void load());
 })();
