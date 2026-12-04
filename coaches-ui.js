@@ -43,7 +43,7 @@
     const p=probability(value),display=p===null?'—':Math.round(p*100)+'%';
     return `<div class="coach-prob ${kind}"><div><span>${label}</span><b dir="ltr">${display}</b></div><div class="coach-track" role="img" aria-label="${label}: ${display}"><i style="width:${p===null?0:p*100}%"></i></div></div>`;
   }
-  function rosterHTML(m,team){
+  function rosterHTML(m,team,matchup=false){
     const audit=window.MatchupContext?.teamExplanation?.(m,window.__matchupContextData);
     const pct=p=>(p*100).toFixed(1)+'%',signed=n=>Math.abs(n)<.05?'0.0':(n>0?'+':'')+n.toFixed(1);
     const liveMissing=t=>typeof players==='undefined'?null:players.filter(p=>canonical(p.team)===t&&['G','F','C'].includes(p.pos)&&['out','questionable'].includes(p.status));
@@ -56,8 +56,18 @@
     };
     const own=audit?.own?.missing||liveMissing(team),rival=audit?.opponent?.missing||liveMissing(m?.opponent);
     const updated=audit?new Date(audit.updated_at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'}):'';
-    return `<section class="coach-availability ${audit?'is-verified':'is-pending'}" aria-label="חיסורים והשפעתם על התחזית"><div class="coach-availability-title"><b>חיסורים וזמינות</b><span class="coach-auto-status"><i aria-hidden="true"></i>${audit?'משוקלל אוטומטית':'ממתין לשקלול עדכני'}</span></div>
-    ${audit?`<div class="coach-impact"><div class="coach-impact-title"><span>השפעה על סיכויי הניצחון</span><b class="${audit.change<0?'negative':audit.change>0?'positive':'neutral'}"><bdi>${signed(audit.change*100)}</bdi> נק׳ אחוז</b></div><div class="coach-impact-row before"><span>לפני חיסורים</span><div class="coach-impact-track"><i style="width:${Math.max(0,Math.min(100,audit.before*100))}%"></i></div><b dir="ltr">${pct(audit.before)}</b></div><div class="coach-impact-row after"><span>אחרי שקלול</span><div class="coach-impact-track"><i style="width:${Math.max(0,Math.min(100,audit.after*100))}%"></i></div><b dir="ltr">${pct(audit.after)}</b></div></div>`:'<p class="coach-roster-note">תחזית בסיס · שקלול החיסורים למשחק הזה אינו מאומת.</p>'}
+    const changeClass=audit?.change<0?'negative':audit?.change>0?'positive':'neutral';
+    const matchupImpact=audit&&matchup?`<div class="matchup-impact">
+      <div class="matchup-impact-label">סיכויי ניצחון · <bdi>${e(team)}</bdi></div>
+      <div class="matchup-impact-values">
+        <div><strong dir="ltr">${pct(audit.before)}</strong><small>לפני חיסורים</small></div>
+        <span class="matchup-impact-arrow" aria-hidden="true">←</span>
+        <div class="matchup-impact-after"><strong dir="ltr">${pct(audit.after)}</strong><small>אחרי שקלול</small></div>
+        <div class="matchup-impact-change ${changeClass}"><strong dir="ltr">${signed(audit.change*100)}</strong><small>נק׳ אחוז</small></div>
+      </div>
+    </div>`:'';
+    return `<section class="coach-availability ${matchup?'matchup-availability ':''}${audit?'is-verified':'is-pending'}" aria-label="חיסורים והשפעתם על התחזית"><div class="coach-availability-title"><b>חיסורים וזמינות</b><span class="coach-auto-status"><i aria-hidden="true"></i>${audit?'משוקלל אוטומטית':'ממתין לשקלול עדכני'}</span></div>
+    ${matchupImpact||(audit?`<div class="coach-impact"><div class="coach-impact-title"><span>השפעה על סיכויי הניצחון</span><b class="${changeClass}"><bdi>${signed(audit.change*100)}</bdi> נק׳ אחוז</b></div><div class="coach-impact-row before"><span>לפני חיסורים</span><div class="coach-impact-track"><i style="width:${Math.max(0,Math.min(100,audit.before*100))}%"></i></div><b dir="ltr">${pct(audit.before)}</b></div><div class="coach-impact-row after"><span>אחרי שקלול</span><div class="coach-impact-track"><i style="width:${Math.max(0,Math.min(100,audit.after*100))}%"></i></div><b dir="ltr">${pct(audit.after)}</b></div></div>`:'<p class="coach-roster-note">תחזית בסיס · שקלול החיסורים למשחק הזה אינו מאומת.</p>')}
     ${group(team,own)}${m?.opponent?group(m.opponent,rival):''}<p class="coach-availability-foot">${audit?'מחושב לפי זמינות, דקות ומחיר בשתי הקבוצות · '+e(updated):'השקלול יתעדכן אוטומטית כשיתקבלו נתונים תואמים למשחק.'}</p></section>`;
   }
   function render(){
@@ -80,22 +90,7 @@
     }).join('')||'<p class="muted">אין מאמנים במחיר שמתאים לתקציב.</p>';
   }
   window.CoachesUI={buildHistories,streak,render,rosterHTML};
-  // Share the same live availability view with the team matchup screen.
-  if(typeof renderGames==='function'&&typeof GAMES!=='undefined'){
-    const previousGames=renderGames;
-    renderGames=function(){
-      previousGames();
-      const cards=document.querySelectorAll('#gameCards .gameCard');
-      GAMES.forEach((game,i)=>{
-        const card=cards[i];if(!card)return;
-        const html=rosterHTML(MATCHUPS[game.home],game.home);
-        const details=card.querySelector('.secondaryDetails');
-        if(details)details.insertAdjacentHTML('beforebegin',html);
-        else card.insertAdjacentHTML('beforeend',html);
-      });
-    };
-    renderGames();
-  }
+  if(typeof renderGames==='function')renderGames();
   const section=document.getElementById('coach'),head=section?.querySelector('.sectionHead');
   if(head){
     const title=head.querySelector('h3'),description=head.querySelector('p');

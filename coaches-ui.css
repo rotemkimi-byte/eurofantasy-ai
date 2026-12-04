@@ -8,3 +8,218 @@ html[data-theme="light"] .coach-availability{--absence-red:#b73350;--absence-amb
 @media(max-width:380px){.coach-availability{padding:11px}.coach-absence-player{gap:5px;padding:7px 5px}.coach-absence-avatar{width:21px;height:24px;font-size:9px}.coach-absence-dot{display:none}.coach-impact-row{grid-template-columns:70px minmax(0,1fr) 40px;gap:6px}}
 
 @media(max-width:480px){.coach-absence-avatar{display:none}.coach-absence-person>b{font-size:11px}.coach-absence-player{padding:8px}.coach-absence-person>small{font-size:9px}}
+
+/* Team matchup cards share the availability data with the coach cards. */
+#gameCards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  gap: 18px;
+}
+#gameCards .matchup-game {
+  --matchup-ink: #152234;
+  --matchup-muted: #526277;
+  --matchup-line: #dbe2ec;
+  --matchup-tile: #f5f7fa;
+  --matchup-accent: #09654f;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+[data-theme="dark"] #gameCards .matchup-game {
+  --matchup-ink: #eaf1fa;
+  --matchup-muted: #b4c2d4;
+  --matchup-line: #405067;
+  --matchup-tile: #202d40;
+  --matchup-accent: #72dfba;
+}
+.matchup-scoreboard {
+  padding: 13px clamp(12px, 4vw, 20px) 16px;
+  border: 1px solid #31435b;
+  border-radius: 17px;
+  background: #152234;
+  color: #fff;
+}
+.matchup-scoreboard h4 {
+  margin: 0 0 10px;
+  color: #d9e5f3;
+  text-align: center;
+  font-size: 13px;
+}
+.matchup-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: center;
+}
+.matchup-side {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  justify-items: center;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding-inline: 5px;
+}
+.matchup-side + .matchup-side { border-inline-start: 1px solid #46566d; }
+.matchup-side .ef-game-crest {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #c0cbd8;
+  border-radius: 50%;
+  background: #f2f5fa;
+  color: #152234;
+}
+.matchup-team {
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.matchup-side small { color: #b8c8db; font-size: 11px; }
+.matchup-side strong {
+  font-size: clamp(28px, 8vw, 43px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+}
+.matchup-odds-strip {
+  display: flex;
+  height: 9px;
+  margin-top: 13px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #c0cfe1;
+}
+.matchup-odds-strip span:first-child { flex: none; }
+.matchup-odds-strip span:last-child { flex: 1; }
+.matchup-odds-strip[data-favored="home"] span:first-child,
+.matchup-odds-strip[data-favored="away"] span:last-child { background: #36c69a; }
+
+.matchup-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.matchup-summary > div,
+.matchup-margins {
+  border: 1px solid var(--matchup-line);
+  border-radius: 12px;
+  background: var(--matchup-tile);
+}
+.matchup-summary > div { padding: 8px 5px; text-align: center; }
+.matchup-summary dt { color: var(--matchup-muted); font-size: 12px; font-weight: 650; }
+.matchup-summary dd {
+  margin: 0;
+  color: var(--matchup-accent);
+  font-size: 23px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.matchup-margin-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.matchup-margin-row + .matchup-margin-row { border-top: 1px solid var(--matchup-line); }
+.matchup-margin-row b { color: var(--matchup-ink); font-size: 15px; }
+.matchup-margin-row > span { color: var(--matchup-muted); font-size: 12px; font-weight: 650; }
+
+#gameCards .matchup-availability {
+  --absence-red: #a32640;
+  --absence-amber: #7c540d;
+  --absence-green: #09654f;
+  --availability-ink: #152234;
+  --availability-muted: #5e5548;
+  --availability-line: #e9d9bf;
+  --availability-row: #fffcf6;
+  margin: 0;
+  padding: 11px;
+  border-color: var(--availability-line);
+  border-radius: 14px;
+  background: #fff7e8;
+  color: var(--availability-ink);
+}
+[data-theme="dark"] #gameCards .matchup-availability {
+  --absence-red: #fda7b2;
+  --absence-amber: #f2cf8a;
+  --absence-green: #83e2bc;
+  --availability-ink: #fff4e2;
+  --availability-muted: #ddcdb6;
+  --availability-line: #68543a;
+  --availability-row: #392f25;
+  background: #2d261d;
+}
+.matchup-availability .coach-availability-title { margin-bottom: 8px; }
+.matchup-availability .coach-availability-title > b { font-size: 15px; }
+.matchup-availability.is-pending .coach-auto-status { white-space: normal; }
+.matchup-impact {
+  margin-bottom: 10px;
+  padding: 8px 6px 10px;
+  border-block: 1px solid var(--availability-line);
+}
+.matchup-impact-label {
+  margin-bottom: 6px;
+  color: var(--availability-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+.matchup-impact-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, .85fr);
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+.matchup-impact-values strong, .matchup-impact-values small { display: block; }
+.matchup-impact-values strong {
+  font-size: clamp(16px, 4.65vw, 23px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.matchup-impact-values small { color: var(--availability-muted); font-size: 10px; }
+.matchup-impact-arrow { color: var(--availability-muted); font-size: 17px; }
+.matchup-impact-after, .matchup-impact-change.positive { color: var(--absence-green); }
+.matchup-impact-change {
+  border-inline-start: 1px solid var(--availability-line);
+  padding-inline-start: 4px;
+}
+.matchup-impact-change.negative { color: var(--absence-red); }
+#gameCards .matchup-availability .coach-absence-team + .coach-absence-team {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-color: var(--availability-line);
+}
+.matchup-availability .coach-absence-heading { margin-bottom: 5px; }
+#gameCards .matchup-availability :is(.coach-absence-heading b, .coach-absence-person > b) {
+  color: var(--availability-ink);
+  font-size: 12px;
+}
+#gameCards .matchup-availability :is(.coach-absence-heading > span, .coach-absence-empty, .coach-availability-foot, .coach-roster-note) {
+  color: var(--availability-muted);
+}
+.matchup-availability .coach-absence-players { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+#gameCards .matchup-availability .coach-absence-player {
+  padding: 5px 8px;
+  border-color: var(--availability-line);
+  background: var(--availability-row);
+}
+.matchup-availability .coach-absence-person {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.matchup-availability .coach-absence-person > small { margin: 0; font-size: 10px; }
+.matchup-availability .coach-absence-avatar { display: none; }
+.matchup-availability .coach-absence-dot { display: block; order: -1; }
+.matchup-availability .coach-availability-foot { margin-top: 7px; font-size: 10px; }
