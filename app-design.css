@@ -495,13 +495,104 @@ html[data-theme="light"] #efToolGroups .ef-performance-tools button {
 .squadSourceControls p{flex-basis:100%;margin:.1rem 0;font-size:.85rem}
 #squadOrigin[aria-pressed="true"],.ef-player-watch[aria-pressed="true"]{background:#725012;color:#fff;border-color:#f0c76d}
 .ef-player-watch{min-height:44px;margin-top:.55rem;padding:.35rem .75rem;border:1px solid #a6c9bc;background:#162f40;color:#fff;border-radius:10px;font-weight:750}
-.watchlistRows{display:grid;gap:.6rem;margin-top:.7rem}
-.watchlistRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55rem;border:1px solid var(--line);border-radius:12px;padding:.7rem}
-.watchlistRow small{display:block;color:var(--muted);line-height:1.2}
-.watchlistRow .watchlistPlayer{padding:0;min-height:34px;color:inherit;background:transparent;border:0;text-align:start;font-size:1rem;overflow-wrap:anywhere}
-.watchlistRow>button{grid-column:2;grid-row:1;min-height:44px}
-.watchlistMetrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;text-align:center}
-.watchlistMetrics bdi{font-weight:800}
+.watchlistRows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.watchlistRow {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-content: start;
+  column-gap: 4px;
+  row-gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--watch-accent);
+  border-radius: 15px;
+  background: linear-gradient(135deg,color-mix(in srgb,var(--watch-club) 12%,var(--card)),var(--card) 72%);
+  box-shadow: 0 2px 6px #101e3210;
+}
+.watchlistRow .watchlistPlayer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: start;
+}
+.watchlistPlayer:hover .watchlistName { text-decoration: underline; text-underline-offset: 3px; }
+.watchlistPortrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 clamp(48px,16vw,68px);
+  aspect-ratio: 1 / 1.08;
+  overflow: hidden;
+  border-radius: 10px;
+  border-block-end: 2px solid var(--watch-accent);
+  background: linear-gradient(145deg,color-mix(in srgb,var(--watch-club) 27%,var(--card2)),var(--card2));
+}
+.watchlistPortrait .squadJersey { width: 68%; height: 76%; margin: 0; }
+.watchlistPortrait:has(img) .squadJersey { visibility: hidden; }
+.watchlistPortrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.watchlistIdentity, .watchlistUnavailable { display: grid; gap: 4px; min-width: 0; }
+.watchlistUnavailable { align-self: center; }
+.watchlistUnavailable small { font-size: 12px; color: var(--muted); }
+.watchlistName { font-size: clamp(14px,4vw,17px); line-height: 1.15; font-weight: 850; overflow-wrap: anywhere; }
+.watchlistClub { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.watchlistClub img { flex: none; width: 19px; height: 19px; padding: 1px; border-radius: 4px; object-fit: contain; background: #fff; }
+.watchlistMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 11px; font-weight: 750; }
+.watchlistPosition, .watchlistStatus { padding: 2px 6px; border-radius: 6px; line-height: 1.25; }
+.watchlistPosition { color: var(--text); background: var(--card2); border: 1px solid var(--line); }
+.watchlistStatus { color: #145546; background: #daf2e8; }
+.watchlistStatus[data-status="questionable"] { color: #704410; background: #fff0c5; }
+.watchlistStatus[data-status="out"] { color: #8c2634; background: #ffe5e8; }
+.watchlistRow .watchlistRemove {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 23px;
+  line-height: 1;
+}
+.watchlistRow .watchlistRemove:hover { background: var(--card2); color: var(--text); }
+.watchlistRow button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.watchlistMetrics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 5px;
+  margin: 0;
+  text-align: center;
+}
+.watchlistMetrics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  min-width: 0;
+  padding: 5px 2px;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card2);
+}
+.watchlistMetrics dt { color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1.2; }
+.watchlistMetrics dd { margin: 0; font-size: 17px; font-weight: 850; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.watchlistMetrics .watchlistPir { background: #122844; border-color: #466383; color: #fff; }
+.watchlistPir dt { color: #e2ebf6; }
+.watchlistPir dd { font-size: 21px; }
 .squadMatchSummary{margin-top:.65rem}
 .squadMatchSummary ul{display:grid;gap:.3rem;padding-inline-start:1.2rem;margin:.4rem 0 .7rem}
 .squadMatchSummary li small{margin-inline-start:.25rem}
