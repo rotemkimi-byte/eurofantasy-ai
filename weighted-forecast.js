@@ -55,15 +55,15 @@ section.innerHTML=`<div class="card wf-shell">
    <h3>דיוק התחזיות</h3>
    <div data-audit-summary aria-live="polite"></div>
    <div class="wf-controls" data-audit-controls hidden>
-    <label>מיון תוצאות<select data-audit-filter data-control="filter">
-     <option value="all">כל התוצאות · לפי גודל הפער</option>
-     <option value="miss">פספוסים · מהגדול לקטן</option>
-     <option value="hit">פגיעות · מהמדויקת ביותר</option>
+    <label>תוצאה<select data-audit-filter data-control="filter">
+     <option value="all">כל התחזיות</option>
+     <option value="hit">פגיעות</option>
+     <option value="miss">פספוסים</option>
     </select></label>
    </div>
-   <details data-audit-details hidden><summary>פגיעות ופספוסים לפי שחקן</summary>
+   <div data-audit-details hidden>
     <div data-audit-rows></div><button type="button" class="secondary" data-audit-more>הצג עוד</button>
-   </details>
+   </div>
   </div>
   <h3>השפעת הכלים על הדיוק</h3>
   <div class="wf-controls"><label>משקלים לבדיקת ההשפעה<select data-report-mode><option value="site">ברירת המחדל של האתר</option><option value="device">המשקלים שנשמרו במכשיר לפני התחזית</option></select></label></div>
@@ -126,13 +126,23 @@ function drawAudit(round,sample){
   if(!versions.has(version))versions.set(version,[]);
   versions.get(version).push(row);
  }
- const selected=audit.select(sample,{...scope,result:$('[data-audit-filter]').value},id);
+ const filter=$('[data-audit-filter]').value;
+ const selected=audit.select(sample,{...scope,result:filter},id);
+ const hitCount=audit.select(sample,{...scope,result:'hit'},id).length;
  const games=new Set(sample.map(r=>r.gameCode)).size;
- host.innerHTML=`<p class="wf-muted">${round.complete===false?'מחזור פתוח · ':''}${games}${round.scheduled?' מתוך '+round.scheduled:''} משחקים נבדקו · פגיעה עד ±${audit.tolerance({round:round.round})} PIR${sample.some(r=>!audit.current(r,id))?' · כולל תחזיות מגרסאות קודמות':''}</p>
- ${[...versions].map(([version,entries])=>{
-  const hits=audit.select(entries,{...scope,result:'hit'},id).length;
-  return `<small class="wf-muted">גרסה <bdi>${esc(version)}</bdi></small><div class="ac-metrics"><div><b>${entries.length}</b><span>תחזיות שנבדקו</span></div><div data-result="better"><b>${hits}</b><span>פגיעות</span></div><div data-result="worse"><b>${entries.length-hits}</b><span>פספוסים</span></div></div>`;
- }).join('')}`;
+ const threshold=audit.tolerance({round:round.round});
+ const archiveOpen=host.querySelector('details')?.open;
+ host.innerHTML=`<p class="wf-muted">מחזור ${round.round} · ${games} משחקים בבחירה · פגיעה עד ±${threshold} PIR</p>
+  <div class="ac-metrics">
+   <div><b>${sample.length}</b><span>תחזיות שנבדקו</span></div>
+   <div data-result="better"><b>${hitCount}</b><span>פגיעות</span></div>
+   <div data-result="worse"><b>${sample.length-hitCount}</b><span>פספוסים</span></div>
+  </div>
+  ${versions.size>1?`<details ${archiveOpen?'open':''}><summary>פירוט לפי גרסת תחזית</summary><ul>
+   ${[...versions].map(([version,entries])=>{
+    const hits=audit.select(entries,{...scope,result:'hit'},id).length;
+    return `<li><bdi>${esc(version)}</bdi> · ${hits} פגיעות מתוך ${entries.length}</li>`;
+   }).join('')}</ul></details>`:''}`;
  $('[data-audit-rows]').innerHTML=selected.slice(0,auditLimit).map(r=>audit.card(r,id)).join('')||'<p>אין תוצאות במסנן הזה.</p>';
  $('[data-audit-more]').hidden=selected.length<=auditLimit;
 }
