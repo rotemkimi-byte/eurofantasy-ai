@@ -66,7 +66,7 @@ let entry=history.state?.efRoute;
 let pendingScroll=null;
 let scrollFrame=0;
 const home=document.createElement('section');home.id='efHome';home.className='tab';
-home.innerHTML='<div class="ef-intro"><p class="ef-kicker">EUROFANTASY AI</p><h2 tabindex="-1" id="efPageTitle">כל הכלים שלך</h2><p id="efPageDescription">כל הלשוניות, במקום מסודר אחד</p></div><label class="ef-search"><input id="efToolSearch" type="search" placeholder="מצא כלי" aria-label="מצא כלי" autocomplete="off"></label><div id="efToolGroups"></div><p id="efNoTools" hidden role="status">לא נמצאו כלים מתאימים. נסה חיפוש אחר.</p>';
+home.innerHTML='<div class="ef-intro"><p class="ef-kicker">EUROFANTASY AI</p><h2 tabindex="-1" id="efPageTitle">כל הכלים שלך</h2><p id="efPageDescription">כל הלשוניות, במקום מסודר אחד</p></div><article id="efRosterTools" class="ef-tool-card" aria-labelledby="efRosterTitle" hidden></article><label class="ef-search"><input id="efToolSearch" type="search" placeholder="מצא כלי" aria-label="מצא כלי" autocomplete="off"></label><div id="efToolGroups"></div><p id="efNoTools" hidden role="status">לא נמצאו כלים מתאימים. נסה חיפוש אחר.</p>';
 original.after(home);
 const toolbar=document.createElement('div');toolbar.id='efToolbar';toolbar.innerHTML='<button type="button" id="efBack" class="secondary" hidden><span aria-hidden="true">→</span> חזרה</button><button type="button" id="efAllTools" class="secondary">כל הכלים</button><span id="efCurrentSection"></span><button type="button" id="efCategory" class="secondary">כלי האזור</button>';
 original.before(toolbar);
@@ -124,6 +124,11 @@ const aliases={data:'כלי פיתוח סנכרון יבוא ייבוא',watchli
 const toolButton=(b,g)=>b.dataset.tab==='team'
  ?`<button type="button" data-ef-tool="team">${icon({icon:'M8 3a4 4 0 0 0 8 0l4 2v4c-2 0-3 3-2 5v7H6v-7c1-2 0-5-2-5V5l4-2'})}<span>${esc(b.textContent)}</span></button>`
  :`<button type="button" data-ef-tool="${esc(b.dataset.tab)}">${toolIcon(b,g)}<span>${esc(b.textContent)}</span></button>`;
+const rosterTools=home.querySelector('#efRosterTools');
+const rosterTab=buttons().find(b=>b.dataset.tab==='team');
+if(rosterTab){
+ rosterTools.innerHTML=`<h3 id="efRosterTitle">${icon({icon:toolPaths.team})}הסגל</h3><div class="ef-tool-grid">${toolButton(rosterTab,groups[0])}</div>`;
+}
 function updateAddress(id,tool,replace=false){
  const hash=tool?'#tool='+encodeURIComponent(id):id==='home'?'':'#area='+encodeURIComponent(id);
  if(!replace&&location.hash===hash)return;
@@ -139,9 +144,12 @@ function renderLanding(){
  const selected=groups.find(g=>g.id===group)||groups[0];
  document.getElementById('efPageTitle').textContent=group==='home'?'כל הכלים שלך':selected.title;
  document.getElementById('efPageDescription').textContent=group==='home'?'כל הלשוניות, במקום מסודר אחד':selected.description;
+ const showRoster=group==='home'&&!filter&&Boolean(rosterTab);
+ rosterTools.hidden=!showRoster;
  const shown=filter?groups:group==='home'?groups:[selected];let count=0;
  document.getElementById('efToolGroups').innerHTML=shown.map(g=>{
-  const list=tools(g).filter(b=>!filter||(b.textContent+' '+g.title+(' '+(aliases[b.dataset.tab]||''))).toLocaleLowerCase().includes(filter));count+=list.length;
+  const list=tools(g).filter(b=>!(showRoster&&b===rosterTab)&&(!filter||(b.textContent+' '+g.title+(' '+(aliases[b.dataset.tab]||''))).toLocaleLowerCase().includes(filter)));
+  count+=list.length;
   if(!list.length)return '';
   const grid=items=>`<div class="ef-tool-grid">${items.map(b=>toolButton(b,g)).join('')}</div>`;
   let content=grid(list);
