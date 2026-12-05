@@ -141,3 +141,136 @@
   #captain .captain-card { padding:12px; }
   #captain .captain-score { min-width:5rem; }
 }
+
+#negativeSurprises .nsBasis {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px;
+  margin:10px 0;
+  padding:4px;
+  border:1px solid #425572;
+  border-radius:12px;
+  background:#17263f;
+}
+#negativeSurprises .nsBasis button {
+  margin:0;
+  min-height:42px;
+  padding:5px 4px;
+  border:1px solid transparent;
+  border-radius:8px;
+  background:none;
+  color:#e2e9f6;
+  font-size:13px;
+  font-weight:750;
+  line-height:1.3;
+}
+#negativeSurprises .nsBasis button[aria-pressed="true"] {
+  border-color:#71bfa7;
+  background:#b7f0dc;
+  color:#16352f;
+}
+#negativeSurprises .nsBasis button:focus-visible { outline:2px solid #fff; outline-offset:1px; }
+
+#pirCurve > .card { padding:clamp(10px,3vw,18px); }
+#pirCurve .sectionHead h3 { margin:0; }
+#pirCurve .pirCurveFilters {
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+  gap:8px;
+  margin:10px 0 12px;
+}
+#pirCurve .pirCurveFilters label { display:grid; min-width:0; gap:4px; }
+#pirCurve .pirCurveFilters select { width:100%; min-width:0; margin:0; font-size:16px; }
+#pirCurveStatus:empty { display:none; }
+#pirCurveList { display:grid; gap:7px; }
+#pirCurve .pirCurveRow {
+  --curve-accent:#c9d9ee;
+  background:linear-gradient(145deg,#243956,#142137 75%);
+  color:#f1f7ff;
+  border:1px solid #405473;
+  border-radius:12px;
+  padding:6px 9px 8px;
+  min-width:0;
+}
+#pirCurve .pirCurveRow[data-tone="higher"] { --curve-accent:#9cf3c7; }
+#pirCurve .pirCurveRow[data-tone="lower"] { --curve-accent:#ffa5ab; }
+#pirCurve .pirCurveRowHead {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:5px;
+  align-items:center;
+  min-height:38px;
+}
+#pirCurve .pirCurveRow .pa-identity-link {
+  min-height:44px;
+  gap:7px;
+  padding:0;
+  background:none;
+  border:0;
+  box-shadow:none;
+  text-align:start;
+}
+#pirCurve .pirCurveRow .pa-identity-link:focus-visible { outline:2px solid #b7e9ff; outline-offset:2px; }
+#pirCurve .pirCurveRow .pa-portrait {
+  width:36px;
+  height:40px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--pa-club) 45%,#263854),#14233b);
+}
+#pirCurve .pirCurveRow .pa-portrait .squadJersey { width:26px; height:34px; }
+#pirCurve .pirCurveRow .pa-person > b { color:#f3f7ff; font-size:13px; }
+#pirCurve .pirCurveRow .pa-club { display:none; }
+#pirCurve .pirCurveDelta {
+  display:flex;
+  align-items:center;
+  gap:3px;
+  justify-self:end;
+  white-space:nowrap;
+  padding:3px 6px;
+  border:1px solid color-mix(in srgb,var(--curve-accent) 40%,transparent);
+  border-radius:6px;
+  background:#0d1a2a;
+  color:var(--curve-accent);
+  font-size:14px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+#pirCurve .pirCurveTrack {
+  position:relative;
+  height:3px;
+  margin:8px 0;
+  border-radius:4px;
+  background:#53708c75;
+  direction:ltr;
+}
+#pirCurve .pirCurveRange {
+  position:absolute;
+  inset-block:0;
+  background:var(--curve-accent);
+}
+#pirCurve .pirCurvePoint {
+  position:absolute;
+  top:50%;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+#pirCurve .pirCurveAverage {
+  width:10px;
+  height:10px;
+  border:2px solid #d2def0;
+  background:#182a44;
+}
+#pirCurve .pirCurveActual { background:var(--curve-accent); }
+#pirCurve .pirCurveValues {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:2px 6px;
+  color:#c8d6e9;
+  font-size:11px;
+}
+#pirCurve .pirCurveValues bdi { margin-inline-start:3px; color:#fff; font-weight:800; }
+#pirCurve .pirCurveValues span:last-child { margin-inline-start:auto; }
+#pirCurve .pirCurveValues span:last-child bdi { color:var(--curve-accent); }
+#pirCurve .pirCurveOpponent { display:block; color:#c8d6e9; font-size:10px; }
