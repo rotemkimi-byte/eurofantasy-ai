@@ -531,7 +531,17 @@ html[data-theme="dark"] .weakPositionLetter {
 <section id="absencePicks" class="tab"><div class="card"><h3>המלצות בעקבות חיסורים</h3><p class="muted">מי עשוי להרוויח דקות ואחריות כששחקן מפתח חסר?</p><div class="filters"><label>קבוצה<select id="absenceTeam"><option value="">כל הקבוצות</option></select></label><label>זמינות<select id="absenceStatus"><option value="all">בחוץ ובספק</option><option value="out">בחוץ בלבד</option></select></label></div><p class="notice">הערכה לפי המודל הקיים: עמדה, מחיר ותפקיד משוער. שחקן מפתח מוגדר כאן במחיר מעל 8 CR. תוספת הדקות אינה הבטחה לפתיחה בחמישייה; אין כאן ניתוח מאומת של משחקים ללא השחקן החסר.</p><div id="absenceCards" class="absenceGrid"></div></div></section>
 <section id="injuries" class="tab"><div class="card"><h3>פציעות וזמינות</h3><p class="muted">המודל מוריד דקות לשחקן בספק ומעלה מעט דקות לחברים פעילים באותה עמדה כאשר חסרים שחקנים.</p><div class="filters injuryControls"><label>קבוצה<select id="injuryTeam"><option value="">כל הקבוצות</option></select></label></div><p id="injurySummary" class="muted injurySummary" aria-live="polite"></p><div id="injuryCards" class="injuryList"></div></div></section>
 
-<section id="optimizer" class="tab"><div class="card"><h3>אופטימייזר סגל</h3><div class="grid3"><label>תקציב<input id="budget" type="number" value="91" step=".1"></label><label>סף איכות נתונים פנימי<input id="optConf" type="number" value="35"></label><label>להחריג שחקנים בספק<select id="excludeQ"><option value="no" data-control-neutral>לא</option><option value="yes">כן</option></select></label></div><p class="muted">בונה 4 גארדים, 4 פורוורדים ו־2 סנטרים. תקציב ברירת המחדל 91 משאיר 9 למאמן.</p><button id="optBtn">Optimize</button><div id="optResult" style="margin-top:12px"></div></div></section>
+<section id="optimizer" class="tab"><div class="card">
+  <h3>בניית סגל מלא</h3>
+  <div class="grid3">
+    <label>תקציב כולל מאמן<input id="budget" type="number" value="100" min=".1" step=".1"></label>
+    <label>מאמן<select id="optCoach"></select></label>
+    <label>סף איכות נתונים פנימי<input id="optConf" type="number" value="35" min="0" max="100"></label>
+    <label>להחריג שחקנים בספק<select id="excludeQ"><option value="no" data-control-neutral>לא</option><option value="yes">כן</option></select></label>
+  </div>
+  <button id="optBtn" type="button">בנה סגל</button>
+  <div id="optResult"></div>
+</div></section>
 
 <section id="data" class="tab">
 <div class="card"><div class="syncBox"><div><h3>סנכרון נתוני EuroLeague</h3><p class="muted">האתר מנסה לטעון אוטומטית סטטיסטיקות רשמיות של 2025/26 ו־2026/27. לפני משחקי המחזור הראשון הוא נשען בעיקר על העונה הקודמת ועל מחיר הפנטזי כ-prior.</p></div><button id="syncBtn">סנכרן עכשיו</button></div><div id="syncStatus" class="notice"></div></div>
@@ -2420,7 +2430,7 @@ if(!last || Date.now()-new Date(last).getTime()>6*3600*1000)syncOfficial();
   }
 })();
 
-</script><script src="./personal-model-core.js?v=1"></script><script src="./personal-model.js?v=1"></script><script src="./model-stability.js?v=3"></script><script>window.__matchupContextEnabled=true;</script><script src="./matchup-context-core.js?v=2"></script><script src="./matchup-context.js?v=scouting-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./optimizer.js?v=statistics-1"></script><script src="./coaches-ui.js?v=scoreboard-b-2"></script><script src="./audit-compact.js?v=scouting-1"></script><script src="./rolling-model-version.js"></script><script src="./rolling-learning.js?v=1"></script><script src="./chart-game-card.js?v=game-detail-2"></script><script>
+</script><script src="./personal-model-core.js?v=1"></script><script src="./personal-model.js?v=1"></script><script src="./model-stability.js?v=3"></script><script>window.__matchupContextEnabled=true;</script><script src="./matchup-context-core.js?v=2"></script><script src="./matchup-context.js?v=scouting-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./optimizer.js?v=full-squad-court-1"></script><script src="./coaches-ui.js?v=scoreboard-b-2"></script><script src="./audit-compact.js?v=scouting-1"></script><script src="./rolling-model-version.js"></script><script src="./rolling-learning.js?v=1"></script><script src="./chart-game-card.js?v=game-detail-2"></script><script>
 /* PIR history: actual box scores only, E2026. Coach scoring follows Fantaking rules. */
 (()=>{
 'use strict';
@@ -2956,7 +2966,7 @@ for (const id of ['data', 'learning']) {
 #teamView button{font-size:12px;padding:10px;white-space:nowrap}
 #teamView #squadOptimizer[aria-pressed="true"]{background:#087e51;color:white}
 </style>
-<link rel="stylesheet" href="./squad-optimizer.css?v=coach-results-1">
+<link rel="stylesheet" href="./squad-optimizer.css?v=full-squad-court-1">
 <script src="./game-data-store.js?v=player-picker-2"></script>
 <script src="./performance-controls.js?v=1"></script>
 <script src="./usage-core.js?v=2"></script><script src="./usage-ui.js?v=picker-focus-1"></script>

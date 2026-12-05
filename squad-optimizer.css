@@ -213,3 +213,78 @@
 #teamCards .squadInfluence[open] summary {margin-bottom:8px}
 #teamCards .squadInfluence .squadDefenseTable {table-layout:fixed;width:100%}
 #teamCards .squadInfluence td,#teamCards .squadInfluence th {overflow-wrap:anywhere;font-size:11px}
+
+#optimizer #optBtn { margin-top:12px; }
+#optResult:not(:empty) { margin-top:12px; }
+#optResult .buildSquadSummary {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px 16px;
+  justify-content:center;
+  padding:10px 8px;
+  color:#f5f7ff;
+  background:#17233a;
+  border-radius:14px 14px 0 0;
+  font-size:12px;
+}
+#optResult .buildSquadSummary bdi { font-weight:800; }
+#optResult .buildSquadCourt {
+  display:grid;
+  justify-items:center;
+  gap:18px;
+  padding:14px 8px;
+  border-radius:0 0 14px 14px;
+  background:repeating-linear-gradient(90deg,#efcd9a 0 37px,#e8c18b 37px 38px,#f4d6a7 38px 75px,#e8c18b 75px 76px);
+  color:#18243a;
+}
+#optResult .squadCourtLines { border:2px solid #fff9; inset:6px; border-radius:9px; }
+#optResult .buildSquadStarters { width:min(100%,360px); }
+#optResult .buildSquadBench {
+  width:min(100%,520px);
+  padding-top:8px;
+  border-top:2px solid #fff9;
+}
+#optResult .buildSquadCourt h4 {
+  margin:0 0 7px;
+  color:inherit;
+  text-align:center;
+  font-size:13px;
+}
+#optResult .buildSquadCourt .squadCourtRow {
+  gap:8px;
+  margin-top:8px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#optResult .squadCenter > .buildSquadPlayer,
+#optResult .buildSquadCoach .buildSquadPlayer { width:142px; max-width:100%; }
+#optResult .buildSquadBenchGrid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px 5px;
+}
+#optResult .buildSquadPlayer { min-width:0; text-align:center; }
+#optResult .buildSquadPlayer .squadJersey { width:36px; height:42px; margin-bottom:2px; }
+#optResult .buildSquadBench .squadJersey { width:29px; height:34px; }
+#optResult .buildSquadIdentity {
+  display:grid;
+  gap:2px;
+  padding:4px 3px;
+  min-width:0;
+  border-radius:7px;
+  background:#17233a;
+  color:#fff;
+  font-size:11px;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+#optResult .buildSquadIdentity > bdi { font-weight:750; }
+#optResult .buildSquadIdentity > small { color:#d6dfef; font-size:10px; }
+#optResult .buildSquadMetrics {
+  display:flex;
+  flex-wrap:wrap;
+  gap:2px 6px;
+  justify-content:center;
+  font-size:10px;
+  color:#cbf5e4;
+}
+#optResult .buildSquadMetrics span { white-space:nowrap; }
