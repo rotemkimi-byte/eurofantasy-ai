@@ -68,11 +68,16 @@ let scrollFrame=0;
 const home=document.createElement('section');home.id='efHome';home.className='tab';
 home.innerHTML='<div class="ef-intro"><p class="ef-kicker">EUROFANTASY AI</p><h2 tabindex="-1" id="efPageTitle">כל הכלים שלך</h2><p id="efPageDescription">כל הלשוניות, במקום מסודר אחד</p></div><article id="efRosterTools" class="ef-tool-card" aria-labelledby="efRosterTitle" hidden></article><label class="ef-search"><input id="efToolSearch" type="search" placeholder="מצא כלי" aria-label="מצא כלי" autocomplete="off"></label><div id="efToolGroups"></div><p id="efNoTools" hidden role="status">לא נמצאו כלים מתאימים. נסה חיפוש אחר.</p>';
 original.after(home);
-const toolbar=document.createElement('div');toolbar.id='efToolbar';toolbar.innerHTML='<button type="button" id="efBack" class="secondary" hidden><span aria-hidden="true">→</span> חזרה</button><button type="button" id="efAllTools" class="secondary">כל הכלים</button><span id="efCurrentSection"></span><button type="button" id="efCategory" class="secondary">כלי האזור</button>';
+const toolbar=document.createElement('div');toolbar.id='efToolbar';toolbar.innerHTML='<button type="button" id="efBack" class="secondary" hidden><span aria-hidden="true">→</span> חזרה</button><button type="button" id="efAllTools" class="secondary">כל הכלים</button><span id="efToolCategoryLabel" hidden></span><h2 id="efCurrentSection"></h2><button type="button" id="efCategory" class="secondary">כלי האזור</button>';
 original.before(toolbar);
 const backButton=toolbar.querySelector('#efBack');
 const search=home.querySelector('#efToolSearch');
 const subnav=document.createElement('nav');subnav.id='efSectionNavigation';subnav.setAttribute('aria-label','כלים באזור הנבחר');toolbar.after(subnav);
+const toolNav=document.createElement('div');
+toolNav.id='efToolNav';
+toolbar.before(toolNav);
+toolNav.append(toolbar,subnav);
+const toolCategoryLabel=toolbar.querySelector('#efToolCategoryLabel');
 const bottom=document.createElement('nav');bottom.id='efNavigation';bottom.setAttribute('aria-label','ניווט ראשי');bottom.innerHTML=groups.map(g=>`<button type="button" data-ef-group="${g.id}">${icon(g)}<span>${g.title}</span></button>`).join('');document.body.appendChild(bottom);
 // Keep the dock outside the scrolling content on touch-sized screens.
 const pageScroll=document.createElement('div');
@@ -172,12 +177,22 @@ function paint(){
  const selected=groups.find(g=>g.id===group)||groups[0];
  for(const b of bottom.querySelectorAll('button')){const on=b.dataset.efGroup===group;b.setAttribute('aria-current',on?'page':'false');}
  const active=original.querySelector('button.active');
+ const playerTool=!landing&&group==='players';
+ toolNav.classList.toggle('ef-player-tool-nav',playerTool);
+ toolCategoryLabel.hidden=!playerTool;
+ toolCategoryLabel.textContent=playerTool?selected.title:'';
  document.getElementById('efCurrentSection').textContent=landing?selected.title:(active?.textContent||selected.title);
  backButton.hidden=landing;
  document.getElementById('efCategory').hidden=landing;
  subnav.hidden=landing;
- const quick=currentTool==='playerRisk'?['market','playerDna']:shortcuts[group];
+ const quick=shortcuts[group];
  subnav.innerHTML=landing?'':tools(selected).filter(b=>!quick||quick.includes(b.dataset.tab)||b===active).map(b=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}" aria-current="${b===active?'page':'false'}">${esc(b.textContent)}</button>`).join('');
+ const currentButton=playerTool&&subnav.querySelector('[aria-current="page"]');
+ if(currentButton){
+  const tab=currentButton.getBoundingClientRect(),row=subnav.getBoundingClientRect();
+  if(tab.left<row.left)subnav.scrollLeft+=tab.left-row.left;
+  else if(tab.right>row.right)subnav.scrollLeft+=tab.right-row.right;
+ }
  document.body.classList.toggle('ef-on-home',landing&&group==='home');
  document.body.classList.toggle('ef-in-tool',!landing);
  if(landing)renderLanding();
