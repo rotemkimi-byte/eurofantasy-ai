@@ -186,7 +186,13 @@ const toolButton=(b,g)=>b.dataset.tab==='team'
 const rosterTools=home.querySelector('#efRosterTools');
 const rosterTab=buttons().find(b=>b.dataset.tab==='team');
 if(rosterTab){
- rosterTools.innerHTML=`<h3 id="efRosterTitle">${icon({icon:toolPaths.team})}הסגל</h3><div class="ef-tool-grid">${toolButton(rosterTab,groups[0])}</div>`;
+ rosterTools.innerHTML=`<h3 id="efRosterTitle">${icon({icon:toolPaths.team})}הסגל</h3><div class="ef-tool-grid"><button type="button" data-ef-tool="team">
+  <svg class="ef-roster-jersey" viewBox="0 0 28 32" aria-hidden="true">
+   <path fill="#10263e" stroke="#0b2036" stroke-width="1.6" stroke-linejoin="round" d="M2 4l7-3c.7 2.7 2.5 4.2 5 4.2S18.3 3.7 19 1l7 3c-2.7 5.6-2.9 8.8.5 11.2V30h-25V15.2C4.9 12.8 4.7 9.6 2 4Z"/>
+   <path fill="none" stroke="#f18b26" stroke-width="1.8" stroke-linejoin="round" d="M4.1 4.6c2.6 6.1 2.7 9.2-.6 12v11.2h21V16.6c-3.3-2.8-3.2-5.9-.6-12M7.5 2.7C8.5 6 10.7 7.6 14 7.6s5.5-1.6 6.5-4.9"/>
+  </svg>
+  <span>${esc(rosterTab.textContent)}</span>
+ </button></div>`;
 }
 function updateAddress(id,tool,replace=false){
  const hash=tool?'#tool='+encodeURIComponent(id):id==='home'?'':'#area='+encodeURIComponent(id);
