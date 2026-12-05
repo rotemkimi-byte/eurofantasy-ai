@@ -47,23 +47,26 @@ function renderSuper(){
  const roster=solution.roster.map(row=>({row,player:byId.get(row.id)})).filter(item=>item.player)
   .sort((a,b)=>b.row.contribution-a.row.contribution);
  const starters=roster.filter(({row})=>row.role==='starter'||row.role==='captain');
- const roles={captain:'קפטן ×2',sixth:'×1',bench:'×0.5',coach:'×1'};
  const tile=({row,player})=>{
   const coach=row.role==='coach';
-  const metrics=coach?[]:[[fmt(player.pir),'PIR'],[fmt(player.minutes),'דק׳']];
-  metrics.push([fmt(player.points),'נק׳ בסיס'],[fmt(row.contribution),'תרומה'],[fmt(player.price),'קרדיט']);
-  return squadCourtCard(player,metrics,{coach,role:roles[row.role],captain:row.role==='captain'});
+  const captain=row.role==='captain';
+  const metric=coach?[fmt(row.contribution),'נק׳ פנטזי']:[fmt(player.pir),'PIR'];
+  return squadCourtCard(player,[metric],{coach,role:captain?'קפטן ×2':'',captain,showClub:false});
  };
  const group=role=>roster.filter(({row})=>row.role===role).map(tile).join('');
  const budget=num($('superBudget').value);
  const formation=solution.formation.join('–');
- const status=solution.status==='optimal'?'מקסימום לפי הנתונים הזמינים':'הסגל הטוב ביותר שנמצא בחישוב';
+ const score=fmt(solution.score);
+ const digits=Array.from(score,digit=>`<span class="superScoreDigit${digit==='.'?' superScoreDot':''}">${esc(digit)}</span>`).join('');
  $('superResult').innerHTML=`<header class="superCourtSummary">
-  <div class="superRoundHeadline"><span>מחזור ${esc(r.round)}</span><small>${status}</small></div>
-  <div class="superRoundScore"><strong><bdi>${fmt(solution.score)}</bdi></strong><span>נקודות פנטזי בפועל</span></div>
+  <div class="superRoundHeadline"><span>מחזור ${esc(r.round)}</span>${solution.status==='feasible'?'<small>טרם הוכח מקסימום</small>':''}</div>
+  <div class="superRoundScore">
+   <span class="superScoreLabel">נקודות פנטזי בפועל</span>
+   <strong class="superScoreReadout"><span class="superScoreAccessible">${esc(score)}</span><bdi class="superScoreDigits" dir="ltr" aria-hidden="true">${digits}</bdi></strong>
+  </div>
   <div class="superRoundFigures">
    <div><bdi>${fmt(solution.cost)}${budget===null?'':' / '+fmt(budget)}</bdi><small>קרדיט כולל מאמן</small></div>
-   <div><bdi>${esc(formation)}</bdi><small>מערך גארדים–פורוורדים–סנטרים</small></div>
+   <div><bdi>${esc(formation)}</bdi><small title="גארדים–פורוורדים–סנטרים">מערך</small></div>
   </div>
  </header>
  <div class="squadCourt buildSquadCourt">
