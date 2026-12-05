@@ -50,8 +50,11 @@ function renderSuper(){
  const tile=({row,player})=>{
   const coach=row.role==='coach';
   const captain=row.role==='captain';
-  const metric=coach?[fmt(row.contribution),'נק׳ פנטזי']:[fmt(player.pir),'PIR'];
-  return squadCourtCard(player,[metric],{coach,role:captain?'קפטן ×2':'',captain,showClub:false});
+  const contribution=Number(row.contribution.toFixed(2)).toString();
+  const metrics=[[contribution,'נק׳ לסגל']];
+  if(!coach)metrics.push([fmt(player.pir),'PIR']);
+  const role={captain:'קפטן ×2',sixth:'שחקן שישי ×1',bench:'ספסל ×0.5'}[row.role]||'';
+  return squadCourtCard(player,metrics,{coach,role,captain});
  };
  const group=role=>roster.filter(({row})=>row.role===role).map(tile).join('');
  const budget=num($('superBudget').value);
