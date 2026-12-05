@@ -13,7 +13,9 @@
     new Option(`${coach.name} · ${clubNumber(coach.price)}`, coach.name)
   ));
 
+  let latestSquad;
   function showMessage(message, error = false) {
+    latestSquad = null;
     output.innerHTML = `<p class="${error ? 'bad' : 'notice'}" role="${error ? 'alert' : 'status'}">${esc(message)}</p>`;
   }
 
@@ -21,18 +23,9 @@
     const form = forecast.recentForm;
     const season = form?.latestSeason === 'E2026' ? form.season : null;
     const metrics = showSeason
-      ? `<span><bdi>${clubNumber(season?.avgPir)}</bdi> PIR עונתי</span>
-         <span><bdi>${clubNumber(season?.avgMinutes)}</bdi> דק׳</span>`
-      : `<span><bdi>${clubNumber(forecast.expected)}</bdi> PIR צפוי</span>
-         <span><bdi>${clubNumber(player.price)}</bdi> קרדיט</span>`;
-    return `<article class="buildSquadPlayer">
-      ${squadJersey(player)}
-      <div class="buildSquadIdentity">
-        <bdi>${esc(player.name)}</bdi>
-        <small><bdi>${esc(canonicalTeam(player.team))}</bdi></small>
-        <div class="buildSquadMetrics">${metrics}</div>
-      </div>
-    </article>`;
+      ? [[clubNumber(season?.avgPir), 'PIR עונתי'], [clubNumber(season?.avgMinutes), 'דק׳']]
+      : [[clubNumber(forecast.expected), 'PIR צפוי'], [clubNumber(player.price), 'קרדיט']];
+    return squadCourtCard(player, metrics);
   }
 
   function renderSquad(result, candidates, coach, budgetCredits, coachCredits) {
@@ -62,14 +55,7 @@
       </section>
       <section class="buildSquadCoach">
         <h4>מאמן</h4>
-        <div class="buildSquadPlayer">
-          ${squadJersey(coach, true)}
-          <div class="buildSquadIdentity">
-            <bdi>${esc(coach.name)}</bdi>
-            <small><bdi>${esc(canonicalTeam(coach.team))}</bdi></small>
-            <div class="buildSquadMetrics"><span><bdi>${clubNumber(coach.price)}</bdi> קרדיט</span></div>
-          </div>
-        </div>
+        ${squadCourtCard(coach, [[clubNumber(coach.price), 'קרדיט']], { coach:true })}
       </section>
     </div>`;
   }
@@ -159,7 +145,8 @@
           } else if (result.error) {
             showMessage('לא נמצא סגל במסגרת הזאת. נסה לשנות את התקציב או את סף האיכות.', true);
           } else {
-            renderSquad(result, candidates, coach, budgetCredits, coachCredits);
+            latestSquad = [result, candidates, coach, budgetCredits, coachCredits];
+            renderSquad(...latestSquad);
           }
         } catch (error) {
           console.error('Could not display optimized squad', error);
@@ -175,5 +162,8 @@
       finish();
     }
   };
+  document.addEventListener('fantasy-player-media-ready', () => {
+    if (latestSquad) renderSquad(...latestSquad);
+  });
   button.onclick = optimize;
 })();

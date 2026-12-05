@@ -11,7 +11,7 @@ function bargainRows(report,{min=0,max=9.9,minPir=15,pos='',sort='points',curren
 window.RoundLabCore={bargainRows};
 const nav=document.querySelector('.tabs'),main=document.querySelector('main');if(!nav||!main)return;
 nav.insertAdjacentHTML('beforeend','<button type="button" data-tab="bargains">מציאות</button><button type="button" data-tab="superSquad">סופר סגל</button>');
-main.insertAdjacentHTML('beforeend',`<section id="bargains" class="tab roundLab"><div class="card"><div class="sectionHead"><div><h3>מציאות המחזור</h3><p class="muted rlHelp">מי כיכב במחיר נמוך? ביצועים בפועל בלבד, ללא תחזיות.</p></div><button type="button" class="secondary" data-rl-reload>רענן</button></div><div class="rlFilters"><label>מחזור<select id="bargainRound"></select></label><label>טווח מחיר<select id="bargainRange"><option value="0,9.9">פחות מ־10 קרדיט</option><option value="4,6">4–6 קרדיט</option><option value="6,9">6–9 קרדיט</option><option value="9,9.9">9 עד פחות מ־10</option><option value="custom">טווח אישי</option></select></label><label>ממחיר<input id="bargainMin" type="number" min="0" max="100" step=".1" value="0" disabled></label><label>עד מחיר<input id="bargainMax" type="number" min="0" max="100" step=".1" value="9.9" disabled></label><div class="rlPirControl"><span>מינימום PIR</span><details class="rlPirPicker"><summary><output id="bargainPirValue" for="bargainPir">15</output><span class="rlSliderHint">שנה סף ▾</span></summary><label class="rlSliderPanel">בחירת מינימום PIR<input id="bargainPir" type="range" min="-20" max="60" step="1" value="15"><span class="rlSliderEnds"><span>−20</span><span>60</span></span></label></details></div><label>עמדה<select id="bargainPos"><option value="">כל העמדות</option><option value="G">גארדים</option><option value="F">פורוורדים</option><option value="C">סנטרים</option></select></label><label>איזה מחיר?<select id="bargainPrice"><option value="round">לפני המחזור</option><option value="current">מחיר כעת</option></select></label><label>מיון<select id="bargainSort"><option value="points">נקודות פנטזי בפועל</option><option value="pir">PIR בפועל</option><option value="price">מחיר: מהנמוך לגבוה</option></select></label></div><p class="muted rlHelp">„כיכב” מוגדר כאן כ־15 PIR ומעלה; אפשר לשנות את הסף. טווחי 4–6 ו־6–9 כוללים את שני הקצוות.</p><p id="bargainStatus" class="rlStatus" role="status" aria-live="polite"></p><div id="bargainList" class="rlGrid"></div></div></section><section id="superSquad" class="tab roundLab"><div class="card"><div class="sectionHead"><div><h3>סופר סגל · המקסימום בדיעבד</h3><p class="muted rlHelp">הקומבינציה הטובה ביותר לפי התוצאות שהושגו במחזור.</p></div><button type="button" class="secondary" data-rl-reload>רענן</button></div><div class="rlFilters"><label>מחזור<select id="superRound"></select></label><label>תקציב כולל מאמן<select id="superBudget"><option value="100">100 קרדיט</option></select></label></div><p class="muted rlHelp">4 גארדים, 4 פורוורדים, 2 סנטרים ומאמן, בחמישייה חוקית: קפטן ×2, שחקן שישי ×1, ארבעה מחליפים ×0.5 ומאמן ×1. החישוב בוחר סגל והרכב קבוע בדיעבד, ללא חילופים בין ימי המחזור וללא בוסטרים. המחיר הוא המחיר המתועד לפני תחילת המחזור.</p><p class="rlHelp muted"><a href="https://fantaking.gitbook.io/euroleague-fantasy-challenge-rules" target="_blank" rel="noopener">כללי הניקוד</a> · עד 6 נציגים לקבוצה. „ללא הגבלת תקציב” מראה את תקרת הניקוד של הסגל הזמין.</p><p id="superStatus" class="rlStatus" role="status" aria-live="polite"></p><div id="superResult"></div></div></section>`);
+main.insertAdjacentHTML('beforeend',`<section id="bargains" class="tab roundLab"><div class="card"><div class="sectionHead"><div><h3>מציאות המחזור</h3><p class="muted rlHelp">מי כיכב במחיר נמוך? ביצועים בפועל בלבד, ללא תחזיות.</p></div><button type="button" class="secondary" data-rl-reload>רענן</button></div><div class="rlFilters"><label>מחזור<select id="bargainRound"></select></label><label>טווח מחיר<select id="bargainRange"><option value="0,9.9">פחות מ־10 קרדיט</option><option value="4,6">4–6 קרדיט</option><option value="6,9">6–9 קרדיט</option><option value="9,9.9">9 עד פחות מ־10</option><option value="custom">טווח אישי</option></select></label><label>ממחיר<input id="bargainMin" type="number" min="0" max="100" step=".1" value="0" disabled></label><label>עד מחיר<input id="bargainMax" type="number" min="0" max="100" step=".1" value="9.9" disabled></label><div class="rlPirControl"><span>מינימום PIR</span><details class="rlPirPicker"><summary><output id="bargainPirValue" for="bargainPir">15</output><span class="rlSliderHint">שנה סף ▾</span></summary><label class="rlSliderPanel">בחירת מינימום PIR<input id="bargainPir" type="range" min="-20" max="60" step="1" value="15"><span class="rlSliderEnds"><span>−20</span><span>60</span></span></label></details></div><label>עמדה<select id="bargainPos"><option value="">כל העמדות</option><option value="G">גארדים</option><option value="F">פורוורדים</option><option value="C">סנטרים</option></select></label><label>איזה מחיר?<select id="bargainPrice"><option value="round">לפני המחזור</option><option value="current">מחיר כעת</option></select></label><label>מיון<select id="bargainSort"><option value="points">נקודות פנטזי בפועל</option><option value="pir">PIR בפועל</option><option value="price">מחיר: מהנמוך לגבוה</option></select></label></div><p class="muted rlHelp">„כיכב” מוגדר כאן כ־15 PIR ומעלה; אפשר לשנות את הסף. טווחי 4–6 ו־6–9 כוללים את שני הקצוות.</p><p id="bargainStatus" class="rlStatus" role="status" aria-live="polite"></p><div id="bargainList" class="rlGrid"></div></div></section><section id="superSquad" class="tab roundLab"><div class="card"><div class="sectionHead"><div><h3>סופר סגל</h3></div><button type="button" class="secondary" data-rl-reload>רענן</button></div><div class="rlFilters"><label>מחזור<select id="superRound"></select></label><label>תקציב כולל מאמן<select id="superBudget"><option value="100">100 קרדיט</option></select></label></div><p id="superStatus" class="rlStatus" role="status" aria-live="polite"></p><div id="superResult"></div><details class="rlScoring"><summary>איך מחושב הניקוד?</summary><p class="muted rlHelp">4 גארדים, 4 פורוורדים, 2 סנטרים ומאמן, בחמישייה חוקית: קפטן ×2, שחקן שישי ×1, ארבעה מחליפים ×0.5 ומאמן ×1. החישוב בוחר סגל והרכב קבוע בדיעבד, ללא חילופים בין ימי המחזור וללא בוסטרים. המחיר הוא המחיר המתועד לפני תחילת המחזור.</p><p class="rlHelp muted"><a href="https://fantaking.gitbook.io/euroleague-fantasy-challenge-rules" target="_blank" rel="noopener">כללי הניקוד</a> · עד 6 נציגים לקבוצה. „ללא הגבלת תקציב” מראה את תקרת הניקוד של הסגל הזמין.</p><p class="muted rlHelp">נק׳ הבסיס לשחקנים כוללות PIR ובונוס ניצחון של 10%. התרומה לסגל כוללת את מכפיל התפקיד.</p></details></div></section>`);
 let data=null,loading=null,lastLoaded=0;
 function report(id){
  const selected=$(id).value;
@@ -19,7 +19,6 @@ function report(id){
 }
 function activate(button){document.querySelectorAll('.tabs button,.tab').forEach(el=>el.classList.remove('active'));button.classList.add('active');$(button.dataset.tab).classList.add('active');window.scrollTo({top:70,behavior:'smooth'});if(!data||Date.now()-lastLoaded>60000)void load();else render();}
 for(const id of ['bargains','superSquad'])document.querySelector(`[data-tab="${id}"]`).onclick=e=>activate(e.currentTarget);
-function price(p){return `<span>מחיר במחזור <b>${fmt(p.price)}</b> cr</span><span>מחיר כעת <b>${fmt(p.currentPrice)}</b> cr</span>`}
 function creditChange(p){
  const before=num(p.price),now=num(p.currentPrice);
  if(before===null||now===null)return '<span class="rlCreditChange rlCreditUnknown">שינוי קרדיט לא זמין</span>';
@@ -45,12 +44,43 @@ function renderSuper(){
  $('superStatus').textContent=`מחזור ${r.round} · ${caveat(r)}`;
  if(!solution||!['optimal','feasible'].includes(solution.status)){$('superResult').innerHTML=`<p class="notice">${esc(solution?.reason||'אין חישוב זמין לתקציב הזה.')}</p>`;return}
  const byId=new Map(r.players.map(p=>[p.id,p]));
- const tile=row=>{
-  const p=byId.get(row.id);if(!p)return '';
-  return `<article class="rlPlayer ${row.role==='captain'?'rlCaptain':''}"><div class="rlRole">${({captain:'קפטן · ×2',starter:'חמישייה · ×1',sixth:'שחקן שישי · ×1',bench:'ספסל · ×0.5',coach:'מאמן · ×1'})[row.role]}</div><div class="rlHead"> ${p.pos==='H'&&typeof squadJersey==='function'?squadJersey(p,true):''}<div>${playerButton(p)}<small>${esc(p.team)} · ${p.pos==='H'?'מאמן':esc(p.pos)}</small></div></div><p class="rlOpponent">${opponent(p)}</p><div class="rlMetrics"><div><b>${fmt(p.points)}</b><small>נק׳ בסיס</small></div><div><b>${fmt(row.contribution)}</b><small>תרומה לסגל</small></div><div><b>${fmt(p.price)}</b><small>קרדיט במחזור</small></div></div></article>`;
+ const roster=solution.roster.map(row=>({row,player:byId.get(row.id)})).filter(item=>item.player)
+  .sort((a,b)=>b.row.contribution-a.row.contribution);
+ const starters=roster.filter(({row})=>row.role==='starter'||row.role==='captain');
+ const roles={captain:'קפטן ×2',sixth:'×1',bench:'×0.5',coach:'×1'};
+ const tile=({row,player})=>{
+  const coach=row.role==='coach';
+  const metrics=coach?[]:[[fmt(player.pir),'PIR'],[fmt(player.minutes),'דק׳']];
+  metrics.push([fmt(player.points),'נק׳ בסיס'],[fmt(row.contribution),'תרומה'],[fmt(player.price),'קרדיט']);
+  return squadCourtCard(player,metrics,{coach,role:roles[row.role],captain:row.role==='captain'});
  };
- const group=(title,roles)=>`<h4 class="rlGroupTitle">${title}</h4><div class="rlGrid">${solution.roster.filter(r=>roles.includes(r.role)).sort((a,b)=>b.contribution-a.contribution).map(tile).join('')}</div>`;
- $('superResult').innerHTML=`<div class="rlSummary"><div><b>${fmt(solution.score)}</b><small>נקודות פנטזי לסגל</small></div><div><b>${fmt(solution.cost)}</b><small>עלות כולל מאמן</small></div><div><b>${solution.formation.join('–')}</b><small>מערך G–F–C</small></div></div><p class="rlHelp ${solution.status==='optimal'?'good':'warn'}">${solution.status==='optimal'?'נמצא מקסימום מתמטי לפי הנתונים הזמינים והתקציב שנבחר.':'זה הסגל הטוב ביותר שנמצא בזמן החישוב; טרם הוכח שהוא המקסימום.'}${r.complete?'':' המחזור עדיין חלקי.'}</p>${group('החמישייה · כולל קפטן',['starter','captain'])}${group('השחקן השישי והמאמן',['sixth','coach'])}${group('ארבעת שחקני הספסל',['bench'])}<p class="muted rlHelp">נק׳ בסיס לשחקנים הן PIR ובונוס ניצחון 10%; תרומה לסגל כוללת את מכפיל התפקיד. התוצאה מחושבת מתוך המשתתפים עם מחיר וניקוד זמינים ואינה תחזית למחזור הבא.</p>`;
+ const group=role=>roster.filter(({row})=>row.role===role).map(tile).join('');
+ const budget=num($('superBudget').value);
+ const formation=solution.formation.join('–');
+ const status=solution.status==='optimal'?'מקסימום לפי הנתונים הזמינים':'הסגל הטוב ביותר שנמצא בחישוב';
+ $('superResult').innerHTML=`<header class="superCourtSummary">
+  <div class="superRoundHeadline"><span>מחזור ${esc(r.round)}</span><small>${status}</small></div>
+  <div class="superRoundScore"><strong><bdi>${fmt(solution.score)}</bdi></strong><span>נקודות פנטזי בפועל</span></div>
+  <div class="superRoundFigures">
+   <div><bdi>${fmt(solution.cost)}${budget===null?'':' / '+fmt(budget)}</bdi><small>קרדיט כולל מאמן</small></div>
+   <div><bdi>${esc(formation)}</bdi><small>מערך גארדים–פורוורדים–סנטרים</small></div>
+  </div>
+ </header>
+ <div class="squadCourt buildSquadCourt">
+  <div class="squadCourtLines" aria-hidden="true"></div>
+  <section class="buildSquadStarters">
+   <h4>חמישייה</h4>
+   ${squadCourtRows(starters,starters.map(({player})=>player.pos),tile)}
+  </section>
+  <section class="buildSquadBench">
+   <h4>ספסל</h4>
+   <div class="buildSquadBenchGrid">${group('bench')}</div>
+  </section>
+  <div class="superCourtSideline">
+   <section><h4>שחקן שישי</h4>${group('sixth')}</section>
+   <section class="buildSquadCoach"><h4>מאמן</h4>${group('coach')}</section>
+  </div>
+ </div>`;
 }
 function render(){renderBargains();renderSuper()}
 function selectors(){

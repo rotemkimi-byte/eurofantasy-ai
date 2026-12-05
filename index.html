@@ -375,7 +375,7 @@ html[data-theme="dark"] .weakPositionLetter {
 }
 </style><style>
 [hidden]{display:none!important}.rr-price{display:inline-flex;flex-direction:column;gap:4px;text-align:left;direction:ltr;white-space:nowrap}.rr-price>span{font-weight:800;color:var(--accent)}.rr-price small{font-size:10px}.rr-price .rr-delta{font-size:11px;font-weight:600}.marketTable td:nth-child(2):has(.rr-price)::after{content:none}.rr-toggle{display:flex;gap:8px;margin:0 0 16px}.rr-toggle button{background:var(--card2);color:var(--muted);border:1px solid var(--line)}.rr-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}.rr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}.rr-name{padding:0;background:none;color:var(--text);text-align:right;min-width:0;overflow-wrap:anywhere}.rr-name small{display:block;font-size:11px;margin-top:5px}.rr-card>p{grid-column:1/-1;font-size:12px;margin:0}.rr-metrics,.rr-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}.rr-metrics{grid-column:1/-1}.rr-metrics>div,.rr-summary>div{background:var(--card);border-radius:9px;padding:10px 4px}.rr-metrics b,.rr-summary b{display:block;font-size:21px}.rr-metrics small,.rr-summary small{font-size:10px;display:block;margin-top:5px}.rr-summary{margin:14px 0}.rr-note{font-size:12px;line-height:1.65}@media(max-width:780px){.rr-list{grid-template-columns:1fr}}
-</style><link rel="stylesheet" href="./squad-layout.css?v=original-cards-1"><link rel="stylesheet" href="./round-lab.css?v=2"><link rel="stylesheet" href="./usage.css?v=market-player-tools-1"><link rel="stylesheet" href="./player-analysis.css?v=stat-visuals-1"><link rel="stylesheet" href="./defense.css?v=statistics-1"><link rel="stylesheet" href="./team-metrics.css?v=league-design-c"><style>#market>.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.clubPlayer>.squadJersey{width:65px;height:72px;margin:auto}@media(max-width:780px){#market>.filters{grid-template-columns:1fr 1fr}}</style><style>
+</style><link rel="stylesheet" href="./squad-layout.css?v=original-cards-1"><link rel="stylesheet" href="./round-lab.css?v=actual-court-1"><link rel="stylesheet" href="./usage.css?v=market-player-tools-1"><link rel="stylesheet" href="./player-analysis.css?v=stat-visuals-1"><link rel="stylesheet" href="./defense.css?v=statistics-1"><link rel="stylesheet" href="./team-metrics.css?v=league-design-c"><style>#market>.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.clubPlayer>.squadJersey{width:65px;height:72px;margin:auto}@media(max-width:780px){#market>.filters{grid-template-columns:1fr 1fr}}</style><style>
 .absenceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-top:16px;align-items:start}
 .absenceTeamCard{min-width:0;padding:clamp(8px,2.4vw,14px);border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .absenceTeamCard>h4{display:flex;align-items:center;gap:8px;margin:0;padding:0 0 9px;border-bottom:1px solid var(--line);font-size:17px}
@@ -965,6 +965,28 @@ function squadStarterRows(positions){
 function squadCourtRows(slots,positions,card){
  return squadStarterRows(positions).map(row=>`<div class="squadCourtRow${row.length===1?' squadCenter':row.length>2?' squadRowThree':''}">${row.map(i=>card(slots[i],i)).join('')}</div>`).join('');
 }
+const squadClubPortraits = {
+ '7347': 'https://api.olympiacosbc.gr/media/cache/person_header/media/persons-web/2025/05/6ac802782276a324002255.png',
+ '9062': 'https://img.fcbayern.com/image/upload/v1787299397/cms/public/images/fcb-basketball/spieler/2026-27/2627_Fischer.png'
+};
+function squadCourtCard(player, metrics, {coach=false, role='', captain=false}={}){
+ const club=canonicalTeam(player.team);
+ const marketId=player.fantasy_id??player.fantasyId??window.PlayerIdentity.resolve(window.PlayerAnalysis.source(player))?.fantasyId;
+ const photo=coach?'':playerCardImageUrl(playerCardProfile(player)?.photo)||squadClubPortraits[marketId];
+ const portrait=`<span class="buildSquadPortrait" aria-hidden="true">${squadJersey(player,coach)}${photo?
+  `<img src="${esc(photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}</span>`;
+ return `<article class="buildSquadPlayer${captain?' buildSquadCaptain':''}">
+  ${coach?portrait:window.PlayerAnalysis.control(player,portrait,'buildSquadPortraitButton',true)}
+  <div class="buildSquadIdentity">${role?`<span class="buildSquadRole">${esc(role)}</span>`:''}
+   <bdi>${esc(player.name)}</bdi>
+   <small><bdi>${esc(club)}</bdi></small>
+   <div class="buildSquadMetrics">${metrics.map(([value,label])=>`<span><bdi>${esc(value)}</bdi> ${esc(label)}</span>`).join('')}</div>
+  </div>
+ </article>`;
+}
+document.addEventListener('error',event=>{
+ if(event.target.matches?.('.buildSquadPortrait img'))event.target.remove();
+},true);
 function renderTeam(){
  const historical=window.SquadRoster?.preview();
  const roster=historical?window.SquadRoster.resolveNames(historical.players,players):myTeam;
@@ -2430,7 +2452,7 @@ if(!last || Date.now()-new Date(last).getTime()>6*3600*1000)syncOfficial();
   }
 })();
 
-</script><script src="./personal-model-core.js?v=1"></script><script src="./personal-model.js?v=1"></script><script src="./model-stability.js?v=3"></script><script>window.__matchupContextEnabled=true;</script><script src="./matchup-context-core.js?v=2"></script><script src="./matchup-context.js?v=scouting-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./optimizer.js?v=full-squad-court-1"></script><script src="./coaches-ui.js?v=scoreboard-b-2"></script><script src="./audit-compact.js?v=scouting-1"></script><script src="./rolling-model-version.js"></script><script src="./rolling-learning.js?v=1"></script><script src="./chart-game-card.js?v=game-detail-2"></script><script>
+</script><script src="./personal-model-core.js?v=1"></script><script src="./personal-model.js?v=1"></script><script src="./model-stability.js?v=3"></script><script>window.__matchupContextEnabled=true;</script><script src="./matchup-context-core.js?v=2"></script><script src="./matchup-context.js?v=scouting-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./optimizer.js?v=court-portraits-1"></script><script src="./coaches-ui.js?v=scoreboard-b-2"></script><script src="./audit-compact.js?v=scouting-1"></script><script src="./rolling-model-version.js"></script><script src="./rolling-learning.js?v=1"></script><script src="./chart-game-card.js?v=game-detail-2"></script><script>
 /* PIR history: actual box scores only, E2026. Coach scoring follows Fantaking rules. */
 (()=>{
 'use strict';
@@ -2953,7 +2975,7 @@ $('weakReload').onclick=()=>void load(true);
 document.querySelector('[data-tab="pirWeakness"]').addEventListener('click',()=>void load());
 })();
 
-</script><script src="./round-review.js?v=saved-lineup-1"></script><script src="./round-lab.js?v=scouting-1"></script>
+</script><script src="./round-review.js?v=saved-lineup-1"></script><script src="./round-lab.js?v=actual-court-1"></script>
 <script>
 // In this RTL navigation, the last buttons appear at the far left.
 for (const id of ['data', 'learning']) {
@@ -2966,7 +2988,7 @@ for (const id of ['data', 'learning']) {
 #teamView button{font-size:12px;padding:10px;white-space:nowrap}
 #teamView #squadOptimizer[aria-pressed="true"]{background:#087e51;color:white}
 </style>
-<link rel="stylesheet" href="./squad-optimizer.css?v=full-squad-court-1">
+<link rel="stylesheet" href="./squad-optimizer.css?v=court-portraits-1">
 <script src="./game-data-store.js?v=player-picker-2"></script>
 <script src="./performance-controls.js?v=1"></script>
 <script src="./usage-core.js?v=2"></script><script src="./usage-ui.js?v=picker-focus-1"></script>
