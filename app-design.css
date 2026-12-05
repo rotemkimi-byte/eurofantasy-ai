@@ -689,3 +689,58 @@ html[data-theme="dark"] :is(.ef-chart-game-card,.pmHistoryScore,.pmHistoryPair) 
 .pmHistoryPair .pmCompare table{table-layout:fixed;width:100%;min-width:0}
 .pmHistoryPair .pmCompare :is(th,td){font-size:12px;overflow-wrap:anywhere}
 #teamCards .squadRemoveAction{min-height:44px;margin-inline-start:6px}
+
+#efToolNav.ef-model-dashboard #efSectionNavigation{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ padding:3px;
+ margin-block:0 12px;
+ background:var(--card2);
+ border:1px solid var(--line);
+ border-radius:14px;
+}
+#efToolNav.ef-model-dashboard #efSectionNavigation button{
+ min-height:44px;
+ color:var(--text);
+ background:transparent;
+ border-color:transparent;
+}
+#efToolNav.ef-model-dashboard #efSectionNavigation [aria-current="page"]{
+ color:#4b260d;
+ background:#ffdfc4;
+ border-color:#e8af84;
+}
+#algorithmForecast .ef-model-shell,#learning > .card{max-width:760px;margin-inline:auto}
+.ef-model-player{display:grid;gap:4px;margin-block-end:12px}
+.ef-model-player select{min-height:44px}
+.ef-model-card,.ef-model-detail{
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:var(--card2);
+ padding:12px;
+}
+.ef-model-card .pa-profile{padding:0;border:0;background:transparent}
+.ef-model-metrics{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ text-align:center;
+ margin-block:10px 2px;
+ padding-block-start:10px;
+ border-block-start:1px solid var(--line);
+}
+.ef-model-metrics>div+div{border-inline-start:1px solid var(--line)}
+.ef-model-metrics span{display:block;font-size:.83rem;color:var(--muted)}
+.ef-model-metrics b{display:block;font-size:1.65rem;font-variant-numeric:tabular-nums;color:var(--text)}
+.ef-model-detail{margin-block-start:8px;padding-block:3px}
+.ef-model-detail summary{font-weight:750}
+.ef-model-detail button{margin-block:2px 10px;min-height:40px}
+.ef-model-factors{display:grid;gap:8px;padding:0;list-style:none}
+.ef-model-factors li{display:flex;justify-content:space-between;gap:8px}
+#learning .ac-status-detail,#learning .ac-more-filters{margin-block:0 8px;padding-block:0}
+#learning .ac-more-filters{margin-block-start:8px}
+#learning .ac-more-filters[open]{padding-block-end:10px}
+#learning .ac-tabs{margin-block:8px}
+#learning #acPlayers>.ac-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#learning #acPlayers>.ac-filters select{grid-column:auto}
+#learning .ac-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
+#learning .ac-values b{display:block;margin:3px 0 0}

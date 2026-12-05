@@ -7,7 +7,7 @@ const groups=[
  {id:'home',title:'בית',description:'הסגל שלך, סנכרון וכל הכלים',tabs:['team'],icon:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10'},
  {id:'players',title:'שחקנים',description:'שוק שחקנים, ביצועים ומדדים',tabs:['market','playerRisk','playerDna','playerMatchups','pirGraph','playerBoxScore','usage','playerFreeThrows','playerNegative','playerShots','playerPlusMinus','playerLineups','defense','injuries'],icon:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-3a8 8 0 0 1 16 0v3'},
  {id:'clubs',title:'קבוצות',description:'סגלים, תוצאות ומאצ׳אפים',tabs:['clubMarket','teamDna','teamMetrics','teamFreeThrows','matchups','pirWeakness'],icon:'M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 21v-3a6 6 0 0 1 12 0v3M3 8v6m18-6v6M2 21v-3m20 3v-3'},
- {id:'model',title:'אלגוריתם',description:'תחזיות, משקלים ובדיקה מול תוצאות',tabs:['algorithm','componentForecast','learning','data'],icon:'M12 4 3 20h18L12 4M12 4v10M3 20l9-6 9 6'},
+ {id:'model',title:'אלגוריתם',description:'תחזיות, משקלים ובדיקה מול תוצאות',tabs:['algorithmForecast','learning','algorithm','componentForecast','data'],icon:'M12 4 3 20h18L12 4M12 4v10M3 20l9-6 9 6'},
  {id:'fantasy',title:'פנטזי',description:'בניית סגל, מציאות וקפטנים',tabs:['watchlist','popularity','negativeSurprises','pirCurve','absencePicks','optimizer','superSquad','bargains','captain','coach'],icon:'M7 3h10v7a5 5 0 0 1-10 0V3M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v6m-5 0h10'}
 ];
 const icon=g=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${g.icon}"/></svg>`;
@@ -47,6 +47,65 @@ Object.assign(toolPaths,{
 const toolIcon=(b,g)=>icon({icon:toolPaths[b.dataset.tab]||g.icon});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const buttons=()=>Array.from(original.querySelectorAll('button[data-tab]'));
+const forecastTab=document.createElement('button');
+forecastTab.type='button';forecastTab.dataset.tab='algorithmForecast';forecastTab.textContent='תחזית למשחק הבא';
+const forecastSection=document.createElement('section');
+forecastSection.id='algorithmForecast';forecastSection.className='tab';
+forecastSection.innerHTML=`<div class="card ef-model-shell">
+ <label class="ef-model-player">שחקן<select data-forecast-player></select></label>
+ <div data-algorithm-player aria-live="polite"></div>
+ <details class="ef-model-detail"><summary>מה משפיע על התחזית</summary><div data-algorithm-factors></div></details>
+ <details class="ef-model-detail"><summary>עריכת משקלים</summary>
+  <button type="button" class="secondary" data-ef-tool="algorithm" data-ef-edit-weights>פתח את עריכת המשקלים</button>
+ </details>
+</div>`;
+original.append(forecastTab);
+main.append(forecastSection);
+const forecastPicker=forecastSection.querySelector('[data-forecast-player]');
+const forecastKey=p=>String(p.fantasy_id??p.name);
+const modelNumber=n=>Number.isFinite(n)?n.toFixed(1):'—';
+function drawAlgorithmForecast(){
+ const roster=players.filter(p=>['G','F','C'].includes(p.pos)).sort((a,b)=>
+  Number(!a.opponent||a.status==='out')-Number(!b.opponent||b.status==='out')||b.price-a.price||a.name.localeCompare(b.name));
+ const previous=forecastPicker.value;
+ const p=roster.find(candidate=>forecastKey(candidate)===previous)||roster[0];
+ forecastPicker.replaceChildren(...roster.map(player=>new Option(player.name,forecastKey(player))));
+ if(p)forecastPicker.value=forecastKey(p);
+ forecastPicker.disabled=!p;
+ const box=forecastSection.querySelector('[data-algorithm-player]');
+ const factors=forecastSection.querySelector('[data-algorithm-factors]');
+ const x=p&&window.__weightedForecastReady?model(p):null;
+ if(!x){
+  box.textContent=p?'טוען תחזית…':'אין שחקנים זמינים לתחזית.';
+  factors.replaceChildren();
+  return;
+ }
+ const opponent=window.PersonalForecast?.team(x.match?.opponent||p.opponent);
+ const home=x.match?.home??p.home;
+ const match=opponent?'מול <bdi>'+esc(opponent)+'</bdi>'+(home==null?'':home?' · בית':' · חוץ'):'יריבה טרם נקבעה';
+ box.innerHTML=`<article class="ef-model-card">${window.PlayerAnalysis.profile(p,{meta:match})}
+  <div class="ef-model-metrics"><div><span>PIR צפוי</span><b dir="ltr">${modelNumber(x.expected)}</b></div>
+   <div><span>דקות צפויות</span><b dir="ltr">${modelNumber(x.minutes)}</b></div></div>
+ </article>`;
+ const C=window.WeightedForecast,frozen=x.weightedForecast,weights=x.matchupWeights;
+ const impacts=frozen&&C.valid(weights)?C.definitions.map((item,i)=>({
+  label:item.label,value:x.expected-C.project(frozen,weights,i)
+ })).filter(item=>Math.abs(item.value)>=.05).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value)).slice(0,4):[];
+ factors.innerHTML=impacts.length?`<p>בסיס אישי <bdi>${modelNumber(frozen.base)} PIR</bdi></p>
+  <ul class="ef-model-factors">${impacts.map(item=>`<li>${esc(item.label)} <bdi>${item.value>0?'+':''}${modelNumber(item.value)} PIR</bdi></li>`).join('')}</ul>`:
+  '<p>אין תרומות משמעותיות להצגה עבור השחקן הזה.</p>';
+}
+forecastTab.onclick=()=>{
+ document.querySelectorAll('.tabs button,.tab').forEach(element=>element.classList.remove('active'));
+ forecastTab.classList.add('active');
+ forecastSection.classList.add('active');
+ drawAlgorithmForecast();
+};
+forecastPicker.onchange=drawAlgorithmForecast;
+const refreshDashboard=()=>{if(forecastSection.classList.contains('active'))drawAlgorithmForecast();};
+document.addEventListener('fantasy-live-updated',refreshDashboard);
+window.addEventListener('player-dna-forecast-ready',()=>queueMicrotask(refreshDashboard));
+
 const groupFor=id=>groups.find(g=>g.tabs.includes(id))||groups[0];
 const performanceTabs=['pirGraph','playerBoxScore','usage','playerFreeThrows','playerNegative','playerPlusMinus','defense'];
 const playerSections=[
@@ -172,15 +231,18 @@ function paint(){
  const selected=groups.find(g=>g.id===group)||groups[0];
  for(const b of bottom.querySelectorAll('button')){const on=b.dataset.efGroup===group;b.setAttribute('aria-current',on?'page':'false');}
  const active=original.querySelector('button.active');
+ const modelDashboard=group==='model'&&['algorithmForecast','learning'].includes(active?.dataset.tab);
+ toolNav.classList.toggle('ef-model-dashboard',modelDashboard);
  toolNav.classList.toggle('ef-active-tool-nav',!landing);
  toolNav.dataset.category=group;
  toolCategoryLabel.hidden=landing;
  toolCategoryLabel.textContent=landing?'':selected.title;
- document.getElementById('efCurrentSection').textContent=landing?selected.title:(active?.textContent||selected.title);
+ document.getElementById('efCurrentSection').textContent=landing?selected.title:(modelDashboard?selected.title:active?.textContent||selected.title);
  backButton.hidden=landing;
  document.getElementById('efCategory').hidden=landing;
  subnav.hidden=landing;
- subnav.innerHTML=landing?'':tools(selected).map(b=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}" aria-current="${b===active?'page':'false'}">${esc(b.textContent)}</button>`).join('');
+ const toolTabs=modelDashboard?tools(selected).filter(b=>['algorithmForecast','learning'].includes(b.dataset.tab)):tools(selected);
+ subnav.innerHTML=landing?'':toolTabs.map(b=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}" aria-current="${b===active?'page':'false'}">${modelDashboard?(b===forecastTab?'תחזית':'בדיקת מחזור'):esc(b.textContent)}</button>`).join('');
  const currentButton=!landing&&subnav.querySelector('[aria-current="page"]');
  if(currentButton){
   const tab=currentButton.getBoundingClientRect(),row=subnav.getBoundingClientRect();
@@ -222,11 +284,21 @@ function showTool(id,view){
  if(section){section.setAttribute('tabindex','-1');section.focus({preventScroll:true});}
  restoreScroll(view?.top);
 }
-for(const root of [home,subnav])root.addEventListener('click',e=>{
+for(const root of [main,subnav])root.addEventListener('click',e=>{
  const b=e.target.closest('[data-ef-tool]');
- if(b&&b.dataset.efTool!==currentTool)buttons().find(button=>button.dataset.tab===b.dataset.efTool)?.click();
+ if(!b||b.dataset.efTool===currentTool)return;
+ const id=b.dataset.efTool;
+ buttons().find(button=>button.dataset.tab===id)?.click();
+ if(b.closest('#efModelComparison'))document.querySelector('#componentForecast [data-view="performance"]')?.click();
+ if(b.hasAttribute('data-ef-edit-weights'))document.querySelector('#algorithm [data-mode="edit"]')?.click();
 });
-bottom.addEventListener('click',e=>{const b=e.target.closest('[data-ef-group]');if(b)openGroup(b.dataset.efGroup);});
+bottom.addEventListener('click',e=>{
+ const b=e.target.closest('[data-ef-group]');
+ if(!b)return;
+ if(b.dataset.efGroup==='model'){
+  if(currentTool!=='algorithmForecast')forecastTab.click();
+ }else openGroup(b.dataset.efGroup);
+});
 backButton.onclick=()=>{
  if(entry?.canGoBack)history.back();
  else openGroup(group,true);

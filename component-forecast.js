@@ -13,7 +13,6 @@ const section=document.createElement('section');
 section.id='componentForecast';
 section.className='tab';
 section.innerHTML=`<div class="card cf-shell">
- <header><h2>מודל חדש</h2><p>חיזוי רכיבי PIR · EuroLeague 2026/27 · ניסיוני</p></header>
  <div class="cf-switch" role="group" aria-label="תצוגת מודל חדש">
   <button type="button" data-view="forecast" aria-pressed="true">תחזית</button>
   <button type="button" data-view="performance" aria-pressed="false">ביצועים</button>
@@ -27,16 +26,15 @@ section.innerHTML=`<div class="card cf-shell">
   <div data-forecast aria-live="polite"></div>
  </div>
  <div data-panel="performance" hidden>
-  <div data-metrics></div>
-  <h3>תחזיות לפי משחק</h3>
   <div class="cf-controls">
-   <label>שלב<select data-phase><option value="holdout">מדגם מבחן</option><option value="development">מחזורי פיתוח</option><option value="prospective">תחזיות שנשמרו לפני המשחק</option><option value="all">כל המחזורים</option></select></label>
+   <label>שלב<select data-phase><option value="prospective">תחזיות לפני המשחק</option><option value="holdout">מדגם מבחן (9–12)</option><option value="development">מחזורי פיתוח (1–8)</option></select></label>
    <label>מחזור<select data-round></select></label>
    <label>קבוצה<select data-history-team></select></label>
    <label>שחקן<select data-history-player></select></label>
    <label>מיון<select data-order><option value="miss">טעות מהגדולה לקטנה</option><option value="hit">התחזיות המדויקות ביותר</option><option value="round">לפי מחזור</option><option value="team">לפי קבוצה</option><option value="player">לפי שחקן</option></select></label>
   </div>
-  <button type="button" class="secondary" data-shorts>כל המשחקים של טי. ג׳יי. שורטס</button>
+  <div data-metrics aria-live="polite"></div>
+  <h3>תחזיות לפי משחק</h3>
   <div data-history aria-live="polite"></div>
   <button type="button" class="secondary" data-more hidden>הצג עוד</button>
   <details data-audit><summary>מדדי DNA ומקורות שנבדקו</summary><div data-feature-audit></div></details>
@@ -45,6 +43,7 @@ section.innerHTML=`<div class="card cf-shell">
 main.append(section);
 const $=selector=>section.querySelector(selector);
 const n=(value,digits=1)=>Number.isFinite(value)?value.toFixed(digits):'—';
+const card=(label,value)=>`<div><strong dir="ltr">${n(value)}</strong><span>${label}</span></div>`;
 const sign=(value,digits=1)=>Number.isFinite(value)?(value>0?'+':'')+n(value,digits):'—';
 const pct=value=>Number.isFinite(value)?n(100*value)+'%':'—';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -70,6 +69,9 @@ const load=async kind=>{
  if(d.season!=='E2026')throw Error('Unexpected forecast season');
  return d;
 };
+let performanceLoad;
+const getPerformance=()=>performance?Promise.resolve(performance):performanceLoad??=load('performance')
+ .then(data=>performance=data).finally(()=>{performanceLoad=null;});
 function options(select,entries){
  const prev=select.value;
  select.replaceChildren(...entries.map(([key,label])=>new Option(label,key)));
@@ -122,30 +124,50 @@ function scoreTable(scores){
  <tbody>${Object.entries(scores).map(([key,m])=>`<tr><th scope="row">${variants[key]}</th>${[n(m.mae,2),n(m.rmse,2),pct(m.within3),pct(m.within5),m.misses10,
   sign(m.bias,2),m.n,m.games,m.players].map((value,i)=>cell(value,headings[i+1])).join('')}</tr>`).join('')}</tbody></table>`;
 }
+function savedScores(rows){
+ const sample=rows.filter(r=>r.frozen&&Date.parse(r.cutoff)<Date.parse(r.kickoff)&&
+  Object.keys(variants).every(key=>Number.isFinite(r[key])));
+ const n=sample.length;
+ if(!n)return null;
+ const games=new Set(sample.map(r=>r.gameCode)).size,players=new Set(sample.map(r=>r.id)).size;
+ return Object.fromEntries(Object.keys(variants).map(key=>{
+  const errors=sample.map(r=>r[key]-r.actual),abs=errors.map(Math.abs);
+  return [key,{
+   n,games,players,mae:abs.reduce((sum,e)=>sum+e,0)/n,rmse:Math.sqrt(errors.reduce((sum,e)=>sum+e*e,0)/n),
+   bias:errors.reduce((sum,e)=>sum+e,0)/n,within3:abs.filter(e=>e<=3).length/n,
+   within5:abs.filter(e=>e<=5).length/n,misses10:abs.filter(e=>e>=10).length
+  }];
+ }));
+}
+const phaseRows=()=>performance.rows.filter(r=>r.phase===$('[data-phase]').value&&Number.isFinite(r.actual));
 function drawMetrics(){
- const {paired,coverage,currentAlgorithm,intervals}=performance;
- $('[data-metrics]').innerHTML=`<h3>מדגם מבחן · מחזורים ${performance.firstTest}–${performance.lastBenchmark}</h3>
- <p>${paired.D.mae>paired.A.mae?'במדגם המשותף האלגוריתם הקיים מדויק יותר לפי MAE.':'תוצאות מדגם המבחן המשותף.'}
- ${paired.D.n} תחזיות משותפות מתוך ${coverage.modelRecords} תחזיות D שנבדקו במדגם.</p>
- ${scoreTable(paired)}
- <p class="cf-muted">הטיה חיובית מציינת תחזית גבוהה מהתוצאה. הטווח ההיסטורי הכיל ${pct(intervals.coverage)} מ־${intervals.n} התוצאות.</p>
- <details><summary>השוואה לגרסה המשוקללת בלבד</summary>${scoreTable(currentAlgorithm)}</details>
- <details><summary>כיסוי ובדיקת תחזיות שנשמרו מראש</summary><p>${coverage.boxFixtures} משחקים עם בוקס־סקור מתוך ${coverage.fixtures}. מחזורים 1–8 שימשו לפיתוח ולהרצות כרונולוגיות.</p>
- ${performance.prospective.D.n?scoreTable(performance.prospective):'<p>ניקוד יופיע אחרי קליטת תוצאות למשחקים עם תחזית שמורה.</p>'}</details>`;
+ const host=$('[data-metrics]'),phase=$('[data-phase]').value,round=$('[data-round]').value;
+ const team=$('[data-history-team]').value,player=$('[data-history-player]').value;
+ const benchmarks=phase==='holdout'&&!round&&!team&&!player?performance.paired:null;
+ const scores=benchmarks?.D.n?benchmarks:savedScores(historyRows());
+ host.innerHTML=scores
+  ?`<h3>השוואה על מדגם משותף</h3><p class="cf-muted">${scores.D.n} תחזיות באותם משחקים ושחקנים בכל ארבע הגרסאות. MAE הוא הפער המוחלט הממוצע ב־PIR.</p>${scoreTable(scores)}`
+  :'<p class="cf-muted">אין תחזיות שאפשר להשוות בין ארבע הגרסאות בבחירה הזאת.</p>';
 }
 function historyOptions(){
- const rows=performance.rows,clubs=[...new Set(rows.map(r=>r.team))].sort();
- options($('[data-round]'),[['','כל המחזורים'],...[...new Set(rows.map(r=>r.round))].sort((a,b)=>a-b).map(round=>[round,round])]);
+ const rows=phaseRows();
+ options($('[data-round]'),[['','כל המחזורים'],...[...new Set(rows.map(r=>r.round))].sort((a,b)=>b-a).map(round=>[round,'מחזור '+round])]);
+ const round=$('[data-round]').value,roundRows=rows.filter(r=>!round||String(r.round)===round);
+ const clubs=[...new Set(roundRows.map(r=>r.team))].sort();
  options($('[data-history-team]'),[['','כל הקבוצות'],...clubs.map(team=>[team,team])]);
  const team=$('[data-history-team]').value;
- const people=[...new Map(rows.filter(r=>!team||r.team===team).map(r=>[r.id,r.name])).entries()].sort(([,a],[,b])=>a.localeCompare(b));
+ const people=[...new Map(roundRows.filter(r=>!team||r.team===team).map(r=>[r.id,r.name])).entries()].sort(([,a],[,b])=>a.localeCompare(b));
  options($('[data-history-player]'),[['','כל השחקנים'],...people]);
 }
+function historyRows(){
+ const round=$('[data-round]').value,team=$('[data-history-team]').value,player=$('[data-history-player]').value;
+ return phaseRows().filter(r=>(!round||String(r.round)===round)&&(!team||r.team===team)&&(!player||r.id===player));
+}
 function drawHistory(){
- const phase=$('[data-phase]').value,round=$('[data-round]').value,team=$('[data-history-team]').value,player=$('[data-history-player]').value;
+ const player=$('[data-history-player]').value;
  const order=$('[data-order]').value,err=r=>Number.isFinite(r.D)?Math.abs(r.D-r.actual):null;
  const missing=(a,b)=>Number(err(a)===null)-Number(err(b)===null);
- const rows=performance.rows.filter(r=>Number.isFinite(r.actual)&&(phase==='all'||r.phase===phase)&&(!round||String(r.round)===round)&&(!team||r.team===team)&&(!player||r.id===player));
+ const rows=historyRows();
  rows.sort((a,b)=>order==='team'?a.team.localeCompare(b.team)||a.round-b.round:order==='player'?a.name.localeCompare(b.name)||a.round-b.round:
   order==='round'?a.round-b.round||a.gameCode-b.gameCode||a.name.localeCompare(b.name):missing(a,b)||(order==='hit'?1:-1)*(err(a)-err(b)));
  $('[data-more]').hidden=rows.length<=limit;
@@ -165,8 +187,8 @@ async function activate(){
    live??=await load('live');
    if(view==='forecast'){playerOptions();drawForecast();}
   }else{
-   performance??=await load('performance');
-   if(view==='performance'){drawMetrics();historyOptions();drawHistory();}
+   await getPerformance();
+   if(view==='performance'){historyOptions();drawMetrics();drawHistory();}
   }
   status.textContent='';
  }catch{status.textContent='נתוני המודל אינם זמינים כרגע. לחיצה על הלשונית תנסה לטעון שוב.';}
@@ -177,19 +199,29 @@ section.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{
  section.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==view);
  void activate();
 });
+const comparison=document.getElementById('efModelComparison');
+comparison?.addEventListener('toggle',async()=>{
+ const box=comparison.querySelector('[data-model-comparison]');
+ if(!comparison.open||box.dataset.loaded)return;
+ box.textContent='טוען השוואת מודלים…';
+ try{
+  const data=await getPerformance();
+  const rows=data.rows.filter(r=>r.phase==='prospective'&&Number.isFinite(r.actual));
+  const scores=savedScores(rows);
+  box.innerHTML=scores?`<div class="ef-model-metrics">
+   <div><span>האלגוריתם הקיים</span><b dir="ltr">${n(scores.A.mae,2)}</b></div>
+   <div><span>המודל הניסיוני</span><b dir="ltr">${n(scores.D.mae,2)}</b></div>
+  </div><p class="muted">טעות ממוצעת ב־PIR · ${scores.D.n} תחזיות משותפות</p>`:
+  '<p>עדיין אין תחזיות משותפות שנבדקו.</p>';
+  box.dataset.loaded='true';
+ }catch{box.textContent='נתוני ההשוואה אינם זמינים כרגע.';}
+});
 for(const key of ['phase','round','history-team','history-player','order']){
- $('[data-'+key+']').onchange=()=>{if(!performance)return;limit=20;historyOptions();drawHistory();};
+ $('[data-'+key+']').onchange=()=>{if(!performance)return;limit=20;historyOptions();drawMetrics();drawHistory();};
 }
 $('[data-more]').onclick=()=>{limit+=20;drawHistory();};
 $('[data-team]').onchange=()=>{playerOptions();drawForecast();};
 $('[data-player]').onchange=drawForecast;
-$('[data-shorts]').onclick=()=>{
- if(!performance)return;
- const shorts=performance.rows.find(r=>r.id==='012608');
- if(!shorts)return;
- $('[data-phase]').value='all';$('[data-round]').value='';$('[data-history-team]').value='';
- historyOptions();$('[data-history-player]').value=shorts.id;$('[data-order]').value='round';limit=20;drawHistory();
-};
 $('[data-audit]').ontoggle=()=>{
  const target=$('[data-feature-audit]');
  if(!$('[data-audit]').open||!performance||target.children.length)return;

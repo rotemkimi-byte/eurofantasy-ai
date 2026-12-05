@@ -423,7 +423,7 @@ html[data-theme="dark"] .weakPositionLetter {
 
 <nav class="tabs">
 <button class="active" data-tab="market">שוק שחקנים</button><button data-tab="clubMarket">שוק קבוצות</button><button data-tab="team">הסגל שלי</button><button data-tab="captain">קפטן</button><button data-tab="coach">מאמן</button><button data-tab="matchups">מאצ׳אפ קבוצות</button><button data-tab="playerMatchups">מאצ׳אפ שחקנים</button><button data-tab="pirGraph">גרפי ביצועים</button><button data-tab="pirWeakness">חולשת PIR</button><button data-tab="injuries">פציעות</button><button data-tab="absencePicks">המלצות חיסורים</button><button data-tab="optimizer">בניית סגל מלא</button><button data-tab="data">נתונים</button>
-<button data-tab="watchlist">שמורים</button><button data-tab="learning">למידה ובדיקת תחזיות</button>
+<button data-tab="watchlist">שמורים</button><button data-tab="learning">בדיקת תחזיות</button>
 </nav>
 
 <section id="market" class="tab active">
@@ -548,7 +548,14 @@ html[data-theme="dark"] .weakPositionLetter {
 <div class="card"><h3>ייבוא CSV ידני</h3><p class="muted">נשאר כגיבוי למחירים/פציעות. קובץ חדש מחליף את רשימת השחקנים המקומית.</p><input id="csvFile" type="file" accept=".csv,text/csv"><button class="secondary" id="resetSeed" style="margin-top:10px">חזור לנתוני Round 1 המובנים</button></div>
 <div class="card"><h3>איך התחזית מחושבת?</h3><div class="notice">מחיר השחקן משמש נקודת מוצא; משחקי העונה מעדכנים אותה בהדרגה (משחק אחד מקבל משקל 20%). דקות, סטטוס השחקן, היעדרות כוכבים בקבוצתו, בית/חוץ בתוך תחזית נקודות הקבוצה, והגנת היריבה מול העמדה מתווספים לתחזית. היעדרות כוכבים היא התאמה שמרנית לפי מחיר ועמדה; אין נתוני שומר אישי מאומתים, ולכן אינו נכלל. *הטווח נגזר מאחוזוני שגיאות לפי עמדה במחזור שנבדק; הוא ראשוני ואינו הבטחה לדיוק עתידי. איכות הנתונים מתארת את גודל המדגם והזמינות, ולא הסתברות שהתחזית תצליח. אם בדיקת העבר אינה זמינה, הטווח הוא אומדן נוסחתי.</div><div id="forecastValidation" class="notice" style="margin-top:10px">טוען בדיקת תחזיות…</div></div>
 </section>
-<section id="learning" class="tab"><div class="card"><h2>למידה ובדיקת תחזיות</h2><p class="muted">השוואה לתוצאות בפועל ותיקונים שעוברים בדיקה על משחקים מאוחרים יותר.</p><div id="learningReport"></div></div></section>
+<section id="learning" class="tab"><div class="card">
+ <div id="learningReport"></div>
+ <details class="ef-model-detail" id="efModelComparison">
+  <summary>השוואת מודלים</summary>
+  <div data-model-comparison aria-live="polite"></div>
+  <button type="button" class="secondary" data-ef-tool="componentForecast">פירוט גרסאות ותחזיות לפי משחק</button>
+ </details>
+</div></section>
 </main>
 <footer>EuroFantasy AI v2 • <span id="marketDataStatus">מועד עדכון נתוני השוק לא ידוע</span> • לא כלי הימורים</footer>
 
@@ -2468,7 +2475,7 @@ if(!last || Date.now()-new Date(last).getTime()>6*3600*1000)syncOfficial();
   }
 })();
 
-</script><script src="./personal-model-core.js?v=1"></script><script src="./personal-model.js?v=1"></script><script src="./model-stability.js?v=3"></script><script>window.__matchupContextEnabled=true;</script><script src="./matchup-context-core.js?v=2"></script><script src="./matchup-context.js?v=scouting-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./optimizer.js?v=court-portraits-1"></script><script src="./coaches-ui.js?v=court-coach-portraits-1"></script><script src="./audit-compact.js?v=scouting-1"></script><script src="./rolling-model-version.js"></script><script src="./rolling-learning.js?v=1"></script><script src="./chart-game-card.js?v=game-detail-2"></script><script>
+</script><script src="./personal-model-core.js?v=1"></script><script src="./personal-model.js?v=1"></script><script src="./model-stability.js?v=3"></script><script>window.__matchupContextEnabled=true;</script><script src="./matchup-context-core.js?v=2"></script><script src="./matchup-context.js?v=scouting-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./optimizer.js?v=court-portraits-1"></script><script src="./coaches-ui.js?v=court-coach-portraits-1"></script><script src="./audit-compact.js?v=algorithm-dashboard-1"></script><script src="./rolling-model-version.js"></script><script src="./rolling-learning.js?v=1"></script><script src="./chart-game-card.js?v=game-detail-2"></script><script>
 /* PIR history: actual box scores only, E2026. Coach scoring follows Fantaking rules. */
 (()=>{
 'use strict';
@@ -3010,7 +3017,7 @@ for (const id of ['data', 'learning']) {
 <script src="./usage-core.js?v=2"></script><script src="./usage-ui.js?v=picker-focus-1"></script>
 <script src="./defense-core.js?v=2"></script><script src="./defense-ui.js?v=statistics-1"></script>
 <script src="./team-metrics-core.js?v=1"></script><script src="./team-metrics-ui.js?v=league-design-c"></script>
-<link rel="stylesheet" href="./app-design.css?v=tool-back-1">
+<link rel="stylesheet" href="./app-design.css?v=algorithm-dashboard-1">
 <script src="./surprises.js?v=pir-curve-1"></script>
 <script src="./free-throws.js?v=stat-visuals-1"></script>
 <script src="./pir-compare.js?v=statistics-1"></script>
@@ -3032,9 +3039,9 @@ for (const id of ['data', 'learning']) {
 <link rel="stylesheet" href="./risk-profile.css?v=4">
 <script src="./risk-profile-core.js?v=2"></script>
 <script src="./risk-profile.js?v=tool-back-1"></script>
-<link rel="stylesheet" href="./component-forecast.css?v=2">
-<script src="./component-forecast.js?v=scouting-1"></script>
-<script src="./app-navigation.js?v=scrolling-category-tools-1"></script>
+<link rel="stylesheet" href="./component-forecast.css?v=performance-sample-1">
+<script src="./component-forecast.js?v=algorithm-dashboard-1"></script>
+<script src="./app-navigation.js?v=algorithm-dashboard-1"></script>
 <script src="./watchlist.js?v=watchlist-cards-1"></script>
 <script src="./app-player.js?v=market-profile-5"></script>
 <link rel="stylesheet" href="./home-dashboard.css?v=category-pastels-a-1">
@@ -3719,5 +3726,5 @@ html.ef-redesign[data-theme=light] #playerMatchups .pmModes button[aria-pressed=
 .pmHistoryControls{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .pmHistoryControls label,.pmHistoryControls select{min-width:0}
 .pmHistoryControls select{width:100%}
-</style><script src="./player-matchup-history.js?v=statistics-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./squad-matchup.js?v=position-defense-2"></script><link rel="stylesheet" href="./squad-history.css?v=detail-close-1"><script src="./squad-history-core.js?v=coach-1"></script><script src="./squad-history.js?v=coach-results-1"></script><script src="./squad-optimizer.js?v=saved-lineup-1"></script><link rel="stylesheet" href="./fantasy-compact.css?v=pir-curve-1"><link rel="stylesheet" href="./control-design.css?v=solid-focus-1"><link rel="stylesheet" href="./player-statistics.css?v=2"><script src="./learning-model-version.js"></script><script src="./learning.js"></script></body></html>
+</style><script src="./player-matchup-history.js?v=statistics-1"></script><script src="./squad-matchup.js?v=position-defense-2"></script><link rel="stylesheet" href="./squad-history.css?v=detail-close-1"><script src="./squad-history-core.js?v=coach-1"></script><script src="./squad-history.js?v=coach-results-1"></script><script src="./squad-optimizer.js?v=saved-lineup-1"></script><link rel="stylesheet" href="./fantasy-compact.css?v=pir-curve-1"><link rel="stylesheet" href="./control-design.css?v=solid-focus-1"><link rel="stylesheet" href="./player-statistics.css?v=2"></body></html>
 
