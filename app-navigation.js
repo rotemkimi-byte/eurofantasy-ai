@@ -48,11 +48,6 @@ const toolIcon=(b,g)=>icon({icon:toolPaths[b.dataset.tab]||g.icon});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const buttons=()=>Array.from(original.querySelectorAll('button[data-tab]'));
 const groupFor=id=>groups.find(g=>g.tabs.includes(id))||groups[0];
-const shortcuts={
- players:['market','playerDna','playerMatchups','pirGraph'],
- clubs:['clubMarket','teamDna','teamMetrics','matchups'],
- fantasy:['watchlist','optimizer','captain','bargains','popularity','pirCurve']
-};
 const performanceTabs=['pirGraph','playerBoxScore','usage','playerFreeThrows','playerNegative','playerPlusMinus','defense'];
 const playerSections=[
  ['בחירה והשוואה',['market','playerRisk','playerMatchups','injuries']],
@@ -86,6 +81,14 @@ const pageParts=[...document.querySelectorAll('body > header, body > main, body 
 document.body.insertBefore(pageScroll,pageParts[0]);
 pageScroll.append(...pageParts);
 const mobileLayout=matchMedia('(max-width:760px)');
+function placeToolNav(){
+ if(!landing&&mobileLayout.matches){
+  if(toolNav.parentElement!==document.body)pageScroll.before(toolNav);
+ }else if(toolNav.parentElement!==main){
+  original.before(toolNav);
+ }
+}
+mobileLayout.addEventListener('change',placeToolNav);
 history.scrollRestoration='manual';
 const scrollTop=()=>mobileLayout.matches?pageScroll.scrollTop:window.scrollY;
 const scrollTo=top=>(mobileLayout.matches?pageScroll:window).scrollTo({top,behavior:'instant'});
@@ -177,17 +180,17 @@ function paint(){
  const selected=groups.find(g=>g.id===group)||groups[0];
  for(const b of bottom.querySelectorAll('button')){const on=b.dataset.efGroup===group;b.setAttribute('aria-current',on?'page':'false');}
  const active=original.querySelector('button.active');
- const playerTool=!landing&&group==='players';
- toolNav.classList.toggle('ef-player-tool-nav',playerTool);
- toolCategoryLabel.hidden=!playerTool;
- toolCategoryLabel.textContent=playerTool?selected.title:'';
+ toolNav.classList.toggle('ef-active-tool-nav',!landing);
+ toolNav.dataset.category=group;
+ placeToolNav();
+ toolCategoryLabel.hidden=landing;
+ toolCategoryLabel.textContent=landing?'':selected.title;
  document.getElementById('efCurrentSection').textContent=landing?selected.title:(active?.textContent||selected.title);
  backButton.hidden=landing;
  document.getElementById('efCategory').hidden=landing;
  subnav.hidden=landing;
- const quick=shortcuts[group];
- subnav.innerHTML=landing?'':tools(selected).filter(b=>!quick||quick.includes(b.dataset.tab)||b===active).map(b=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}" aria-current="${b===active?'page':'false'}">${esc(b.textContent)}</button>`).join('');
- const currentButton=playerTool&&subnav.querySelector('[aria-current="page"]');
+ subnav.innerHTML=landing?'':tools(selected).map(b=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}" aria-current="${b===active?'page':'false'}">${esc(b.textContent)}</button>`).join('');
+ const currentButton=!landing&&subnav.querySelector('[aria-current="page"]');
  if(currentButton){
   const tab=currentButton.getBoundingClientRect(),row=subnav.getBoundingClientRect();
   if(tab.left<row.left)subnav.scrollLeft+=tab.left-row.left;
