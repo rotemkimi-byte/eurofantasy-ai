@@ -155,10 +155,15 @@ html.ef-redesign #efDashboard #hdOpenLeague{
 .hd-schedule-game+.hd-schedule-game{border-top:1px solid var(--line)}
 .hd-schedule-team{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:750;line-height:1.2;text-align:start}
 .hd-schedule-team:last-child{flex-direction:row-reverse;text-align:end}
-.hd-schedule-team bdi{min-width:0;overflow-wrap:anywhere}
+.hd-schedule-name{display:grid;justify-items:start;gap:3px;min-width:0;overflow-wrap:anywhere}
+.hd-schedule-team:last-child .hd-schedule-name{justify-items:end}
+.hd-schedule-name small{font-size:10px;font-weight:650;color:var(--muted)}
+.hd-schedule-name .hd-home-label{color:#a34d20}
+html[data-theme=dark] .hd-schedule-name .hd-home-label{color:#ffb181}
 .hd-schedule-team .hd-crest,.hd-schedule-team .hd-club-mark{width:25px;height:25px;flex:0 0 25px;margin:0}
 .hd-schedule-team .hd-club-mark{font-size:8px;letter-spacing:0}
 .hd-schedule-tip{display:grid;justify-items:center;align-content:center;min-height:32px;padding:4px 1px;border-radius:8px;background:var(--card2);text-align:center;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums;direction:ltr}
+.hd-schedule-score{display:flex;direction:rtl;gap:3px}
 .hd-schedule-tip small{font-size:9px;color:var(--muted);direction:rtl}
 .hd-empty{color:var(--muted);font-size:12px;padding:8px}
 #hdLeagueDialog{
@@ -168,21 +173,40 @@ html.ef-redesign #efDashboard #hdOpenLeague{
 }
 #hdLeagueDialog::backdrop{background:#0c1424b8}
 html:has(#hdLeagueDialog[open]),html:has(#hdLeagueDialog[open]) #efPageScroll{overflow:hidden}
-.hd-dialog-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;background:var(--card);border-bottom:1px solid var(--line)}
-.hd-dialog-header h3{font-size:19px;margin:0}
-.hd-dialog-header button{min-height:40px}
-#hdTableStatus{font-size:11px;color:var(--muted);margin:8px 0}
-#efDashboard #hdLeagueDialog :is(th,td){height:38px;padding:5px 4px;font-variant-numeric:tabular-nums;font-size:12px}
-#efDashboard #hdLeagueDialog thead th{background:var(--card2);font-size:11px}
-#efDashboard #hdLeagueDialog tbody th{color:var(--text);font-weight:750}
-#efDashboard #hdLeagueDialog th:first-child{text-align:center}
-#efDashboard #hdLeagueDialog th:nth-child(2){width:49%;text-align:start}
-#efDashboard #hdLeagueDialog td:first-child{text-align:center}
-#hdLeagueDialog .hd-wins{font-weight:800;color:var(--accent)}
+.hd-dialog-header{
+ position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+ margin:0 -12px;padding:14px 16px;background:#1c293d;color:#fff;border-bottom:3px solid #f38a43
+}
+.hd-dialog-header h3{font-size:20px;font-weight:850;margin:0}
+.hd-dialog-header h3:focus{outline:0}
+html.ef-redesign #hdLeagueDialog .hd-dialog-header button{
+ min-height:42px;border:1px solid #778398;border-radius:10px;background:#35445a;color:#fff;font-size:13px
+}
+.hd-dialog-header button span{color:#ffc08e;margin-inline-end:2px}
+#hdTableStatus{font-size:11px;color:var(--muted);margin:11px 2px 3px}
+#efDashboard #hdLeagueDialog .hd-standings-table{border-collapse:separate;border-spacing:0 5px}
+#efDashboard #hdLeagueDialog :is(th,td){padding:5px 6px;border:0;font-size:12px;font-variant-numeric:tabular-nums}
+#efDashboard #hdLeagueDialog thead th{font-size:11px;font-weight:750}
+#efDashboard #hdLeagueDialog :is(th,td):first-child{width:42px;text-align:center}
+#efDashboard #hdLeagueDialog :is(th,td):last-child{width:78px;text-align:center}
+#efDashboard #hdLeagueDialog tbody tr>*{background:var(--card2)}
+#efDashboard #hdLeagueDialog tbody tr>:first-child{border-radius:0 11px 11px 0}
+#efDashboard #hdLeagueDialog tbody tr>:last-child{border-radius:11px 0 0 11px}
+#efDashboard #hdLeagueDialog .hd-rank{width:22px;height:22px;background:var(--card)}
+#efDashboard #hdLeagueDialog tbody tr:first-child .hd-rank{background:#ffe1c5;color:#813b14}
+.hd-standing-team{display:flex;align-items:center;gap:7px;text-align:start;color:var(--text);line-height:1.15}
+.hd-standing-team bdi{font-weight:800;overflow-wrap:anywhere}
+.hd-standing-team small{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:600}
+.hd-standing-team .hd-crest,.hd-standing-team .hd-club-mark{width:27px;height:27px;margin:0;flex:0 0 27px}
+.hd-standing-team .hd-club-mark{font-size:8px;letter-spacing:0;border:1px solid var(--line)}
+.hd-record{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--text);font-size:13px}
+.hd-record b:first-child{color:var(--accent)}
+.hd-record-track{display:block;height:4px;max-width:56px;margin:3px auto 0;border-radius:4px;
+ background:linear-gradient(to right,var(--accent) 0 var(--hd-win-share),var(--line) var(--hd-win-share) 100%)}
 @media(max-width:600px){
  #hdLeagueDialog{width:100%;height:100%;height:100dvh;max-height:none;border:0;border-radius:0;
   padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
- .hd-dialog-header{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+ .hd-dialog-header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 }
 #efToolGroups{grid-template-columns:1fr;gap:12px}
 .ef-tool-card{--group-color:#55749e;--group-tint:#e8edf7;padding:12px;border:1px solid #ffffffc9;border-radius:18px;background:linear-gradient(120deg,var(--card),var(--group-tint));box-shadow:0 5px 10px #28354e16,inset 0 0 0 1px #ffffff80}

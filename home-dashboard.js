@@ -43,7 +43,7 @@ panel.insertAdjacentHTML('beforeend',`
  </div>
  <section id="hdSchedule" aria-labelledby="hdToggleSchedule" hidden><p class="hd-empty">טוען לוח משחקים…</p></section>
  <dialog id="hdLeagueDialog" aria-labelledby="hdFullLeagueTitle">
-  <div class="hd-dialog-header"><h3 id="hdFullLeagueTitle">טבלת הליגה</h3><form method="dialog"><button class="secondary" autofocus>חזרה <span aria-hidden="true">×</span></button></form></div>
+  <div class="hd-dialog-header"><h3 id="hdFullLeagueTitle" tabindex="-1" autofocus>טבלת הליגה</h3><form method="dialog"><button type="submit" class="secondary"><span aria-hidden="true">→</span> חזרה</button></form></div>
   <p id="hdTableStatus" role="status">טוען דירוג…</p>
   <div id="hdStandings"></div>
  </dialog>`);
@@ -51,7 +51,7 @@ panel.insertAdjacentHTML('beforeend',`
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const scheduleDate=new Intl.DateTimeFormat('he-IL',{timeZone:zone,weekday:'long',day:'numeric',month:'numeric'});
 const time=value=>new Date(value).toLocaleTimeString('he-IL',{timeZone:zone,hour:'2-digit',minute:'2-digit',hour12:false});
-let games=[],leagueTeams=[],busy=false,manual=false,selectedRound=null;
+let games=[],leagueTeams=[],teamClubs=new Map(),busy=false,manual=false,selectedRound=null;
 function club(c){return typeof canonicalTeam==='function'?canonicalTeam(c.name):c.abbreviatedName||c.name;}
 function crest(c){
  const raw=c.images?.crest||c.crest||c.logo;
@@ -70,18 +70,33 @@ function renderSchedule(rows){
    <h3>סיבוב ${index+1} <span>${esc(scheduleDate.format(new Date(matches[0].utcDate)))}</span></h3>
    <ul>${matches.map(g=>`
     <li class="hd-schedule-game">
-     <div class="hd-schedule-team">${crest(g.local.club)}<bdi>${esc(club(g.local.club))}</bdi></div>
+     <div class="hd-schedule-team">${crest(g.local.club)}<span class="hd-schedule-name"><bdi>${esc(club(g.local.club))}</bdi><small class="hd-home-label">בית</small></span></div>
      <div class="hd-schedule-tip">${g.played
-      ?`<strong>${g.local.score} : ${g.road.score}</strong><small>הסתיים</small>`
+      ?`<strong class="hd-schedule-score"><span>${g.local.score}</span><span aria-hidden="true">:</span><span>${g.road.score}</span></strong><small>הסתיים</small>`
       :g.confirmedHour===false?'<small>שעה טרם נקבעה</small>':`<time datetime="${esc(g.utcDate)}">${time(g.utcDate)}</time>`}</div>
-     <div class="hd-schedule-team">${crest(g.road.club)}<bdi>${esc(club(g.road.club))}</bdi></div>
+     <div class="hd-schedule-team">${crest(g.road.club)}<span class="hd-schedule-name"><bdi>${esc(club(g.road.club))}</bdi><small>חוץ</small></span></div>
     </li>`).join('')}</ul>
   </section>`).join('')||'<p class="hd-empty">אין משחקים זמינים למחזור הזה.</p>';
 }
-function renderLeaders(){
- const logos=new Map(games.flatMap(g=>[g.local.club,g.road.club]).map(c=>[club(c),c]));
+function teamCrest(team){
+ const info=teamClubs.get(team);
+ return info?crest(info):'';
+}
+function renderStandings(){
  $('hdLeaders').innerHTML=leagueTeams.slice(0,3).map(t=>`
-  <li><span class="hd-rank">${t.rank}</span>${logos.has(t.team)?crest(logos.get(t.team)):''}<bdi>${esc(t.team)}</bdi></li>`).join('');
+  <li><span class="hd-rank">${t.rank}</span>${teamCrest(t.team)}<bdi>${esc(t.team)}</bdi></li>`).join('');
+ $('hdStandings').innerHTML=`<table class="hd-standings-table">
+  <thead><tr><th scope="col">מקום</th><th scope="col">קבוצה</th><th scope="col">מאזן</th></tr></thead>
+  <tbody>${leagueTeams.map(t=>{
+   const winShare=t.played?Math.round(100*t.wins/t.played):0;
+   return `<tr>
+    <td><span class="hd-rank">${t.rank}</span></td>
+    <th scope="row"><span class="hd-standing-team">${teamCrest(t.team)}<span><bdi>${esc(t.team)}</bdi><small>${t.played} משחקים</small></span></span></th>
+    <td><span class="hd-record" aria-label="${t.wins} ניצחונות, ${t.losses} הפסדים" dir="ltr"><b>${t.wins}</b><span aria-hidden="true">–</span><b>${t.losses}</b></span>
+    <span class="hd-record-track" aria-hidden="true" style="--hd-win-share:${winShare}%"></span></td>
+   </tr>`;
+  }).join('')}</tbody>
+ </table>`;
 }
 function renderGames(){
  const rows=games.filter(g=>Number(g.round)===selectedRound),days=[...new Set(rows.map(g=>g.day))],today=dayKey(Date.now());
@@ -110,7 +125,9 @@ async function loadGames(resultPromise){
  try{
   const [schedule,results]=await Promise.all([json('./data/context/E2026-schedule.json'),resultPromise.catch(()=>null)]);
   const next=fixtures(schedule,results);if(!next.length)throw Error('No fixtures');
-  const old=selectedRound;games=next;if(leagueTeams.length)renderLeaders();
+  const old=selectedRound;games=next;
+  teamClubs=new Map(games.flatMap(g=>[g.local.club,g.road.club]).map(c=>[club(c),c]));
+  if(leagueTeams.length)renderStandings();
   const rounds=[...new Set(games.map(g=>g.round))].sort((a,b)=>a-b);
   $('hdRounds').innerHTML=rounds.map(r=>`<button class="secondary" type="button" data-round="${r}" aria-current="false">מחזור ${r}</button>`).join('');
   selectRound(manual&&rounds.includes(old)?old:currentRound(games));
@@ -125,11 +142,8 @@ async function loadTable(resultPromise){
   const data=await resultPromise;if(data.season!=='E2026')throw Error('Wrong season');
   const report=root.TeamMetricsCore.build(data);if(!report.teams.length)throw Error('No standings');
   leagueTeams=report.teams;
-  renderLeaders();
+  renderStandings();
   $('hdTableStatus').textContent=`${report.official?'דירוג רשמי':'דירוג מחושב לפי מאזן והפרש נקודות'} · עודכן ${new Date(data.updated_at).toLocaleString('he-IL',{timeZone:zone,day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`;
-  $('hdStandings').innerHTML=`<table class="hd-standings-table"><thead><tr><th scope="col">#</th><th scope="col">קבוצה</th><th scope="col">מש׳</th><th scope="col">ניצ׳</th><th scope="col">הפ׳</th></tr></thead><tbody>${leagueTeams.map(t=>
-   `<tr><td><span class="hd-rank">${t.rank}</span></td><th scope="row"><bdi>${esc(t.team)}</bdi></th><td>${t.played}</td><td class="hd-wins">${t.wins}</td><td>${t.losses}</td></tr>`
-  ).join('')}</tbody></table>`;
  }catch{
   $('hdTableStatus').textContent=leagueTeams.length?'הרענון נכשל · מוצגת הטבלה הקודמת':'טבלת הדירוג לא נטענה. לחץ על רענון.';
   if(!leagueTeams.length)$('hdLeaders').innerHTML='<li class="hd-empty">הדירוג לא נטען</li>';
