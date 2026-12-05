@@ -30,7 +30,7 @@ const levels=['נמוך','בינוני','גבוה','גבוה מאוד'];
 const titles={low:'10 PIR ומטה',miss5:'5 PIR ומעלה מתחת לתחזית',miss10:'10 PIR ומעלה מתחת לתחזית'};
 const positions={G:'גארד',F:'פורוורד',C:'סנטר'};
 const out=$('[data-result]'), select=$('[data-player]'), team=$('[data-team]'), status=$('[data-status]');
-let data, pending, loadedAt=0, scope='all', selected='', shownProfile, revealOnMobile=false;
+let data, pending, loadedAt=0, scope='all', selected='', shownProfile;
 const fmt=(value,unit='')=>!Number.isFinite(value)?'—':decimal.format(value)+(unit==='%'?'%':unit?' '+unit:'');
 const text=value=>'<bdi>'+esc(value)+'</bdi>';
 const sample=(id,count)=>['positionLow','peerLow'].includes(id)?count+' הופעות יריבים':
@@ -166,14 +166,6 @@ function render() {
   <div class="risk-analysis">${Object.values(allStats).map(f=>evidence(f)).join('')||'<p>אין עדיין נתוני משחק לשחקן בקבוצה הנוכחית.</p>'}</div>
  </details>`;
  imageFallbacks();
- if (revealOnMobile) {
-  revealOnMobile=false;
-  requestAnimationFrame(()=>{
-   if (section.classList.contains('active')) {
-    document.getElementById('efSectionNavigation')?.scrollIntoView({block:'start',behavior:'instant'});
-   }
-  });
- }
 }
 function refresh(force=false) {
  if (pending) return pending;
@@ -216,7 +208,6 @@ button.onclick=()=>{
  document.querySelectorAll('.tabs button,.tab').forEach(node=>node.classList.remove('active'));
  button.classList.add('active');
  section.classList.add('active');
- revealOnMobile=matchMedia('(max-width:760px)').matches;
  identity();
  void refresh();
 };

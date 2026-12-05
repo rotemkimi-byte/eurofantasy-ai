@@ -1535,7 +1535,7 @@ function renderAbsencePicks(){
 }
 
 function renderAll(){renderAbsencePicks();renderClubMarket();renderPlayerMatchups();document.getElementById("cntPlayers").textContent=players.length;renderMarket();renderTeam();renderCaptain();renderCoaches();renderGames();renderInjuries();}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button,.tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");window.scrollTo({top:70,behavior:"smooth"})})
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button,.tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");if(!document.documentElement.classList.contains("ef-redesign"))window.scrollTo({top:70,behavior:"smooth"})})
 for(const id of ["marketTeam","pos","statusFilter","sort"])document.getElementById(id).addEventListener("input",renderMarket);
 document.getElementById('absenceTeam').addEventListener('change',renderAbsencePicks);
 document.getElementById('absenceStatus').addEventListener('change',renderAbsencePicks);
@@ -2992,7 +2992,7 @@ $('weakReload').onclick=()=>void load(true);
 document.querySelector('[data-tab="pirWeakness"]').addEventListener('click',()=>void load());
 })();
 
-</script><script src="./round-review.js?v=saved-lineup-1"></script><script src="./round-lab.js?v=pir-scoreboard-1"></script>
+</script><script src="./round-review.js?v=saved-lineup-1"></script><script src="./round-lab.js?v=tool-back-1"></script>
 <script>
 // In this RTL navigation, the last buttons appear at the far left.
 for (const id of ['data', 'learning']) {
@@ -3011,7 +3011,7 @@ for (const id of ['data', 'learning']) {
 <script src="./usage-core.js?v=2"></script><script src="./usage-ui.js?v=picker-focus-1"></script>
 <script src="./defense-core.js?v=2"></script><script src="./defense-ui.js?v=statistics-1"></script>
 <script src="./team-metrics-core.js?v=1"></script><script src="./team-metrics-ui.js?v=league-design-c"></script>
-<link rel="stylesheet" href="./app-design.css?v=watchlist-cards-1">
+<link rel="stylesheet" href="./app-design.css?v=tool-back-1">
 <script src="./surprises.js?v=pir-curve-1"></script>
 <script src="./free-throws.js?v=stat-visuals-1"></script>
 <script src="./pir-compare.js?v=statistics-1"></script>
@@ -3032,10 +3032,10 @@ for (const id of ['data', 'learning']) {
 <script src="./popularity.js?v=scouting-1"></script>
 <link rel="stylesheet" href="./risk-profile.css?v=4">
 <script src="./risk-profile-core.js?v=2"></script>
-<script src="./risk-profile.js?v=scouting-1"></script>
+<script src="./risk-profile.js?v=tool-back-1"></script>
 <link rel="stylesheet" href="./component-forecast.css?v=2">
 <script src="./component-forecast.js?v=scouting-1"></script>
-<script src="./app-navigation.js?v=pir-curve-1"></script>
+<script src="./app-navigation.js?v=tool-back-1"></script>
 <script src="./watchlist.js?v=watchlist-cards-1"></script>
 <script src="./app-player.js?v=market-profile-5"></script>
 <link rel="stylesheet" href="./home-dashboard.css?v=nav-pinned-2">

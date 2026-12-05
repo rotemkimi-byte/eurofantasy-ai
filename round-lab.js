@@ -17,7 +17,7 @@ function report(id){
  const selected=$(id).value;
  return selected==='latest'?data?.rounds.reduce((latest,r)=>!latest||r.round>latest.round?r:latest,null):data?.rounds.find(r=>String(r.round)===selected);
 }
-function activate(button){document.querySelectorAll('.tabs button,.tab').forEach(el=>el.classList.remove('active'));button.classList.add('active');$(button.dataset.tab).classList.add('active');window.scrollTo({top:70,behavior:'smooth'});if(!data||Date.now()-lastLoaded>60000)void load();else render();}
+function activate(button){document.querySelectorAll('.tabs button,.tab').forEach(el=>el.classList.remove('active'));button.classList.add('active');$(button.dataset.tab).classList.add('active');if(!document.documentElement.classList.contains('ef-redesign'))window.scrollTo({top:70,behavior:'smooth'});if(!data||Date.now()-lastLoaded>60000)void load();else render();}
 for(const id of ['bargains','superSquad'])document.querySelector(`[data-tab="${id}"]`).onclick=e=>activate(e.currentTarget);
 function creditChange(p){
  const before=num(p.price),now=num(p.currentPrice);

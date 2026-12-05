@@ -38,11 +38,18 @@ const playerSections=[
 ];
 let group='home',landing=true,filter='';
 let currentTool=null;
+const savedViews=new Map();
+let entry=history.state?.efRoute;
+let pendingScroll=null;
+let scrollFrame=0;
 const home=document.createElement('section');home.id='efHome';home.className='tab';
 home.innerHTML='<div class="ef-intro"><p class="ef-kicker">EUROFANTASY AI</p><h2 tabindex="-1" id="efPageTitle">כל הכלים שלך</h2><p id="efPageDescription">כל הלשוניות, במקום מסודר אחד</p></div><details class="ef-search"><summary>מצא כלי</summary><label><span>חיפוש כלי או מדד</span><input id="efToolSearch" type="search" placeholder="למשל: Usage, קפטן או PIR" autocomplete="off"></label></details><div id="efToolGroups"></div><p id="efNoTools" hidden role="status">לא נמצאו כלים מתאימים. נסה חיפוש אחר.</p>';
 original.after(home);
-const toolbar=document.createElement('div');toolbar.id='efToolbar';toolbar.innerHTML='<button type="button" id="efAllTools" class="secondary">כל הכלים</button><span id="efCurrentSection"></span><button type="button" id="efCategory" class="secondary">כלי האזור</button>';
+const toolbar=document.createElement('div');toolbar.id='efToolbar';toolbar.innerHTML='<button type="button" id="efBack" class="secondary" hidden><span aria-hidden="true">→</span> חזרה</button><button type="button" id="efAllTools" class="secondary">כל הכלים</button><span id="efCurrentSection"></span><button type="button" id="efCategory" class="secondary">כלי האזור</button>';
 original.before(toolbar);
+const backButton=toolbar.querySelector('#efBack');
+const search=home.querySelector('#efToolSearch');
+const searchDetails=search.closest('details');
 const subnav=document.createElement('nav');subnav.id='efSectionNavigation';subnav.setAttribute('aria-label','כלים באזור הנבחר');toolbar.after(subnav);
 const bottom=document.createElement('nav');bottom.id='efNavigation';bottom.setAttribute('aria-label','ניווט ראשי');bottom.innerHTML=groups.map(g=>`<button type="button" data-ef-group="${g.id}">${icon(g)}<span>${g.title}</span></button>`).join('');document.body.appendChild(bottom);
 // Keep the dock outside the scrolling content on touch-sized screens.
@@ -52,9 +59,39 @@ const pageParts=[...document.querySelectorAll('body > header, body > main, body 
 document.body.insertBefore(pageScroll,pageParts[0]);
 pageScroll.append(...pageParts);
 const mobileLayout=matchMedia('(max-width:760px)');
-function resetScroll(){
- const scroller=mobileLayout.matches?pageScroll:window;
- scroller.scrollTo({top:0,behavior:'instant'});
+history.scrollRestoration='manual';
+const scrollTop=()=>mobileLayout.matches?pageScroll.scrollTop:window.scrollY;
+const scrollTo=top=>(mobileLayout.matches?pageScroll:window).scrollTo({top,behavior:'instant'});
+const scrollObserver=new ResizeObserver(applyScroll);
+function cancelScrollRestore(){
+ cancelAnimationFrame(scrollFrame);
+ scrollObserver.disconnect();
+ pendingScroll=null;
+}
+function applyScroll(){
+ if(pendingScroll===null)return;
+ scrollTo(pendingScroll);
+ if(Math.abs(scrollTop()-pendingScroll)<1)cancelScrollRestore();
+}
+function restoreScroll(top){
+ cancelScrollRestore();
+ if(!top){scrollTo(0);return;}
+ // A tool can initially be shorter while its data is loading.
+ pendingScroll=top;
+ scrollTo(top);
+ scrollObserver.observe(main);
+ scrollFrame=requestAnimationFrame(applyScroll);
+}
+for(const type of ['pointerdown','touchstart','wheel','keydown']){
+ window.addEventListener(type,cancelScrollRestore,{passive:true,capture:true});
+}
+function rememberView(){
+ if(!entry)return;
+ savedViews.set(entry.key,{
+  top:pendingScroll??Math.max(0,scrollTop()),
+  search:landing?search.value:'',
+  searchOpen:landing&&searchDetails.open
+ });
 }
 
 function tools(g){
@@ -64,9 +101,16 @@ function tools(g){
 }
 const aliases={watchlist:'מועדפים מעקב שחקנים',playerRisk:'סיכון קריסה תחזית PIR',playerDna:'סגנון שחקן מתפרצות',teamDna:'סגנון קבוצה קצב',playerBoxScore:'בוקס סקור סטטיסטיקה נקודות',usage:'יוסג שימוש פוזשנים',pirGraph:'PIR דקות קרדיט השוואה גרף משולב',optimizer:'אופטימייזר תקציב'};
 const toolButton=(b,g)=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}">${toolIcon(b,g)}<span>${esc(b.textContent)}</span><span aria-hidden="true">‹</span></button>`;
-function updateAddress(id,tool){
+function updateAddress(id,tool,replace=false){
  const hash=tool?'#tool='+encodeURIComponent(id):id==='home'?'':'#area='+encodeURIComponent(id);
- if(location.hash!==hash)history.pushState(null,'',location.pathname+location.search+hash);
+ if(!replace&&location.hash===hash)return;
+ rememberView();
+ cancelScrollRestore();
+ entry={key:crypto.randomUUID(),canGoBack:!replace};
+ const state={...history.state,efRoute:entry};
+ const url=location.pathname+location.search+hash;
+ if(replace)history.replaceState(state,'',url);
+ else history.pushState(state,'',url);
 }
 function renderLanding(){
  const selected=groups.find(g=>g.id===group)||groups[0];
@@ -88,35 +132,90 @@ function paint(){
  for(const b of bottom.querySelectorAll('button')){const on=b.dataset.efGroup===group;b.setAttribute('aria-current',on?'page':'false');}
  const active=original.querySelector('button.active');
  document.getElementById('efCurrentSection').textContent=landing?selected.title:(active?.textContent||selected.title);
+ backButton.hidden=landing;
  document.getElementById('efCategory').hidden=landing;
  subnav.hidden=landing;
  const quick=currentTool==='playerRisk'?['market','playerDna']:shortcuts[group];
  subnav.innerHTML=landing?'':tools(selected).filter(b=>!quick||quick.includes(b.dataset.tab)||b===active).map(b=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}" aria-current="${b===active?'page':'false'}">${esc(b.textContent)}</button>`).join('');
  document.body.classList.toggle('ef-on-home',landing&&group==='home');
+ document.body.classList.toggle('ef-in-tool',!landing);
  if(landing)renderLanding();
 }
-function openGroup(id,focus=true,record=true){
- if(record)updateAddress(id,false);currentTool=null;
- group=id;landing=true;filter='';document.getElementById('efToolSearch').value='';
- document.querySelectorAll('.tabs button,.tab').forEach(e=>e.classList.remove('active'));home.classList.add('active');paint();
- if(focus){document.getElementById('efPageTitle').focus({preventScroll:true});resetScroll();}
+function showGroup(id,view){
+ currentTool=null;
+ group=id;landing=true;
+ search.value=view?.search||'';
+ searchDetails.open=Boolean(view?.searchOpen);
+ filter=search.value.trim().toLocaleLowerCase();
+ document.querySelectorAll('.tabs button,.tab').forEach(e=>e.classList.remove('active'));
+ home.classList.add('active');
+ paint();
+ document.getElementById('efPageTitle').focus({preventScroll:true});
+ restoreScroll(view?.top);
 }
-function openTool(id,record=true){const b=buttons().find(b=>b.dataset.tab===id);if(!b)return false;if(record)updateAddress(id,true);currentTool=id;landing=false;group=groupFor(id).id;b.click();paint();const section=document.getElementById(id);if(section){section.setAttribute('tabindex','-1');section.focus({preventScroll:true});}resetScroll();return true;}
-for(const root of [home,subnav])root.addEventListener('click',e=>{const b=e.target.closest('[data-ef-tool]');if(b)openTool(b.dataset.efTool);});
+function openGroup(id,replace=false){
+ if(landing&&group===id&&!replace)return;
+ updateAddress(id,false,replace);
+ showGroup(id);
+}
+// The existing click handlers activate each tool and run its data loader.
+let restoringAddress=false;
+original.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-tab]');
+ if(button&&!restoringAddress&&currentTool!==button.dataset.tab){
+  updateAddress(button.dataset.tab,true);
+ }
+},true);
+function showTool(id,view){
+ currentTool=id;landing=false;group=groupFor(id).id;
+ paint();
+ const section=document.getElementById(id);
+ if(section){section.setAttribute('tabindex','-1');section.focus({preventScroll:true});}
+ restoreScroll(view?.top);
+}
+for(const root of [home,subnav])root.addEventListener('click',e=>{
+ const b=e.target.closest('[data-ef-tool]');
+ if(b&&b.dataset.efTool!==currentTool)buttons().find(button=>button.dataset.tab===b.dataset.efTool)?.click();
+});
 bottom.addEventListener('click',e=>{const b=e.target.closest('[data-ef-group]');if(b)openGroup(b.dataset.efGroup);});
+backButton.onclick=()=>{
+ if(entry?.canGoBack)history.back();
+ else openGroup(group,true);
+};
 document.getElementById('efAllTools').onclick=()=>openGroup('home');
 document.getElementById('efCategory').onclick=()=>openGroup(group);
-document.getElementById('efToolSearch').addEventListener('input',e=>{filter=e.target.value.trim().toLocaleLowerCase();renderLanding();});
+search.addEventListener('input',()=>{filter=search.value.trim().toLocaleLowerCase();renderLanding();});
 // Catch original/programmatic tab activation, including tabs inserted by asynchronous modules.
-new MutationObserver(()=>{const active=original.querySelector('button.active');if(active){landing=false;group=groupFor(active.dataset.tab).id;if(currentTool!==active.dataset.tab){currentTool=active.dataset.tab;updateAddress(currentTool,true);if(mobileLayout.matches)resetScroll();}}paint();}).observe(original,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(records=>{
+ const active=original.querySelector('button.active');
+ if(active&&currentTool!==active.dataset.tab){
+  if(location.hash!=='#tool='+encodeURIComponent(active.dataset.tab))updateAddress(active.dataset.tab,true);
+  showTool(active.dataset.tab);
+ }else if(records.some(record=>record.type==='childList'))paint();
+}).observe(original,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 document.documentElement.classList.add('ef-redesign');
 original.setAttribute('aria-hidden','true');
-function restoreAddress(){
+function restoreAddress(state){
+ entry=state?.efRoute;
+ const view=entry&&savedViews.get(entry.key);
  const route=new URLSearchParams(location.hash.slice(1));
  const tool=route.get('tool'),area=route.get('area');
- if(tool&&openTool(tool,false))return;
- openGroup(groups.some(g=>g.id===area)?area:'home',false,false);
+ const button=buttons().find(b=>b.dataset.tab===tool);
+ if(!entry){
+  entry={key:crypto.randomUUID(),canGoBack:false};
+  history.replaceState({...history.state,efRoute:entry},'');
+ }
+ if(button){
+  restoringAddress=true;
+  try{button.click();}finally{restoringAddress=false;}
+  showTool(tool,view);
+ }else{
+  showGroup(groups.some(g=>g.id===area)?area:'home',view);
+ }
 }
-window.addEventListener('popstate',restoreAddress);
-restoreAddress();
+window.addEventListener('popstate',event=>{
+ rememberView();
+ restoreAddress(event.state);
+});
+restoreAddress(history.state);
 })();

@@ -32,7 +32,9 @@ html.ef-redesign .stat b,html.ef-redesign .metric b{font-variant-numeric:tabular
 html.ef-redesign th{font-size:12px;background:var(--card2);font-weight:600}
 html.ef-redesign td{font-size:14px;font-variant-numeric:tabular-nums}
 html.ef-redesign .tablewrap{padding:0;overflow:auto}
-#efToolbar{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+#efToolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.ef-in-tool #efToolbar{position:sticky;top:0;z-index:16;background:var(--bg);padding:5px 0}
+#efToolbar #efBack{min-height:44px}
 #efToolbar button{font-size:12px;padding:7px 11px;white-space:nowrap}
 #efCurrentSection{font-weight:700;flex:1;font-size:14px}
 #efSectionNavigation{display:flex;gap:7px;overflow:auto;max-width:100%;padding:2px 0 14px;margin-bottom:4px;scrollbar-width:thin}
