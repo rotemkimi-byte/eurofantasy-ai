@@ -323,3 +323,9 @@
   filter:drop-shadow(0 2px 2px #18243a30);
 }
 :is(#optResult,#superResult) .buildSquadPortrait:has(img) .squadJersey { visibility:hidden; }
+
+:is(#optResult,#superResult) .buildSquadCoach .buildSquadPortrait img {
+  object-fit:cover;
+  object-position:center top;
+  border-radius:10px;
+}

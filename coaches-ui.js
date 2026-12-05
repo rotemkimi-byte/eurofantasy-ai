@@ -63,13 +63,31 @@
     'paolo-galbiati':'paolo-galbiati-baskonia.webp',
   };
 
+  const historicalCoachPhotos={
+    'velimir-perasovic':{
+      url:'https://basketballsphere.com/en/wp-content/uploads/2026/10/velimir-perasovic-baskonia.webp',
+      source:'https://basketballsphere.com/en/coaches/velimir-perasovic/'
+    },
+    'luca-banchi':{
+      url:'https://www.virtus.it/wp-content/uploads/2023/09/welcome-banchi-400x500.jpg',
+      source:'https://www.virtus.it/en/news/luca-banchi-is-the-new-virtus-segafredo-bologna-head-coach/'
+    }
+  };
+
+  function portrait(name){
+    const key=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'-');
+    const slug=key==='xavier-albert'?'xavi-albert':key;
+    if(Object.hasOwn(historicalCoachPhotos,slug))return historicalCoachPhotos[slug];
+    if(!Object.hasOwn(coachPhotos,slug))return null;
+    const base='https://basketballsphere.com/en/';
+    return {url:base+'wp-content/uploads/2026/09/'+coachPhotos[slug],source:base+'coaches/'+slug+'/'};
+  }
+
   function coachPhoto(name){
-    const slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'-');
-    const filename=coachPhotos[slug];
+    const photo=portrait(name);
     const initials=name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('');
-    const source='https://basketballsphere.com/en/';
-    const image=filename?`<a href="${source}coaches/${e(slug)}/" target="_blank" rel="noopener noreferrer" aria-label="מקור התמונה של ${e(name)}">
-      <img src="${source}wp-content/uploads/2026/09/${filename}" alt="" width="192" height="192" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+    const image=photo?`<a href="${e(photo.source)}" target="_blank" rel="noopener noreferrer" aria-label="מקור התמונה של ${e(name)}">
+      <img src="${e(photo.url)}" alt="" width="192" height="192" loading="lazy" decoding="async" referrerpolicy="no-referrer">
     </a>`:'';
     return `<figure class="coach-portrait"><span aria-hidden="true">${e(initials)}</span>${image}</figure>`;
   }
@@ -156,7 +174,7 @@
       </footer></article>`;
     }).join('')||'<p class="muted">אין מאמנים במחיר שמתאים לתקציב.</p>';
   }
-  window.CoachesUI={buildHistories,streak,render,rosterHTML};
+  window.CoachesUI={buildHistories,streak,render,rosterHTML,portrait};
   if(typeof renderGames==='function')renderGames();
   const section=document.getElementById('coach'),head=section?.querySelector('.sectionHead');
   section?.addEventListener('error',event=>{

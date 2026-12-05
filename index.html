@@ -972,7 +972,8 @@ const squadClubPortraits = {
 function squadCourtCard(player, metrics, {coach=false, role='', captain=false, showClub=true}={}){
  const club=canonicalTeam(player.team);
  const marketId=player.fantasy_id??player.fantasyId??window.PlayerIdentity.resolve(window.PlayerAnalysis.source(player))?.fantasyId;
- const photo=coach?'':playerCardImageUrl(playerCardProfile(player)?.photo)||squadClubPortraits[marketId];
+ const photo=coach?window.CoachesUI?.portrait(player.name)?.url:
+  playerCardImageUrl(playerCardProfile(player)?.photo)||squadClubPortraits[marketId];
  const portrait=`<span class="buildSquadPortrait" aria-hidden="true">${squadJersey(player,coach)}${photo?
   `<img src="${esc(photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:''}</span>`;
  return `<article class="buildSquadPlayer${captain?' buildSquadCaptain':''}">
@@ -2452,7 +2453,7 @@ if(!last || Date.now()-new Date(last).getTime()>6*3600*1000)syncOfficial();
   }
 })();
 
-</script><script src="./personal-model-core.js?v=1"></script><script src="./personal-model.js?v=1"></script><script src="./model-stability.js?v=3"></script><script>window.__matchupContextEnabled=true;</script><script src="./matchup-context-core.js?v=2"></script><script src="./matchup-context.js?v=scouting-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./optimizer.js?v=court-portraits-1"></script><script src="./coaches-ui.js?v=scoreboard-b-2"></script><script src="./audit-compact.js?v=scouting-1"></script><script src="./rolling-model-version.js"></script><script src="./rolling-learning.js?v=1"></script><script src="./chart-game-card.js?v=game-detail-2"></script><script>
+</script><script src="./personal-model-core.js?v=1"></script><script src="./personal-model.js?v=1"></script><script src="./model-stability.js?v=3"></script><script>window.__matchupContextEnabled=true;</script><script src="./matchup-context-core.js?v=2"></script><script src="./matchup-context.js?v=scouting-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./optimizer.js?v=court-portraits-1"></script><script src="./coaches-ui.js?v=court-coach-portraits-1"></script><script src="./audit-compact.js?v=scouting-1"></script><script src="./rolling-model-version.js"></script><script src="./rolling-learning.js?v=1"></script><script src="./chart-game-card.js?v=game-detail-2"></script><script>
 /* PIR history: actual box scores only, E2026. Coach scoring follows Fantaking rules. */
 (()=>{
 'use strict';
@@ -2988,7 +2989,7 @@ for (const id of ['data', 'learning']) {
 #teamView button{font-size:12px;padding:10px;white-space:nowrap}
 #teamView #squadOptimizer[aria-pressed="true"]{background:#087e51;color:white}
 </style>
-<link rel="stylesheet" href="./squad-optimizer.css?v=court-portraits-1">
+<link rel="stylesheet" href="./squad-optimizer.css?v=court-coach-portraits-1">
 <script src="./game-data-store.js?v=player-picker-2"></script>
 <script src="./performance-controls.js?v=1"></script>
 <script src="./usage-core.js?v=2"></script><script src="./usage-ui.js?v=picker-focus-1"></script>
