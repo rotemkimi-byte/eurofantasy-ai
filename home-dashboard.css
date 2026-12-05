@@ -59,32 +59,6 @@ html.ef-redesign .ef-on-home .ef-search{margin-bottom:12px}
 @media(max-width:600px){html.ef-redesign #efDashboard .card{padding:10px}#efDashboard h2{font-size:14px}.hd-match{flex-basis:158px;padding:7px 8px}#hdLeaders{max-width:160px}}
 
 
-/* An always-open miniature table in the tools area; only its rows scroll. */
-#efCompactLeague{display:none}
-html.ef-redesign .ef-on-home #efCompactLeague{display:block;padding:10px 12px;margin:0 0 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 12px #101b2b06}
-#efCompactLeague .hd-league-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#efCompactLeague h3{font-size:13px;line-height:1.4;margin:0}
-html.ef-redesign #efCompactLeague #hdTeams{font-size:10px;padding:4px 7px;min-height:28px;border-radius:7px}
-#efCompactLeague .hd-note{font-size:9px;line-height:1.4;margin:4px 0 7px}
-#efCompactLeague #hdStandings{max-height:185px;overflow:auto;overscroll-behavior-y:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:9px}
-#efCompactLeague #hdStandings:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#efCompactLeague table{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
-#efCompactLeague th,#efCompactLeague td{font-size:10px;line-height:1.25;height:25px;padding:3px 5px;border:0;border-bottom:1px solid var(--line);text-align:center;position:static;background:transparent;color:var(--text)}
-#efCompactLeague thead th{position:sticky;top:0;z-index:1;background:var(--card2);font-size:9px;color:var(--muted);height:24px}
-#efCompactLeague thead th:first-child{width:28px}
-#efCompactLeague thead th:nth-child(n+3){width:34px}
-#efCompactLeague th:nth-child(2){text-align:start}
-#efCompactLeague tbody th{font-weight:650}
-#efCompactLeague tbody tr:nth-child(even){background:var(--card2)}
-#efCompactLeague tbody tr:last-child>*{border-bottom:0}
-#efCompactLeague .hd-team-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
-#efCompactLeague .hd-rank{height:18px;width:18px;border-radius:5px;font-size:10px;background:var(--card2);color:var(--muted)}
-#efCompactLeague .hd-zone-playoff .hd-rank{background:#13b98120;color:#059669}
-#efCompactLeague .hd-zone-playin .hd-rank{background:#4778ff20;color:#668dff}
-#efCompactLeague .hd-wins{font-weight:750;color:var(--accent)}
-#efCompactLeague .hd-win-track{display:block;height:2px;margin-top:3px;border-radius:3px;overflow:hidden;background:var(--line);width:100%}
-#efCompactLeague .hd-win-track i{display:block;height:100%;background:var(--accent);border-radius:3px;opacity:.7}
-
 /* Rounds and every game remain available by horizontal swiping, with no accordion. */
 #hdRounds{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding:4px 0 7px;overscroll-behavior-inline:contain}
 html.ef-redesign #efDashboard #hdRounds button{flex:0 0 auto;min-height:30px;padding:4px 9px;font-size:11px;border-radius:8px;white-space:nowrap}
@@ -102,25 +76,6 @@ html.ef-redesign #efDashboard #hdToday{width:auto;height:30px;min-height:30px;fo
 /* Home opens directly on the compact standings; category navigation stays available elsewhere. */
 html.ef-redesign .ef-on-home #efToolbar,
 html.ef-redesign .ef-on-home #efHome>.ef-intro{display:none}
-html.ef-redesign .ef-on-home #efCompactLeague{margin:0 0 10px;padding:8px 9px;border-radius:14px;border-top:3px solid var(--accent);box-shadow:0 3px 12px #101b2b08}
-#efCompactLeague .hd-league-heading{gap:6px}
-html.ef-redesign #efCompactLeague h3{font-size:12px;margin:0;display:flex;align-items:center;gap:6px}
-#efCompactLeague h3::before{content:'▥';display:grid;place-items:center;width:22px;height:22px;border-radius:7px;color:var(--accent);background:var(--card2);font-size:16px}
-html.ef-redesign #efCompactLeague #hdTeams{min-height:24px;padding:2px 6px;font-size:9px;border-radius:6px}
-#efCompactLeague .hd-note{font-size:8px;margin:2px 0 5px;color:var(--muted)}
-#efCompactLeague #hdStandings{max-height:146px;border-radius:8px;border-color:var(--line)}
-#efCompactLeague th,#efCompactLeague td{height:22px;padding:2px 4px;font-size:10px;border-bottom:1px solid var(--line)}
-#efCompactLeague thead th{height:20px;font-size:8px}
-#efCompactLeague thead th:first-child{width:26px}
-#efCompactLeague thead th:nth-child(n+3){width:29px}
-#efCompactLeague .hd-team-name{font-size:10px;line-height:13px}
-#efCompactLeague .hd-rank{width:17px;height:17px;border-radius:5px;font-size:9px}
-#efCompactLeague .hd-win-track{height:2px;margin-top:1px;max-width:110px;background:var(--line)}
-#efCompactLeague .hd-win-track i{background:linear-gradient(90deg,#40cda2,var(--accent));opacity:1}
-#efCompactLeague tbody tr:first-child .hd-rank{background:#e8b84b26;color:#a77309;box-shadow:inset 0 0 0 1px #d5a32940}
-#efCompactLeague tbody tr:hover{background:var(--line)}
-
-
 /* Reference-inspired opening screen: pastel tool groups and an orange match banner. */
 html.ef-redesign .ef-on-home{background:radial-gradient(ellipse at 0 0,#ffddc45c,transparent 35%),linear-gradient(135deg,var(--bg),var(--card2));}
 html.ef-redesign .ef-on-home #efPageScroll>header{background:transparent;padding-bottom:10px}
@@ -153,19 +108,71 @@ html.ef-redesign #efDashboard #hdRounds button[aria-current=true]{background:lin
 .hd-crest{display:block;object-fit:contain;width:42px;height:42px;margin:0 auto 5px}.hd-club-mark{display:grid;place-items:center;width:38px;height:38px;border:2px solid #ffbc75;border-radius:50%;margin:0 auto 5px;font-size:10px;letter-spacing:1px;background:#ffffff0d}
 .hd-vs{align-self:center;background:linear-gradient(120deg,#ffa34d,#ff6d13);border-radius:16px;padding:3px;color:#fff;font-size:15px;font-weight:900;font-style:italic;text-align:center}
 .hd-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:3px 0 12px}
-html.ef-redesign .ef-on-home #efCompactLeague,.hd-today-card{margin:0;padding:10px;border:1px solid var(--line);border-radius:17px;background:var(--card);box-shadow:0 4px 9px #24365012;min-width:0}
-html.ef-redesign .hd-today-card h3,html.ef-redesign #efCompactLeague h3{font-size:13px;margin:0 0 6px;font-weight:850}
-#efCompactLeague h3::before{color:#f17c29;background:transparent}
-html.ef-redesign #efCompactLeague #hdTeams{font-size:0;min-width:26px;padding:0;background:transparent;border:0}
-#hdTeams::after{content:'‹';font-size:22px;color:var(--text)}
-#efCompactLeague .hd-note{font-size:8px;margin:0 0 4px}
-#efCompactLeague #hdStandings{max-height:112px;border:0}
-#efCompactLeague thead th:nth-child(n+3),#efCompactLeague tbody td:nth-child(n+3){display:none}
-#efCompactLeague th,#efCompactLeague td{height:28px}
-#hdTodayList{max-height:132px;overflow:auto}
-.hd-today-row{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 0;border-top:1px solid var(--line);font-size:10px;font-weight:750}
-.hd-today-row>span{min-width:0;overflow-wrap:anywhere}.hd-today-row small{display:block;font-size:8px;color:var(--muted);font-weight:400}
-.hd-today-row time{background:#16b38413;color:#15805e;border-radius:7px;padding:2px 4px;font-size:11px;white-space:nowrap;direction:ltr}
+html.ef-redesign #efDashboard #hdToggleSchedule{
+ position:relative;display:grid;align-content:center;justify-items:start;gap:5px;min-width:0;
+ padding:12px;border:1px solid #3f4b62;border-radius:17px;text-align:start;
+ background:radial-gradient(ellipse at 8% 100%,#35445d,transparent 72%),#1b2639;
+ color:#fff;box-shadow:0 4px 9px #24365022
+}
+#hdToggleSchedule strong{font-size:clamp(14px,4vw,22px);line-height:1.2}
+#hdToggleSchedule small{color:#dce4f0;font-size:11px;line-height:1.3}
+.hd-calendar-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ff994c26;color:#ffb779;margin-bottom:3px}
+.hd-calendar-icon svg{width:21px;height:21px}
+.hd-chevron{position:absolute;inset-inline-end:14px;inset-block-start:16px;width:8px;height:8px;border:solid #ffb779;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#hdToggleSchedule[aria-expanded=true] .hd-chevron{transform:translateY(4px) rotate(225deg)}
+#efCompactLeague{min-width:0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:17px;background:var(--card);box-shadow:0 4px 9px #24365012}
+#efCompactLeague h3{margin:0 0 6px;font-size:14px;font-weight:850}
+#efDashboard #hdLeaders{display:grid;gap:4px;margin:0 0 6px;padding:0;font-size:11px;color:var(--text);white-space:normal;overflow:visible;max-width:none}
+#hdLeaders li{display:flex;align-items:center;gap:5px;min-height:22px;padding:2px 4px;border-radius:7px;background:var(--card2);font-weight:750;line-height:1.2}
+#hdLeaders bdi{overflow-wrap:anywhere;min-width:0}
+#hdLeaders .hd-crest,#hdLeaders .hd-club-mark{width:17px;height:17px;margin:0;flex:0 0 17px}
+#hdLeaders .hd-club-mark{border:0;font-size:6px;letter-spacing:0}
+#efDashboard .hd-rank{flex:0 0 auto;width:19px;height:19px;border-radius:5px;background:var(--card2);color:var(--text);font-variant-numeric:tabular-nums}
+#hdLeaders .hd-rank{background:var(--card)}
+#hdLeaders li:first-child .hd-rank{background:#ffe5b6;color:#7a4500}
+html.ef-redesign #efDashboard #hdOpenLeague{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:33px;
+ padding:3px 6px;border:0;border-radius:7px;background:transparent;color:var(--text);font-size:11px;font-weight:800;text-align:start
+}
+#hdOpenLeague span{font-size:19px;line-height:1;color:var(--muted)}
+#hdSchedule{margin:0 0 12px}
+.hd-schedule-day{margin:0 0 8px;padding:0 9px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+#hdSchedule h3{display:flex;align-items:center;gap:8px;margin:0;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13px}
+#hdSchedule h3 span{font-size:11px;font-weight:600;color:var(--muted)}
+#hdSchedule ul{margin:0;padding:0;list-style:none}
+.hd-schedule-game{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center;gap:5px;padding:8px 0}
+.hd-schedule-game+.hd-schedule-game{border-top:1px solid var(--line)}
+.hd-schedule-team{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:750;line-height:1.2;text-align:start}
+.hd-schedule-team:last-child{flex-direction:row-reverse;text-align:end}
+.hd-schedule-team bdi{min-width:0;overflow-wrap:anywhere}
+.hd-schedule-team .hd-crest,.hd-schedule-team .hd-club-mark{width:25px;height:25px;flex:0 0 25px;margin:0}
+.hd-schedule-team .hd-club-mark{font-size:8px;letter-spacing:0}
+.hd-schedule-tip{display:grid;justify-items:center;align-content:center;min-height:32px;padding:4px 1px;border-radius:8px;background:var(--card2);text-align:center;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums;direction:ltr}
+.hd-schedule-tip small{font-size:9px;color:var(--muted);direction:rtl}
+.hd-empty{color:var(--muted);font-size:12px;padding:8px}
+#hdLeagueDialog{
+ position:fixed;inset:0;box-sizing:border-box;width:min(100%,640px);max-width:100%;
+ max-height:90vh;max-height:90dvh;margin:auto;padding:0 12px 12px;overflow:auto;overscroll-behavior:contain;
+ border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text)
+}
+#hdLeagueDialog::backdrop{background:#0c1424b8}
+html:has(#hdLeagueDialog[open]),html:has(#hdLeagueDialog[open]) #efPageScroll{overflow:hidden}
+.hd-dialog-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;background:var(--card);border-bottom:1px solid var(--line)}
+.hd-dialog-header h3{font-size:19px;margin:0}
+.hd-dialog-header button{min-height:40px}
+#hdTableStatus{font-size:11px;color:var(--muted);margin:8px 0}
+#efDashboard #hdLeagueDialog :is(th,td){height:38px;padding:5px 4px;font-variant-numeric:tabular-nums;font-size:12px}
+#efDashboard #hdLeagueDialog thead th{background:var(--card2);font-size:11px}
+#efDashboard #hdLeagueDialog tbody th{color:var(--text);font-weight:750}
+#efDashboard #hdLeagueDialog th:first-child{text-align:center}
+#efDashboard #hdLeagueDialog th:nth-child(2){width:49%;text-align:start}
+#efDashboard #hdLeagueDialog td:first-child{text-align:center}
+#hdLeagueDialog .hd-wins{font-weight:800;color:var(--accent)}
+@media(max-width:600px){
+ #hdLeagueDialog{width:100%;height:100%;height:100dvh;max-height:none;border:0;border-radius:0;
+  padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
+ .hd-dialog-header{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+}
 #efToolGroups{grid-template-columns:1fr;gap:12px}
 .ef-tool-card{--group-color:#55749e;--group-tint:#e8edf7;padding:12px;border:1px solid #ffffffc9;border-radius:18px;background:linear-gradient(120deg,var(--card),var(--group-tint));box-shadow:0 5px 10px #28354e16,inset 0 0 0 1px #ffffff80}
 .ef-tool-card[data-category=players]{--group-color:#8454a4;--group-tint:#ebe2fb}
@@ -188,6 +195,5 @@ html[data-theme=dark] .ef-tool-card{--group-tint:#282739;border-color:#465065}
 html[data-theme=dark] .ef-tool-card[data-category=clubs]{--group-tint:#382d27}
 html[data-theme=dark] .ef-tool-card[data-category=model]{--group-tint:#18383d}
 html[data-theme=dark] .ef-tool-card[data-category=fantasy]{--group-tint:#363122}
-html[data-theme=dark] .hd-today-row time{color:#6bd5ad}
-@media(min-width:700px){#efToolGroups{grid-template-columns:1fr 1fr}.ef-tool-card[data-category=home]{grid-column:1/-1}#hdPreview .hd-match{min-height:190px}.hd-crest{width:58px;height:58px}.hd-summary{gap:14px}.hd-today-row{font-size:13px}}
-@media(max-width:360px){html.ef-redesign #efToolGroups .ef-tool-grid button{font-size:11px;padding:7px 5px}.ef-tool-grid button svg{width:19px;height:19px}.hd-summary{gap:7px}.hd-today-card,html.ef-redesign .ef-on-home #efCompactLeague{padding:8px}}
+@media(min-width:700px){#efToolGroups{grid-template-columns:1fr 1fr}.ef-tool-card[data-category=home]{grid-column:1/-1}#hdPreview .hd-match{min-height:190px}.hd-crest{width:58px;height:58px}.hd-summary{gap:14px}}
+@media(max-width:360px){html.ef-redesign #efToolGroups .ef-tool-grid button{font-size:11px;padding:7px 5px}.ef-tool-grid button svg{width:19px;height:19px}.hd-summary{gap:7px}#efCompactLeague{padding:8px}}
