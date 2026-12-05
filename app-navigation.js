@@ -81,14 +81,6 @@ const pageParts=[...document.querySelectorAll('body > header, body > main, body 
 document.body.insertBefore(pageScroll,pageParts[0]);
 pageScroll.append(...pageParts);
 const mobileLayout=matchMedia('(max-width:760px)');
-function placeToolNav(){
- if(!landing&&mobileLayout.matches){
-  if(toolNav.parentElement!==document.body)pageScroll.before(toolNav);
- }else if(toolNav.parentElement!==main){
-  original.before(toolNav);
- }
-}
-mobileLayout.addEventListener('change',placeToolNav);
 history.scrollRestoration='manual';
 const scrollTop=()=>mobileLayout.matches?pageScroll.scrollTop:window.scrollY;
 const scrollTo=top=>(mobileLayout.matches?pageScroll:window).scrollTo({top,behavior:'instant'});
@@ -182,7 +174,6 @@ function paint(){
  const active=original.querySelector('button.active');
  toolNav.classList.toggle('ef-active-tool-nav',!landing);
  toolNav.dataset.category=group;
- placeToolNav();
  toolCategoryLabel.hidden=landing;
  toolCategoryLabel.textContent=landing?'':selected.title;
  document.getElementById('efCurrentSection').textContent=landing?selected.title:(active?.textContent||selected.title);

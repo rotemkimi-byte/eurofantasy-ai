@@ -287,7 +287,7 @@ html.ef-redesign #efRosterTools [data-ef-tool=team]:focus-visible{outline:2px so
 #efToolNav{display:contents}
 #efCurrentSection{margin:0}
 html.ef-redesign #efToolNav.ef-active-tool-nav{
- display:block;position:sticky;top:0;z-index:16;margin:0 0 14px;padding:8px;min-width:0;
+ display:block;margin:0 0 14px;padding:8px;min-width:0;
  border:1px solid #5b4a79;border-radius:14px;background:#32254a;color:#fff;box-shadow:0 4px 10px #20193623
 }
 html.ef-redesign .ef-active-tool-nav #efToolbar{
@@ -316,15 +316,6 @@ html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=pa
 }
 html.ef-redesign .ef-active-tool-nav #efSectionNavigation button:focus-visible{outline:2px solid #ea903f;outline-offset:-3px}
 @media(min-width:700px){html.ef-redesign .ef-active-tool-nav #efSectionNavigation button{flex-basis:calc(100% / 4)}}
-@media(max-width:760px){
- html.ef-redesign body.ef-in-tool{grid-template-rows:auto minmax(0,1fr) auto}
- html.ef-redesign .ef-in-tool>#efToolNav.ef-active-tool-nav{
-  grid-row:1;position:relative;top:auto;max-width:100%;margin:env(safe-area-inset-top,0px) 8px 0
- }
- html.ef-redesign .ef-in-tool>#efPageScroll{grid-row:2}
- html.ef-redesign .ef-in-tool>#efNavigation{grid-row:3}
- html.ef-redesign .ef-in-tool>#efPageScroll>header{padding-top:12px}
-}
 #efNavigation{background:linear-gradient(120deg,#1f2c40,#101b2b);border-radius:20px 20px 0 0;border-top:1px solid #ffffff55}
 #efNavigation button{color:#d5d9e2}
 #efNavigation button[aria-current=page]{color:#ff943d;background:linear-gradient(120deg,#a961322e,#e686483d);box-shadow:inset 0 0 10px #fb984a13}
