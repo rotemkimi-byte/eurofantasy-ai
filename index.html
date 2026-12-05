@@ -436,7 +436,7 @@ html[data-theme="dark"] .weakPositionLetter {
 <p class="marketHelp muted">בשוק מוצגת תחזית למחזור הבא. לחץ על שחקן כדי לראות ביצועים בפועל, דקות והסבר לתחזית.</p><div class="card tablewrap"><table class="marketTable"><thead><tr><th>שחקן</th><th>מחיר</th><th>דק׳ צפויות</th><th>PIR צפוי</th><th>טווח שגיאת עבר*</th><th>איכות נתונים</th><th>מאצ׳אפ</th><th>סטטוס</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 
-<section id="clubMarket" class="tab"><div class="card"><h3>שוק קבוצות</h3><div class="filters"><label>קבוצה<select id="clubSelect"></select></label><label>מיון<select id="clubSort"><option value="price">מחיר: מהגבוה לנמוך</option><option value="minutes">דקות במשחק האחרון</option><option value="pir">PIR במשחק האחרון</option></select></label><label>תצוגה<select id="clubView"><option value="court">מגרש</option><option value="list">רשימה</option></select></label></div><p class="muted">נתונים בפועל · 2026/27. החמישייה בתצוגת המגרש נבחרת לפי דקות במשחק האחרון, במבנה 2 גארדים, 2 פורוורדים וסנטר; זו אינה חמישייה פותחת מאומתת. גם החמישייה השנייה נבחרת באותו מבנה מתוך השחקנים שנותרו, לפי דקות במשחק האחרון. שאר הסגל מופיע מתחת לשני המגרשים. — מציין נתון חסר.</p><p id="clubSummary" class="muted"></p><div id="clubRoster"></div></div></section>
+<section id="clubMarket" class="tab"><div class="card"><h3>שוק קבוצות</h3><div class="filters"><label>קבוצה<select id="clubSelect"></select></label><label>מיון<select id="clubSort"><option value="price">מחיר: מהגבוה לנמוך</option><option value="minutes">דקות במשחק האחרון</option><option value="pir">PIR במשחק האחרון</option></select></label><label>תצוגה<select id="clubView"><option value="court">מגרש</option><option value="list">רשימה</option></select></label></div><p class="muted">נתונים בפועל · 2026/27. החמישייה בתצוגת המגרש נבחרת לפי דקות במשחק האחרון, במבנה 2 גארדים, 2 פורוורדים וסנטר; זו אינה חמישייה פותחת מאומתת. גם החמישייה השנייה נבחרת באותו מבנה מתוך השחקנים שנותרו, לפי דקות במשחק האחרון. שאר הסגל מופיע מתחת לשני המגרשים. — מציין נתון חסר.</p><div id="clubRoster"></div></div></section>
 <section id="team" class="tab"><div class="card"><div class="sectionHead"><div><h3>הסגל שלי</h3><p class="muted">לחץ על ״רענן סגל״ לסנכרון עם Fantasy. לחץ על גופייה לפרטי השחקן.</p></div><button class="secondary" id="clearTeam">נקה</button></div><div class="squadSourceControls"><button type="button" class="secondary" id="refreshSquad">רענן סגל</button><button type="button" class="secondary" id="squadOrigin" aria-pressed="false" aria-controls="teamCards">חזור למקור</button><p class="muted" id="squadSyncStatus" role="status">ממתין לסנכרון עם Fantasy</p></div><div id="teamView" class="rr-toggle" role="group" aria-label="תצוגת הסגל"><button data-team-view="forecast" aria-pressed="true">לקראת המחזור</button><button data-team-view="review" aria-pressed="false">מה היה</button><button id="squadOptimizer" aria-pressed="false" aria-controls="teamCards">אופטימייזר</button></div><div id="roundReview" hidden></div><div id="teamCards" class="grid2"></div><section id="squadUpgrade" hidden aria-label="שדרוג">
  <label class="squadUpgradeBudget" for="extraCredit">קרדיט נוסף<input id="extraCredit" type="number" inputmode="decimal" min="0" step=".1" value="0"></label>
  <div id="upgradeList" aria-live="polite"></div>
@@ -1271,7 +1271,6 @@ function renderClubMarket(){
  const key=document.getElementById('clubSort').value;
  const value=p=>key==='price'?p.price:clubRecent(p)?.[key];
  roster.sort((a,b)=>{const A=value(a),B=value(b);const av=A!=null&&A!==''&&Number.isFinite(Number(A)),bv=B!=null&&B!==''&&Number.isFinite(Number(B));return (bv-av)||(av?Number(B)-Number(A):0)||a.name.localeCompare(b.name)});
- const known=roster.filter(p=>clubRecent(p));document.getElementById('clubSummary').textContent=`${select.value} · ${roster.length} שחקנים במאגר הפנטזי · נתוני משחק אחרון זמינים ל־${known.length} שחקנים`;
  const root=document.getElementById('clubRoster');root.replaceChildren();
  const open=e=>{const el=e.target.closest('[data-player]');if(el)window.PlayerAnalysis.open(el.dataset.player)};root.onclick=open;
  if(document.getElementById('clubView').value==='list'){
@@ -3601,6 +3600,25 @@ html[data-theme] #absenceCards button[data-absence-player]:focus-visible{outline
 .ef-help-body{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;line-height:1.7}
 .ef-help-body>p:last-child{margin-bottom:0}
 html.ef-redesign .ef-help-body p,html.ef-redesign .ef-help-body .notice{color:var(--text)}
+html.ef-redesign .ef-in-tool .ef-duplicate-tool-title{display:none}
+html.ef-redesign main details.ef-compact-tool-help{
+ margin:6px 0;padding:0;border:0;background:none;color:var(--text)
+}
+html.ef-redesign main details.ef-compact-tool-help>summary,
+html.ef-redesign main #playerDna .dna-explain-toggle{
+ display:inline-grid;place-items:center;box-sizing:border-box;width:36px;height:36px;
+ min-width:36px;min-height:36px;margin:0;padding:0;border:1px solid var(--line);
+ border-radius:8px;background:var(--card2);color:var(--blue);font-size:0;list-style:none;vertical-align:middle
+}
+html.ef-redesign main details.ef-compact-tool-help>summary::marker{content:""}
+html.ef-redesign main details.ef-compact-tool-help>summary::-webkit-details-marker{display:none}
+html.ef-redesign main details.ef-compact-tool-help>summary::before{
+ content:"i" / "";display:inline;background:none;border:0;width:auto;height:auto;color:inherit;font:800 18px/1 system-ui
+}
+html.ef-redesign main details.ef-compact-tool-help>summary::after{content:none}
+html.ef-redesign main details.ef-compact-tool-help[open]>summary{margin-block-end:6px;border-color:var(--blue)}
+html.ef-redesign main details.ef-compact-tool-help>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
 </style>
 <script id="compact-explanations">
 (()=>{
@@ -3630,6 +3648,21 @@ function fold(node){
  const body=document.createElement('div');body.className='ef-help-body';
  node.before(help);help.append(summary,body);body.append(node);
 }
+function compactHelp(summary){
+ const details=summary.parentElement;
+ if(!details.matches('main section.tab details')||summary.querySelector('button,a,input,select'))return;
+ const name=summary.textContent.trim();
+ if(details.dataset.disclosure!=='help'&&!/^הסבר(?:\s|$)/.test(name))return;
+ details.classList.add('ef-compact-tool-help');
+ summary.setAttribute('aria-label',name||'הסבר');
+}
+const titleKey=text=>text.trim().replace(/\s+/g,' ').replace(/[׳’]/g,"'");
+function markDuplicateTitle(heading){
+ const tool=heading.closest('main section.tab[id]');
+ if(!tool||heading.querySelector('button,a,input,select')||heading.closest('details,dialog'))return;
+ const tab=Array.from(document.querySelectorAll('nav.tabs [data-tab]')).find(button=>button.dataset.tab===tool.id);
+ if(tab&&titleKey(heading.textContent)===titleKey(tab.textContent))heading.classList.add('ef-duplicate-tool-title');
+}
 function scan(root){
  if(root.nodeType!==1)return;
  if(root.matches(selectors))fold(root);
@@ -3637,6 +3670,11 @@ function scan(root){
  const paragraphs=root.matches('p')?[root]:[];
  paragraphs.push(...root.querySelectorAll('p'));
  for(const p of paragraphs)if(prefixes.some(prefix=>p.textContent.trim().startsWith(prefix)))fold(p);
+ const titles='h2,h3,h4';
+ if(root.matches(titles))markDuplicateTitle(root);
+ if(root.matches('summary'))compactHelp(root);
+ root.querySelectorAll(titles).forEach(markDuplicateTitle);
+ root.querySelectorAll('details > summary').forEach(compactHelp);
 }
 scan(document.body);
 new MutationObserver(records=>{
