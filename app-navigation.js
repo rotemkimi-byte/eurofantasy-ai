@@ -7,7 +7,7 @@ const groups=[
  {id:'home',title:'בית',description:'הסגל שלך, סנכרון וכל הכלים',tabs:['team'],icon:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10'},
  {id:'players',title:'שחקנים',description:'שוק שחקנים, ביצועים ומדדים',tabs:['market','playerRisk','playerDna','playerMatchups','pirGraph','playerBoxScore','usage','playerFreeThrows','playerNegative','playerShots','playerPlusMinus','playerLineups','defense','injuries'],icon:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-3a8 8 0 0 1 16 0v3'},
  {id:'clubs',title:'קבוצות',description:'סגלים, תוצאות ומאצ׳אפים',tabs:['clubMarket','teamDna','teamMetrics','teamFreeThrows','matchups','pirWeakness'],icon:'M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 21v-3a6 6 0 0 1 12 0v3M3 8v6m18-6v6M2 21v-3m20 3v-3'},
- {id:'model',title:'אלגוריתם',description:'תחזיות, משקלים ובדיקה מול תוצאות',tabs:['algorithmForecast','learning','algorithm','componentForecast','data'],icon:'M12 4 3 20h18L12 4M12 4v10M3 20l9-6 9 6'},
+ {id:'model',title:'אלגוריתם',description:'תחזיות, משקלים ובדיקה מול תוצאות',tabs:['algorithmForecast','learning','algorithm','data'],icon:'M12 4 3 20h18L12 4M12 4v10M3 20l9-6 9 6'},
  {id:'fantasy',title:'פנטזי',description:'בניית סגל, מציאות וקפטנים',tabs:['watchlist','popularity','negativeSurprises','pirCurve','absencePicks','optimizer','superSquad','bargains','captain','coach'],icon:'M7 3h10v7a5 5 0 0 1-10 0V3M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v6m-5 0h10'}
 ];
 const icon=g=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${g.icon}"/></svg>`;
@@ -25,7 +25,6 @@ Object.assign(toolPaths,{
  teamDna:'M7 3c0 8 10 10 10 18M17 3c0 8-10 10-10 18M8 6h8m-8 12h8',
  teamFreeThrows:'M4 3h16v4H4zM7 7l2 9h6l2-9m-7 12h4',
  algorithm:'M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-5 2v4',
- componentForecast:'M7 7h10v10H7zM10 2v5m4-5v5m-4 10v5m4-5v5M2 10h5m-5 4h5m10-4h5m-5 4h5',
  learning:'M6 3h8l4 4v14H6zM14 3v5h4m-9 6 2 2 4-4',
  matchups:'M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4',
  popularity:'M4 19V9m5 10v-5m5 5V5m5 14v-8',
@@ -54,10 +53,11 @@ forecastSection.id='algorithmForecast';forecastSection.className='tab';
 forecastSection.innerHTML=`<div class="card ef-model-shell">
  <label class="ef-model-player">שחקן<select data-forecast-player></select></label>
  <div data-algorithm-player aria-live="polite"></div>
- <details class="ef-model-detail"><summary>מה משפיע על התחזית</summary><div data-algorithm-factors></div></details>
- <details class="ef-model-detail"><summary>עריכת משקלים</summary>
-  <button type="button" class="secondary" data-ef-tool="algorithm" data-ef-edit-weights>פתח את עריכת המשקלים</button>
- </details>
+ <details class="ef-model-detail"><summary>כל שקלולי התחזית</summary><div data-algorithm-factors></div></details>
+ <div class="ef-model-detail">
+  <button type="button" class="secondary" data-ef-tool="algorithm" data-ef-edit-weights>עריכת משקלים</button>
+  <button type="button" class="secondary" data-ef-tool="algorithm" data-ef-tool-impact>השפעת הכלים במחזור</button>
+ </div>
 </div>`;
 original.append(forecastTab);
 main.append(forecastSection);
@@ -89,11 +89,12 @@ function drawAlgorithmForecast(){
  </article>`;
  const C=window.WeightedForecast,frozen=x.weightedForecast,weights=x.matchupWeights;
  const impacts=frozen&&C.valid(weights)?C.definitions.map((item,i)=>({
-  label:item.label,value:x.expected-C.project(frozen,weights,i)
- })).filter(item=>Math.abs(item.value)>=.05).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value)).slice(0,4):[];
- factors.innerHTML=impacts.length?`<p>בסיס אישי <bdi>${modelNumber(frozen.base)} PIR</bdi></p>
-  <ul class="ef-model-factors">${impacts.map(item=>`<li>${esc(item.label)} <bdi>${item.value>0?'+':''}${modelNumber(item.value)} PIR</bdi></li>`).join('')}</ul>`:
-  '<p>אין תרומות משמעותיות להצגה עבור השחקן הזה.</p>';
+  label:item.label,weight:weights[item.id],value:C.toolSignal(frozen,i)===null?null:x.expected-C.project(frozen,weights,i)
+ })):null;
+ factors.innerHTML=impacts?`<p>בסיס אישי <bdi>${modelNumber(frozen.base)} PIR</bdi></p>
+  <ul class="ef-model-factors">${impacts.map(({label,weight,value})=>`<li>${esc(label)} <span>
+   <bdi>${weight}%</bdi> · ${weight===0?'משקל אפס':value===null?'אין מדגם מתאים':`<bdi>${value>0?'+':''}${value.toFixed(3)} PIR</bdi>`}</span></li>`).join('')}</ul>`:
+  '<p>שקלולי הכלים יופיעו כשהנתונים ייטענו.</p>';
 }
 forecastTab.onclick=()=>{
  document.querySelectorAll('.tabs button,.tab').forEach(element=>element.classList.remove('active'));
@@ -295,7 +296,7 @@ for(const root of [main,subnav])root.addEventListener('click',e=>{
  if(!b||b.dataset.efTool===currentTool)return;
  const id=b.dataset.efTool;
  buttons().find(button=>button.dataset.tab===id)?.click();
- if(b.closest('#efModelComparison'))document.querySelector('#componentForecast [data-view="performance"]')?.click();
+ if(b.hasAttribute('data-ef-tool-impact'))document.querySelector('#algorithm [data-mode="report"]')?.click();
  if(b.hasAttribute('data-ef-edit-weights'))document.querySelector('#algorithm [data-mode="edit"]')?.click();
 });
 bottom.addEventListener('click',e=>{
@@ -326,7 +327,8 @@ function restoreAddress(state){
  entry=state?.efRoute;
  const view=entry&&savedViews.get(entry.key);
  const route=new URLSearchParams(location.hash.slice(1));
- const tool=route.get('tool'),area=route.get('area');
+ const requested=route.get('tool'),area=route.get('area');
+ const tool=requested==='componentForecast'?'algorithmForecast':requested;
  const button=buttons().find(b=>b.dataset.tab===tool);
  if(!entry){
   entry={key:crypto.randomUUID(),canGoBack:false};

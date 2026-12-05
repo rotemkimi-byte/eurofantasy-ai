@@ -58,7 +58,7 @@ function build(official,{key=s=>s,team=s=>s,asOf=Date.now()}={}){
 }
 function features(profile,position,minutes){
  const rates=profile?.rates?{...profile.rates,totalRebounds:profile.rates.offensiveRebounds+profile.rates.defensiveRebounds}:null;
- if(!rates||!(minutes>0)||position?.sampleGames<3)return metrics.map(m=>({...m,value:null}));
+ if(!rates||!(minutes>0)||!(position?.sampleGames>=3))return metrics.map(m=>({...m,value:null}));
  const {observed:o,expected:e,reliability}=position;
  const values=metrics.map(m=>{
   if(m.id==='pir')return {...m,value:0};

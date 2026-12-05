@@ -3,7 +3,7 @@
 'use strict';
 const definitions=[
  ['market','שוק שחקנים',3,'מחיר השוק מול הצפי האישי ההיסטורי.'],
- ['playerMatchup','מאצ׳אפ שחקנים',8,'PIR לדקה מול היריבה, עם הפחתה על מדגם קטן.'],
+ ['playerMatchup','מאצ׳אפ שחקנים',8,'PIR לדקה במפגשים קודמים, או התאמה לפי נטיית השחקן לאיבודים ולזריקות שנחסמו מול הגנת היריבה.'],
  ['performance','גרפי ביצועים',16,'שינוי בנקודות מהשדה לניסיון קליעה בשלוש ההופעות האחרונות. דקות וזריקות נמדדות בנפרד.'],
  ['injuries','פציעות',8,'תוספת דקות ומעורבות שמקורה בחיסורי חברי סגל. סטטוס שחקן בחוץ נשמר בחישוב הבסיס.'],
  ['usage','מדד Usage',8,'שינוי ב־Usage מהבוקס־סקור הרשמי, לפי אירועים וחשיפה.'],
@@ -17,7 +17,7 @@ const definitions=[
  ['playerDna','DNA שחקן',4,'שיעור נקודות במתפרצת, בהזדמנות שנייה ואחרי איבוד, מול מה שהיריבה מאפשרת.'],
  ['teamMarket','שוק קבוצות',2,'מגמת חלקו של השחקן בדקות הקבוצה.'],
  ['teamMatchup','מאצ׳אפ קבוצות',4,'קצב הפוזשנים של שתי הקבוצות לעומת הליגה.'],
- ['pirWeakness','חולשת PIR',7,'נתוני E2026 לפי עמדה. ההשפעה החדשה כבויה עד לאימות כרונולוגי; נתוני E2025 הוסרו.'],
+ ['pirWeakness','חולשת PIR',7,'ה־PIR שהיריבה מאפשרת לעמדה, ביחס להגנה שלה בשאר העמדות ובהתחשב באיכות היריבים.'],
  ['teamMetrics','מדד קבוצות',2,'נקודות שהיריבה מאפשרת ל־100 פוזשנים לעומת הליגה.'],
  ['teamFreeThrows','עונשין · קבוצות',2,'עבירות שהיריבה מבצעת ל־100 פוזשנים, לפי הנטייה של השחקן לסחוט עבירות.'],
  ['teamDna','DNA קבוצתי',2,'התאמה בין סגנון המסירות של קבוצת השחקן, המסירות שהיריבה מאפשרת ותמהיל הקליעה שלו.'],
@@ -182,6 +182,10 @@ function signals(p,x,data,roster,{unified=false}={}){
  const price=num(p.price),base=num(x.basePir);
  if(price>0&&base>0)set('market',compare(price*.93,base,Math.max(4,base*.35)),5);
  if(opposed.length&&other.length>=3)set('playerMatchup',compare(perf(opposed),perf(other),.35),opposed.length,4);
+ if(s.playerMatchup===null&&x.minutes>0){
+  const style=positionFeatures(p,x,data).filter(f=>f.tool==='playerMatchup'&&num(f.value)!==null);
+  if(style.length)s.playerMatchup=clip(sum(style,f=>f.value)/x.minutes/.14,-1,1);
+ }
  const fieldPoints=g=>{
   const points=num(g.stats.points),free=num(g.stats.freeThrowsMade);
   return points===null||free===null?null:points-free;
@@ -258,9 +262,8 @@ function signals(p,x,data,roster,{unified=false}={}){
  if(same.length>=5)set('teamMarket',compare(rate(same.slice(-3),g=>g.minutes,g=>g.teamMinutes),
   rate(same.slice(0,-3),g=>g.minutes,g=>g.teamMinutes),.16),same.length);
  if(coverage&&own?.games>=3&&own.pace>0&&rival.pace>0)set('teamMatchup',relative((own.pace+rival.pace)/2,all.pace,.08),Math.min(own.games,rival.games));
- // The E2025 position prior is invalid for this season. The rebuilt E2026
- // metric is descriptive until the position-defense candidate passes validation.
- s.pirWeakness=null;
+ // Compare positions within the same opponent so team-wide defense is not counted again.
+ s.pirWeakness=positionWeakness(data.positionDefense?.defense?.[opp],p.pos);
  if(coverage){
   set('teamMetrics',relative(rival.allowed,all.allowed,.13),rival.games);
   const fouls=relative(rival.fouls,all.fouls,.25),drawn=rate(rows,stat('foulsReceived'));
@@ -289,6 +292,15 @@ function signals(p,x,data,roster,{unified=false}={}){
  if(price>=13&&rated.length>=5)
   set('surprises',-rated.filter(v=>v<=10).length/rated.length,rated.length);
  return definitions.map(({id})=>s[id]);
+}
+function positionWeakness(defense,pos){
+ const samples=Object.entries(defense||{}).filter(([,d])=>d.sampleGames>=3&&d.coverage?.valuation>0&&num(d.factor)!==null&&d.expected?.valuation>0);
+ const own=samples.find(([position])=>position===pos)?.[1];
+ const others=samples.filter(([position])=>position!==pos);
+ if(!own||!others.length)return null;
+ const exposure=([,d])=>d.coverage.valuation;
+ const reference=sum(others,row=>row[1].factor*exposure(row))/sum(others,exposure);
+ return clip((own.factor-reference)/.12,-1,1);
 }
 function baseline(p,x,data){
  const rows=data.profiles.get(data.key(p))||[];
@@ -322,6 +334,12 @@ function legacyProject(frozen,weights=defaults,omit=-1){
 function project(frozen,weights=defaults,omit=-1){
  if(!frozen.position)return legacyProject(frozen,weights,omit);
  return positionProject(frozen,frozen.position.features,weights,frozen.position.coefficient,omit).expected;
+}
+function toolSignal(frozen,i){
+ if(!frozen.position)return num(frozen.signals[i]);
+ if(!matchupSignals.has(definitions[i].id))return num(frozen.signals[i]);
+ const values=frozen.position.features.filter(f=>f.tool===definitions[i].id&&num(f.value)!==null);
+ return values.length?sum(values,f=>f.value):null;
 }
 const indices=Object.fromEntries(definitions.map(({id},i)=>[id,i]));
 function apply(x,p,frozen,weights){
@@ -402,11 +420,14 @@ function assess(games,settingsFor=game=>game.weights||defaults){
    totals.forEach((item,i)=>{
     if(!weights[item.id])return;
     item.enabled++;
-    if(!scale||num(signals[i])===null)return;
+     const signal=toolSignal(row,i);
+     if(signal===null)return;
     item.available++;
-    if(signals[i]===0)return;
+     if(!scale)return;
+     const without=project(row,weights,i);
+     if(Math.abs(without-full)<1e-10)return;
     item.n++;item.weightSum+=weights[item.id];gameFactors.add(item);
-    item.delta+=Math.abs(actual-project(row,weights,i))-error;
+     item.delta+=Math.abs(actual-without)-error;
    });
   }
   if(used)coveredGames++;
@@ -415,6 +436,6 @@ function assess(games,settingsFor=game=>game.weights||defaults){
  return {n,games:coveredGames,baseMae:divide(baseError,n),fullMae:divide(fullError,n),
   rows:totals.map(({weightSum,delta,...r})=>({...r,weight:divide(weightSum,r.n),delta:divide(delta,r.n)}))};
 }
-const api={definitions,defaults,valid,normalize,build,signals,input,project,apply,assess,matchupSignals,matchupLedger,positionFeatures,positionProject,positionValidated};
+const api={definitions,defaults,valid,normalize,build,signals,input,project,toolSignal,apply,assess,matchupSignals,matchupLedger,positionFeatures,positionProject,positionValidated};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.WeightedForecast=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

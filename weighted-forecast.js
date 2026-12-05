@@ -7,7 +7,7 @@ if(!C||!P||!nav||!main)return;
 const key='efa2_weighted_forecast_v1';
 const money=new Intl.NumberFormat('he-IL',{maximumFractionDigits:1});
 const exact=n=>Number.isFinite(n)?n.toFixed(4):'—';
-const effect=new Intl.NumberFormat('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
+const effect=new Intl.NumberFormat('he-IL',{minimumFractionDigits:2,maximumFractionDigits:3,signDisplay:'exceptZero'});
 const fmt=n=>Number.isFinite(n)?money.format(n):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let versions=[];
@@ -17,8 +17,7 @@ try{
   .sort((a,b)=>Date.parse(a.savedAt)-Date.parse(b.savedAt));
 }catch{}
 let weights=versions.at(-1)?.weights||C.defaults,draft={...weights};
-let positionValidation=null;
-let evidence=null,shadowEvidence=null,report=null,modelReady=false,loading=null,lastLoaded=0,lastError=false;
+let evidence=null,pregameEvidence=null,report=null,modelReady=false,loading=null,lastLoaded=0,lastError=false;
 let reportLoading=null,reportError=false,auditLimit=5;
 let signalCache=new WeakMap(),currentRoster=null;
 const tab=document.createElement('button');
@@ -28,7 +27,7 @@ const section=document.createElement('section');
 section.id='algorithm';section.className='tab';
 section.innerHTML=`<div class="card wf-shell">
  <header><span class="wf-kicker">EUROLEAGUE · 2026/27</span><h2>משקלי האלגוריתם</h2>
- <p>תחזית המשחק הבא משלבת בסיס אישי של תפוקה ודקות עם תרומות לפי המשקלים שבחרת.</p></header>
+ <p>בסיס אישי, דקות וכלי התחזית משוקללים יחד לצפי PIR אחד.</p></header>
  <div class="wf-switch" role="group" aria-label="תצוגת האלגוריתם">
   <button type="button" data-mode="weights" aria-pressed="true">משקלים</button>
   <button type="button" data-mode="report" aria-pressed="false">דוח מחזור</button>
@@ -103,9 +102,9 @@ const coverage=f=>C.definitions.reduce((sum,d,i)=>sum+(Number.isFinite(f.signals
 function drawWeights(){
  const p=playerList().find(p=>p.name===$('[data-player]').value);
  const x=p&&modelReady?model(p):null,f=x?.weightedForecast;
- $('[data-preview]').innerHTML=p&&x?`<article class="wf-preview"><div><b><bdi>${esc(p.name)}</bdi></b><small><bdi>${esc(P.team(x.match?.opponent||p.opponent))}</bdi> · ${x.match?.home===true?'בית':x.match?.home===false?'חוץ':'מיקום לא זמין'}</small></div><div><b dir="ltr">${fmt(x.expected)} PIR</b><small>${f?'בסיס '+fmt(f.base)+' PIR · כלים '+effect.format(x.expected-f.base)+' · כיסוי '+coverage(f)+'%':'צפי קודם עד לטעינת הנתונים'}</small></div></article>`:'';
+ $('[data-preview]').innerHTML=p&&x?`<article class="wf-preview"><div><b><bdi>${esc(p.name)}</bdi></b><small><bdi>${esc(P.team(x.match?.opponent||p.opponent))}</bdi> · ${x.match?.home===true?'בית':x.match?.home===false?'חוץ':'מיקום לא זמין'}</small></div><div><b dir="ltr">${fmt(x.expected)} PIR</b><small>${f?'בסיס '+fmt(f.base)+' PIR · כלים '+effect.format(x.expected-f.base)+' · כיסוי '+coverage(f)+'%':'תחזית בסיס עד לטעינת הנתונים'}</small></div></article>`:'';
  $('[data-list]').innerHTML=C.definitions.map((d,i)=>{
-  const active=f&&Number.isFinite(f.signals[i]),delta=active?f.scale*f.signals[i]*weights[d.id]/100:null;
+  const active=f&&C.toolSignal(f,i)!==null,delta=active?x.expected-C.project(f,weights,i):null;
   return `<article class="wf-row"><span><b>${d.label}</b><small>${d.description}</small></span><span class="wf-number"><b dir="ltr">${weights[d.id]}%</b>${f?`<small ${active?'dir="ltr"':''}>${active?effect.format(delta)+' PIR':'אין מדגם'}</small>`:''}</span></article>`;
  }).join('');
 }
@@ -120,30 +119,18 @@ function drawAudit(round,sample){
  }
  const scope={round:String(round.round),source:'all',team:'',sort:'error'};
  const id=window.__learningModelId||window.__learningReport.modelId;
- const versions=new Map();
- for(const row of sample){
-  const version=row.modelId||'legacy';
-  if(!versions.has(version))versions.set(version,[]);
-  versions.get(version).push(row);
- }
  const filter=$('[data-audit-filter]').value;
  const selected=audit.select(sample,{...scope,result:filter},id);
  const hitCount=audit.select(sample,{...scope,result:'hit'},id).length;
  const games=new Set(sample.map(r=>r.gameCode)).size;
  const threshold=audit.tolerance({round:round.round});
- const archiveOpen=host.querySelector('details')?.open;
  host.innerHTML=`<p class="wf-muted">מחזור ${round.round} · ${games} משחקים בבחירה · פגיעה עד ±${threshold} PIR</p>
   <div class="ac-metrics">
    <div><b>${sample.length}</b><span>תחזיות שנבדקו</span></div>
    <div data-result="better"><b>${hitCount}</b><span>פגיעות</span></div>
    <div data-result="worse"><b>${sample.length-hitCount}</b><span>פספוסים</span></div>
-  </div>
-  ${versions.size>1?`<details ${archiveOpen?'open':''}><summary>פירוט לפי גרסת תחזית</summary><ul>
-   ${[...versions].map(([version,entries])=>{
-    const hits=audit.select(entries,{...scope,result:'hit'},id).length;
-    return `<li><bdi>${esc(version)}</bdi> · ${hits} פגיעות מתוך ${entries.length}</li>`;
-   }).join('')}</ul></details>`:''}`;
- $('[data-audit-rows]').innerHTML=selected.slice(0,auditLimit).map(r=>audit.card(r,id)).join('')||'<p>אין תוצאות במסנן הזה.</p>';
+  </div>`;
+ $('[data-audit-rows]').innerHTML=selected.slice(0,auditLimit).map(r=>audit.card(r)).join('')||'<p>אין תוצאות במסנן הזה.</p>';
  $('[data-audit-more]').hidden=selected.length<=auditLimit;
 }
 function reportPlayerOptions(roundRows,games){
@@ -203,7 +190,7 @@ function drawReport(){
   const gameCodes=new Set(games.map(game=>String(game.gameCode)));
   const history=auditRows.filter(r=>!gameCodes.has(String(r.gameCode)));
   host.innerHTML=games.flatMap(game=>game.players.map(row=>playerImpact(game,row,settings(game),personal))).join('')
-   +history.map(r=>`<p><b>${esc(r.name)}</b> · משחק ${esc(r.gameCode)} · גרסה <bdi>${esc(r.modelId||'legacy')}</bdi>
+   +history.map(r=>`<p><b>${esc(r.name)}</b> · משחק ${esc(r.gameCode)}
     <br>תחזית שנשמרה ${exact(r.servedPir)} · בפועל ${exact(r.actualPir)} · טעות מוחלטת ${exact(Math.abs(r.actualPir-r.servedPir))} PIR</p>
     <p class="wf-muted">פירוט הכלים לא נשמר בתחזית הזאת.</p>`).join('');
   if(!games.length&&!history.length)host.textContent='אין תחזית מוקדמת שנשמרה לשחקן במחזור הזה.';
@@ -211,21 +198,15 @@ function drawReport(){
  }
  if(!report){host.textContent=reportError?'דוח ההשפעה לא זמין כרגע.':'טוען את דוח ההשפעה…';return;}
  if(!games.length){host.textContent='אין עדיין משחקים במחזור הזה עם תוצאה וקלט שמור לבדיקת השפעת הכלים.';return;}
- const byVersion=new Map();
- for(const game of games){
-  const version=game.modelId||'legacy';
-  if(!byVersion.has(version))byVersion.set(version,[]);
-  byVersion.get(version).push(game);
- }
- host.innerHTML=[...byVersion].map(([version,entries])=>roundImpact(version,entries,settings,personal)).join('');
+ host.innerHTML=roundImpact(games,settings,personal);
 }
 function playerImpact(game,row,chosen,personal){
- const [actual,base,scale,signals,info]=row,frozen={base,scale,signals};
+ const [actual,base,scale,signals,info]=row,frozen={base,scale,signals,position:info?.position};
  const recomputed=C.valid(chosen)?C.project(frozen,chosen):null;
  const saved=info?.expectedPir;
  const full=personal?recomputed:saved;
  const verified=Number.isFinite(full)&&Number.isFinite(recomputed)&&Math.abs(full-recomputed)<1e-8;
- const header=`<p><b>${esc(info?.name)}</b> · משחק ${esc(game.gameCode)} · גרסה <bdi>${esc(game.modelId||'legacy')}</bdi>
+ const header=`<p><b>${esc(info?.name)}</b> · משחק ${esc(game.gameCode)}
  <br>${personal?'שחזור לפי משקלים אישיים':'תחזית שנשמרה לפני המשחק'} ${exact(full)} · בפועל ${exact(actual)} · טעות מוחלטת ${exact(Number.isFinite(full)?Math.abs(actual-full):null)} PIR
  ${personal&&Number.isFinite(saved)?`<br>תחזית האתר שנשמרה ${exact(saved)} PIR`:''}
  ${Number.isFinite(info?.actualMinutes)?`<br>דקות בפועל ${exact(info.actualMinutes)}${!personal?` · דקות צפויות ${exact(info.expectedMinutes)}`:''}`:''}</p>`;
@@ -235,24 +216,24 @@ function playerImpact(game,row,chosen,personal){
  <div class="wf-list">${C.definitions.map((d,i)=>{
   const without=C.project(frozen,chosen,i),shift=full-without;
   const delta=Math.abs(actual-without)-Math.abs(actual-full);
-  const missing=signals[i]==null,off=chosen[d.id]===0;
+  const signal=C.toolSignal(frozen,i),missing=signal===null,off=chosen[d.id]===0;
   const direction=off?'off':missing?'sample':delta>1e-9?'better':delta< -1e-9?'worse':'neutral';
   const label=off?'משקל אפס':missing?'חסר נתון שמור':direction==='better'?'שיפר דיוק':direction==='worse'?'הגדיל טעות':
-   signals[i]===0?'אות אפס':scale===0?'אין בסיס להשפעה':Math.abs(shift)<1e-9?'תרומה אפס לאחר חישוב התחזית':'אותה טעות מוחלטת';
+   signal===0?'השפעה אפסית':scale===0?'אין בסיס להשפעה':Math.abs(shift)<1e-9?'תרומה אפס לאחר חישוב התחזית':'אותה טעות מוחלטת';
   return `<article class="wf-row"><span><b>${d.label}</b><small>משקל ${chosen[d.id]}% · ${missing&&!off?'אין קלט להערכת התרומה':`תרומה לתחזית ${exact(shift)} PIR<br>עם הכלי ${exact(full)} · בלי הכלי ${exact(without)}`}</small></span><span class="wf-number"><b class="wf-badge" data-result="${direction}">${label}</b>${!missing||off?`<small>שינוי בדיוק ${exact(delta)} PIR</small>`:''}</span></article>`;
  }).join('')}</div>`;
 }
-function roundImpact(version,games,settings,personal){
+function roundImpact(games,settings,personal){
  const checked=personal?games:games.map(game=>({...game,players:game.players.filter(([,base,scale,signals,info])=>
-  Number.isFinite(info?.expectedPir)&&C.valid(game.weights)&&Math.abs(C.project({base,scale,signals},game.weights)-info.expectedPir)<1e-8)}));
+  Number.isFinite(info?.expectedPir)&&C.valid(game.weights)&&Math.abs(C.project({base,scale,signals,position:info?.position},game.weights)-info.expectedPir)<1e-8)}));
  const result=C.assess(checked,settings);
- if(!result.n)return '<p class="wf-muted">אין משקלים שמורים לבדיקת הגרסה במועדי התחזיות.</p>';
- return `<p class="wf-report-summary"><b>גרסה <bdi>${esc(version)}</bdi> · ${result.games} משחקים · ${result.n} תחזיות שחקן</b>
+ if(!result.n)return '<p class="wf-muted">אין תחזיות עם משקלים שניתן לאמת בבחירה הזאת.</p>';
+ return `<p class="wf-report-summary"><b>${result.games} משחקים · ${result.n} תחזיות שחקן</b>
  <span>MAE עם הכלים <b>${exact(result.fullMae)} PIR</b> · בסיס ${exact(result.baseMae)} PIR</span></p>
  <div class="wf-list">${result.rows.map(r=>{
   const direction=!r.enabled?'off':!r.available?'sample':r.delta>1e-9?'better':r.delta< -1e-9?'worse':'neutral';
   const label={off:'משקל אפס',sample:'אין קלט שמור',better:'שיפר דיוק',worse:'הגדיל טעות',neutral:'השפעה ממוצעת אפסית'}[direction];
-  return `<article class="wf-row"><span><b>${r.label}</b><small>אות זמין ב־${r.available} תחזיות · אות פעיל ב־${r.n} תחזיות ב־${r.games} משחקים</small></span><span class="wf-number"><b class="wf-badge" data-result="${direction}">${label}</b>${r.delta!==null?`<small dir="ltr">${exact(r.delta)} PIR</small>`:''}</span></article>`;
+  return `<article class="wf-row"><span><b>${r.label}</b><small>קלט שמור ב־${r.available} תחזיות · השפיע ב־${r.n} תחזיות</small></span><span class="wf-number"><b class="wf-badge" data-result="${direction}">${label}</b>${r.delta!==null?`<small dir="ltr">${exact(r.delta)} PIR</small>`:''}</span></article>`;
  }).join('')}</div>`;
 }
 function total(){
@@ -290,6 +271,7 @@ $('[data-save]').onclick=()=>{
  }catch{$('[data-feedback]').textContent='המשקלים הוחלו בדף הזה. הדפדפן חסם שמירה במכשיר.';}
  if(modelReady&&typeof renderAll==='function')renderAll();
  sourceText();drawWeights();drawReport();
+ window.dispatchEvent(new Event('player-dna-forecast-ready'));
 };
 $('[data-export]').onclick=()=>{
  const url=URL.createObjectURL(new Blob([JSON.stringify(weights)],{type:'application/json'}));
@@ -356,13 +338,15 @@ async function refreshEvidence(){
  loading=(async()=>{
   lastLoaded=Date.now();
   try{
-   const [official,advanced,validation]=await Promise.all([json('official-offense.json'),json('advanced-players.json').catch(()=>null),json('learning/position-defense-validation.json').catch(()=>null)]);
-   positionValidation=validation;
+   const [official,advanced]=await Promise.all([json('official-offense.json'),json('advanced-players.json').catch(()=>null)]);
    if(official.season!=='E2026'||official.schema!=='official-offense-v1')throw Error('Wrong season');
    evidence=C.build(official,advanced,P);signalCache=new WeakMap();lastError=!advanced;
    const published=data=>Number.isFinite(Date.parse(data?.updated_at))&&Date.parse(data.updated_at)<=Date.now();
-   shadowEvidence=published(official)?(published(advanced)?evidence:C.build(official,null,P)):null;
-   if(modelReady&&typeof renderAll==='function')renderAll();
+   pregameEvidence=published(official)?(published(advanced)?evidence:C.build(official,null,P)):null;
+   if(modelReady){
+    if(typeof renderAll==='function')renderAll();
+    window.dispatchEvent(new Event('player-dna-forecast-ready'));
+   }
   }catch{lastError=true;}
   sourceText();if(section.classList.contains('active'))drawWeights();
  })().finally(()=>{loading=null;});
@@ -375,17 +359,6 @@ if(!window.__rollingReady||typeof model!=='function'){
  window.__weightedForecastReady=true;return;
 }
 const previous=model;
-// Only the snapshot job asks for shadow inputs. User-facing forecasts keep the served model.
-window.captureUnifiedForecast = () => {
- const U=window.UnifiedForecast;
- if(!U||!shadowEvidence||!modelReady)return null;
- return {version:U.version,completedCodes:shadowEvidence.completedCodes,
-  predictions:playerList().map(p=>{
-   const x=previous(p);
-   return {name:p.name,team:p.team,opponent:x.match?.opponent,home:x.match?.home,
-    input:U.capture(p,x,shadowEvidence,players,C)};
-  })};
-};
 model=function(p){
  const x=previous(p);
  if(!evidence||!['G','F','C'].includes(p.pos))return x;
@@ -394,15 +367,13 @@ model=function(p){
   x.injuryUsagePct,x.positionMatchPct,x.positionMatchup?.sampleGames].join('|');
  let row=signalCache.get(p);
  if(row?.signature!==signature){
-  row={signature,signals:C.signals(p,x,evidence,players),positionFeatures:C.positionFeatures(p,x,evidence)};
+  row={signature,signals:C.signals(p,x,evidence,players)};
   signalCache.set(p,row);
  }
  const frozen=C.input(p,x,row.signals,evidence);
- const active=C.positionValidated(positionValidation);
- if(active&&frozen)frozen.position={features:row.positionFeatures,coefficient:positionValidation.coefficient};
  const result=C.apply(x,p,frozen,weights);
  result.positionDefense=evidence.positionDefense?.defense?.[P.team(x.match?.opponent||p.opponent)]?.[p.pos]||null;
- result.positionFeatures=row.positionFeatures;result.matchupWeights={...weights};result.positionDefenseActive=active;
+ result.matchupWeights={...weights};
  result.weightedMatchupOpponent=P.team(x.match?.opponent||p.opponent);
  return result;
 };
@@ -412,15 +383,15 @@ window.getPlayerDnaForecast = name => {
  if(!p)return null;
  const x=model(p);
  const club=P.team(p.team);
- const rows=(shadowEvidence?.profiles.get(P.key(p.name))||[]).filter(g=>g.team===club);
+ const rows=(pregameEvidence?.profiles.get(P.key(p.name))||[]).filter(g=>g.team===club);
  const profile=window.UnifiedForecast?.statProfile(rows);
  return {frozen:x.weightedForecast,opponent:P.team(x.match?.opponent||p.opponent),weights,profile};
 };
-window.getPregamePlayerDna = (record,fixtureCode) => shadowEvidence?.playerDna?.(record,fixtureCode)??null;
+window.getPregamePlayerDna = (record,fixtureCode) => pregameEvidence?.playerDna?.(record,fixtureCode)??null;
 await initial;
 modelReady=true;
-window.dispatchEvent(new Event('player-dna-forecast-ready'));
 window.__weightedForecastReady=true;
+window.dispatchEvent(new Event('player-dna-forecast-ready'));
 sourceText();drawWeights();drawReport();
 if(typeof renderAll==='function')renderAll();
 window.addEventListener('focus',()=>void refreshEvidence());
