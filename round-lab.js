@@ -50,8 +50,10 @@ function renderSuper(){
  const tile=({row,player})=>{
   const coach=row.role==='coach';
   const captain=row.role==='captain';
-  const metric=coach?[fmt(row.contribution),'נק׳ פנטזי']:[fmt(player.pir),'PIR'];
-  return squadCourtCard(player,[metric],{coach,role:captain?'קפטן ×2':'',captain,showClub:false});
+  const points=num(row.contribution);
+  const metrics=[[points===null?'—':points.toFixed(2).replace(/0$/,''),'נק׳ פנטזי']];
+  if(!coach)metrics.push([fmt(player.pir),'PIR']);
+  return squadCourtCard(player,metrics,{coach,role:captain?'קפטן ×2':'',captain});
  };
  const group=role=>roster.filter(({row})=>row.role===role).map(tile).join('');
  const budget=num($('superBudget').value);
@@ -76,11 +78,11 @@ function renderSuper(){
    ${squadCourtRows(starters,starters.map(({player})=>player.pos),tile)}
   </section>
   <section class="buildSquadBench">
-   <h4>ספסל</h4>
+   <h4>ספסל · 50%</h4>
    <div class="buildSquadBenchGrid">${group('bench')}</div>
   </section>
   <div class="superCourtSideline">
-   <section><h4>שחקן שישי</h4>${group('sixth')}</section>
+   <section><h4>שחקן שישי · 100%</h4>${group('sixth')}</section>
    <section class="buildSquadCoach"><h4>מאמן</h4>${group('coach')}</section>
   </div>
  </div>`;
