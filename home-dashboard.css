@@ -287,34 +287,52 @@ html.ef-redesign #efRosterTools [data-ef-tool=team]:focus-visible{outline:2px so
 #efToolNav{display:contents}
 #efCurrentSection{margin:0}
 html.ef-redesign #efToolNav.ef-active-tool-nav{
- display:block;margin:0 0 14px;padding:8px;min-width:0;
- border:1px solid #5b4a79;border-radius:14px;background:#32254a;color:#fff;box-shadow:0 4px 10px #20193623
+ --tool-heading-bg:#e8eff6;--tool-heading-accent:#344e67;--tool-heading-ink:#152338;
+ display:block;margin:0 0 14px;padding:9px;min-width:0;
+ border:1px solid color-mix(in srgb,var(--tool-heading-accent) 20%,transparent);
+ border-radius:14px;background:var(--tool-heading-bg);color:var(--tool-heading-ink)
 }
+html.ef-redesign #efToolNav[data-category=players]{--tool-heading-bg:#eee5fa;--tool-heading-accent:#62369b}
+html.ef-redesign #efToolNav[data-category=clubs]{--tool-heading-bg:#fce9df;--tool-heading-accent:#9c3c19}
+html.ef-redesign #efToolNav[data-category=model]{--tool-heading-bg:#dff5f4;--tool-heading-accent:#0b6268}
+html.ef-redesign #efToolNav[data-category=fantasy]{--tool-heading-bg:#fff3d9;--tool-heading-accent:#865313}
+html.ef-redesign[data-theme=dark] #efToolNav.ef-active-tool-nav{--tool-heading-ink:#f6f7fa;--tool-heading-bg:#27384b;--tool-heading-accent:#b7d0e9}
+html.ef-redesign[data-theme=dark] #efToolNav[data-category=players]{--tool-heading-bg:#423253;--tool-heading-accent:#e1c8ff}
+html.ef-redesign[data-theme=dark] #efToolNav[data-category=clubs]{--tool-heading-bg:#50372f;--tool-heading-accent:#ffd0b7}
+html.ef-redesign[data-theme=dark] #efToolNav[data-category=model]{--tool-heading-bg:#233e43;--tool-heading-accent:#aee6e4}
+html.ef-redesign[data-theme=dark] #efToolNav[data-category=fantasy]{--tool-heading-bg:#4b3c29;--tool-heading-accent:#ffe0a2}
 html.ef-redesign .ef-active-tool-nav #efToolbar{
- display:grid;justify-items:start;gap:5px;position:static;margin:0 0 8px;padding:0 2px;background:transparent
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 9px;
+ position:static;margin:0 0 9px;padding:0 2px;background:transparent
 }
 html.ef-redesign .ef-active-tool-nav :is(#efAllTools,#efCategory){display:none}
 html.ef-redesign .ef-active-tool-nav #efToolbar #efBack{
- min-height:44px;min-width:84px;padding:5px 10px;color:#fff;background:#192838;border:1px solid #a18bbb;
+ grid-area:1 / 2;min-height:44px;min-width:84px;padding:5px 10px;
+ color:var(--tool-heading-ink);background:var(--card);border:1px solid var(--tool-heading-accent);
  border-radius:9px;font-size:13px
 }
-.ef-active-tool-nav #efToolCategoryLabel{color:#e0d4ee;font-size:11px;font-weight:700}
-.ef-active-tool-nav #efCurrentSection{color:#fff;font-size:clamp(21px,6vw,29px);line-height:1.15;font-weight:850}
+.ef-active-tool-nav #efToolCategoryLabel{grid-area:1 / 1;color:var(--tool-heading-accent);font-size:12px;font-weight:800}
+.ef-active-tool-nav #efCurrentSection{
+ grid-column:1/-1;color:var(--tool-heading-ink);font-size:clamp(21px,6vw,29px);line-height:1.15;font-weight:850
+}
 html.ef-redesign .ef-active-tool-nav #efSectionNavigation{
  display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;overscroll-behavior-inline:contain;padding:0;margin:0;scrollbar-width:thin;
- border:1px solid #bcb3ca;border-radius:9px;background:var(--card)
+ border:1px solid var(--line);border-radius:9px;background:var(--card)
 }
 html.ef-redesign .ef-active-tool-nav #efSectionNavigation button{
- --control-on-surface:#5b3e83;--control-inactive:var(--card);--control-inactive-text:var(--text);
+ --control-inactive:var(--card);--control-inactive-text:var(--text);
  flex:0 0 calc(100% / 3);min-width:0;min-height:44px;padding:4px 5px;border:0;border-radius:0;
  border-inline-end:1px solid var(--line);color:var(--text);background:var(--card);
  font-size:12px;line-height:1.2;white-space:normal
 }
 html.ef-redesign .ef-active-tool-nav #efSectionNavigation button:last-child{border-inline-end:0}
 html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=page]{
- color:#fff;background:var(--control-on-surface);box-shadow:inset 0 -3px #e4cef8
+ --control-surface:color-mix(in srgb,var(--tool-heading-bg) 55%,var(--card));
+ --control-ink:var(--tool-heading-accent);
+ --control-line:var(--line);
+ box-shadow:inset 0 -3px var(--tool-heading-accent)
 }
-html.ef-redesign .ef-active-tool-nav #efSectionNavigation button:focus-visible{outline:2px solid #ea903f;outline-offset:-3px}
+html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=page]:not(:focus-visible){outline:none!important}
 @media(min-width:700px){html.ef-redesign .ef-active-tool-nav #efSectionNavigation button{flex-basis:calc(100% / 4)}}
 #efNavigation{background:linear-gradient(120deg,#1f2c40,#101b2b);border-radius:20px 20px 0 0;border-top:1px solid #ffffff55}
 #efNavigation button{color:#d5d9e2}
