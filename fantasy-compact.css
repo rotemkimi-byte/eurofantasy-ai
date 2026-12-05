@@ -13,3 +13,131 @@
 
 #teamFreeThrows .fc-table th:nth-child(2){width:34%}#teamFreeThrows .fc-table th:first-child{width:18px}#teamFreeThrows .fc-table td.fc-active{font-size:17px}
 #absencePicks .absenceMissing>summary{font-size:12px;padding:0;min-height:30px;line-height:30px}#absencePicks .absenceMissing{padding:4px 10px}
+
+#captain > .card { padding:clamp(10px,3vw,18px); }
+#captain .captain-ranking {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:9px;
+  padding:0;
+  margin:10px 0 0;
+  list-style:none;
+}
+#captain .captain-card {
+  --captain-ink:#f5f8ff;
+  --captain-soft:#bfcee4;
+  --captain-accent:#a7f1d0;
+  display:grid;
+  align-content:space-between;
+  min-width:0;
+  padding:8px;
+  color:var(--captain-ink);
+  border:1px solid #354a6a;
+  border-radius:14px;
+  background:linear-gradient(155deg,#223552,#141f34 79%);
+  box-shadow:0 3px 8px #1a2b481f;
+}
+#captain .captain-card-leader {
+  border-color:#8b754c;
+  background:
+    radial-gradient(ellipse at 100% 0%,#a4793340,transparent 67%),
+    linear-gradient(155deg,#293953,#121e31 76%);
+  box-shadow:inset -3px 0 #eec780,0 3px 10px #1a2b4829;
+}
+#captain .captain-card-main {
+  display:grid;
+  grid-template-columns:clamp(20px,6vw,31px) minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(5px,1.5vw,10px);
+}
+#captain .captain-place {
+  display:grid;
+  place-items:center;
+  aspect-ratio:1;
+  background:#0d1729;
+  color:#c9dbf2;
+  border:1px solid #8eabcf46;
+  border-radius:6px;
+  font-size:12px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+#captain .captain-card-leader .captain-place {
+  color:#221708;
+  background:#efd097;
+  border-color:#f6deaf;
+}
+#captain .captain-card .pa-identity-link {
+  width:100%;
+  gap:clamp(5px,1.5vw,9px);
+  padding:0;
+  border:0;
+  background:none;
+  color:inherit;
+  text-align:start;
+  box-shadow:none;
+}
+#captain .captain-card .pa-identity-link:focus-visible { outline:2px solid #b7e9ff; outline-offset:2px; }
+#captain .captain-card .pa-portrait {
+  width:clamp(40px,13vw,65px);
+  height:clamp(48px,15vw,72px);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--pa-club) 47%,#263854),#14233b);
+}
+#captain .captain-card-leader .pa-portrait {
+  width:clamp(45px,14vw,76px);
+  height:clamp(56px,17vw,87px);
+}
+#captain .captain-card .pa-person > b {
+  color:var(--captain-ink);
+  font-size:clamp(12px,3.7vw,16px);
+  font-weight:800;
+}
+#captain .captain-card .pa-club {
+  color:var(--captain-soft);
+  font-size:clamp(10px,3vw,12px);
+  overflow-wrap:anywhere;
+}
+#captain .captain-card .pa-club img { flex:none; width:13px; height:13px; }
+#captain .captain-score {
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  min-width:3.55rem;
+  padding:5px 4px;
+  text-align:center;
+  border:1px solid #94e4ce57;
+  border-radius:9px;
+  background:
+    radial-gradient(circle,#a4eccd22 .65px,transparent .95px) 0 0 / 5px 5px,
+    linear-gradient(150deg,#143b42,#10242e);
+}
+#captain .captain-score span { color:#d5f2eb; font-size:9px; font-weight:700; white-space:nowrap; }
+#captain .captain-score strong {
+  color:var(--captain-accent);
+  font-size:clamp(21px,6.3vw,33px);
+  line-height:1;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+#captain .captain-card-leader .captain-score strong { font-size:clamp(24px,7.1vw,39px); }
+#captain .captain-card-stats {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:3px 9px;
+  margin-top:6px;
+  padding-top:5px;
+  border-top:1px solid #8fa8ce43;
+  color:var(--captain-soft);
+  font-size:clamp(9px,2.7vw,11px);
+  line-height:1.35;
+}
+#captain .captain-card-stats bdi { color:var(--captain-ink); font-weight:800; font-variant-numeric:tabular-nums; }
+#captain .captain-data-quality { margin-inline-start:auto; color:#b9d7f8; }
+#captain .captain-questionable { color:#ffda92; }
+@media(min-width:900px) {
+  #captain .captain-ranking { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #captain .captain-card-leader { grid-column:1/-1; }
+  #captain .captain-card { padding:12px; }
+  #captain .captain-score { min-width:5rem; }
+}

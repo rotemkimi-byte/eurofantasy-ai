@@ -444,7 +444,7 @@ html[data-theme="dark"] .weakPositionLetter {
 
 <section id="watchlist" class="tab"><div class="card"><h3>שמורים</h3><div id="watchlistRows" class="watchlistRows"></div></div></section>
 
-<section id="captain" class="tab"><div class="card"><h3>דירוג קפטן</h3><p class="muted">מדורג לפי תחזית PIR למשחק הקרוב. הגבול העליון מציג תרחיש אפשרי ואינו מגדיל את ציון הדירוג. מאמנים ושחקנים בחוץ אינם מועמדים.</p><div id="captainList" class="rank"></div></div></section>
+<section id="captain" class="tab"><div class="card"><h3>דירוג קפטן</h3><p class="muted">מדורג לפי תחזית PIR למשחק הקרוב. הגבול העליון מציג תרחיש אפשרי ואינו מגדיל את ציון הדירוג. מאמנים ושחקנים בחוץ אינם מועמדים.</p><ol id="captainList" class="captain-ranking" role="list"></ol></div></section>
 
 <section id="coach" class="tab"><div class="card"><div class="sectionHead"><div><h3>מאמנים — תוחלת לפי הפרש</h3><p class="muted">כולל נקודות שליליות בהפסדים. הסתברויות 11+/20+ הן מודל נורמלי סביב קו השוק.</p></div><label style="max-width:130px">תקציב מאמן<input id="coachBudget" type="number" step=".1" value="10"></label></div><div id="coachList" class="rank"></div></div></section>
 
@@ -1080,13 +1080,29 @@ function renderTeam(){
 }
 
 function renderCaptain(){
-  const arr=myTeam.map(n=>players.find(p=>p.name===n)).filter(p=>p&&["G","F","C"].includes(p.pos)&&p.status!=="out").map(p=>({p,x:model(p)})).sort((a,b)=>b.x.expected-a.x.expected);
-  document.getElementById("captainList").innerHTML=arr.map((z,i)=>`<div class="rankItem"><div class="rankNo">${i+1}</div><div><button type="button" class="secondary" data-captain-player="${esc(z.p.name)}">${esc(z.p.name)}</button><br><small>${esc(z.p.team)} • ${n1(z.x.minutes)} דק׳ • ${dataQuality(z.p,z.x)}</small></div><div><b>${n1(z.x.expected)}</b><br><small>גבול עליון ${n1(z.x.ceiling)}</small></div></div>`).join("")||`<p class="muted">בחר סגל כדי לקבל דירוג.</p>`;
+  const candidates=myTeam.map(name=>players.find(p=>p.name===name))
+    .filter(p=>p&&['G','F','C'].includes(p.pos)&&p.status!=='out')
+    .map(player=>({player,forecast:model(player)}))
+    .sort((a,b)=>b.forecast.expected-a.forecast.expected);
+  const list=document.getElementById('captainList');
+  list.innerHTML=candidates.map(({player,forecast},index)=>`
+    <li class="captain-card${index===0?' captain-card-leader':''}">
+      <div class="captain-card-main">
+        <span class="captain-place" aria-hidden="true">${index+1}</span>
+        ${window.PlayerAnalysis.identity(player)}
+        <div class="captain-score">
+          <span>PIR צפוי</span>
+          <strong><bdi>${n1(forecast.expected)}</bdi></strong>
+        </div>
+      </div>
+      <div class="captain-card-stats">
+        <span><bdi>${n1(forecast.ceiling)}</bdi> גבול עליון</span>
+        <span><bdi>${n1(forecast.minutes)}</bdi> דק׳ צפויות</span>
+        <span class="captain-data-quality${player.status==='questionable'?' captain-questionable':''}">${esc(dataQuality(player,forecast))}</span>
+      </div>
+    </li>`).join('')||'<li class="notice">בחר שחקנים לסגל כדי לראות דירוג קפטן.</li>';
 }
-document.getElementById("captainList").addEventListener("click", event => {
-  const button = event.target.closest("[data-captain-player]");
-  if (button) window.PlayerAnalysis.open(button.dataset.captainPlayer);
-});
+document.addEventListener('fantasy-player-media-ready',renderCaptain);
 function coachExpected(team){
   const m=MATCHUPS[team];if(!m)return 0;
   return 25*m.p20+20*m.p11_20+10*m.p1_10-5*m.l1_10-10*m.l11_20-20*m.l20;
@@ -3665,5 +3681,5 @@ html.ef-redesign[data-theme=light] #playerMatchups .pmModes button[aria-pressed=
 .pmHistoryControls{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .pmHistoryControls label,.pmHistoryControls select{min-width:0}
 .pmHistoryControls select{width:100%}
-</style><script src="./player-matchup-history.js?v=statistics-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./squad-matchup.js?v=position-defense-2"></script><link rel="stylesheet" href="./squad-history.css?v=detail-close-1"><script src="./squad-history-core.js?v=coach-1"></script><script src="./squad-history.js?v=coach-results-1"></script><script src="./squad-optimizer.js?v=saved-lineup-1"></script><link rel="stylesheet" href="./fantasy-compact.css?v=statistics-1"><link rel="stylesheet" href="./control-design.css?v=solid-focus-1"><link rel="stylesheet" href="./player-statistics.css?v=2"><script src="./learning-model-version.js"></script><script src="./learning.js"></script></body></html>
+</style><script src="./player-matchup-history.js?v=statistics-1"></script><script src="./learning-model-version.js"></script><script src="./learning.js?v=scouting-1"></script><script src="./squad-matchup.js?v=position-defense-2"></script><link rel="stylesheet" href="./squad-history.css?v=detail-close-1"><script src="./squad-history-core.js?v=coach-1"></script><script src="./squad-history.js?v=coach-results-1"></script><script src="./squad-optimizer.js?v=saved-lineup-1"></script><link rel="stylesheet" href="./fantasy-compact.css?v=captain-cards-1"><link rel="stylesheet" href="./control-design.css?v=solid-focus-1"><link rel="stylesheet" href="./player-statistics.css?v=2"><script src="./learning-model-version.js"></script><script src="./learning.js"></script></body></html>
 
