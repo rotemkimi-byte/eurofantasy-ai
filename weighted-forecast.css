@@ -32,3 +32,14 @@ html[data-theme="light"] #algorithm .wf-audit .ac-row .miss{color:#8c122d}
 #algorithm .wf-audit .ac-gap-note{color:var(--text);font-weight:700}
 #algorithm .wf-audit>details>summary{cursor:pointer;font-weight:700}
 #algorithm [hidden]{display:none!important}
+
+#componentForecast .wf-shell{max-width:650px;margin-inline:auto}
+#componentForecast .wf-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#componentForecast label{display:grid;gap:4px;font-weight:700}
+#componentForecast select{min-width:0;min-height:44px}
+#componentForecast .wf-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block:12px;padding:14px;border-radius:12px;background:#132a46;color:white}
+#componentForecast .wf-preview strong{font-size:1.25rem}
+#componentForecast .wf-muted{font-size:.86rem;color:var(--muted)}
+#componentForecast .wf-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+#componentForecast .wf-row b{font-variant-numeric:tabular-nums}
+#componentForecast .wf-row:last-child{font-weight:700;border-bottom:0}
