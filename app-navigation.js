@@ -7,7 +7,7 @@ const groups=[
  {id:'home',title:'בית',description:'הסגל שלך, סנכרון וכל הכלים',tabs:['team'],icon:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10'},
  {id:'players',title:'שחקנים',description:'שוק שחקנים, ביצועים ומדדים',tabs:['market','playerRisk','playerDna','playerMatchups','pirGraph','playerBoxScore','usage','playerFreeThrows','playerNegative','playerShots','playerPlusMinus','playerLineups','defense','injuries'],icon:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-3a8 8 0 0 1 16 0v3'},
  {id:'clubs',title:'קבוצות',description:'סגלים, תוצאות ומאצ׳אפים',tabs:['clubMarket','teamDna','teamMetrics','teamFreeThrows','matchups','pirWeakness'],icon:'M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 21v-3a6 6 0 0 1 12 0v3M3 8v6m18-6v6M2 21v-3m20 3v-3'},
- {id:'model',title:'אלגוריתם',description:'תחזיות, משקלים ובדיקה מול תוצאות',tabs:['learning','algorithm','data'],icon:'M12 4 3 20h18L12 4M12 4v10M3 20l9-6 9 6'},
+ {id:'model',title:'אלגוריתם',description:'תחזיות, משקלים ובדיקה מול תוצאות',tabs:['learning','algorithm','componentForecast','data'],icon:'M12 4 3 20h18L12 4M12 4v10M3 20l9-6 9 6'},
  {id:'fantasy',title:'פנטזי',description:'בניית סגל, מציאות וקפטנים',tabs:['watchlist','popularity','negativeSurprises','pirCurve','absencePicks','optimizer','superSquad','bargains','captain','coach'],icon:'M7 3h10v7a5 5 0 0 1-10 0V3M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v6m-5 0h10'}
 ];
 const icon=g=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${g.icon}"/></svg>`;
@@ -24,6 +24,7 @@ Object.assign(toolPaths,{
  playerDna:'M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 7a5 5 0 0 1 10 0M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4',
  teamDna:'M7 3c0 8 10 10 10 18M17 3c0 8-10 10-10 18M8 6h8m-8 12h8',
  teamFreeThrows:'M4 3h16v4H4zM7 7l2 9h6l2-9m-7 12h4',
+ componentForecast:'M4 5h16M4 12h10M4 19h6',
  algorithm:'M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-5 2v4',
  learning:'M6 3h8l4 4v14H6zM14 3v5h4m-9 6 2 2 4-4',
  matchups:'M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4',
@@ -261,7 +262,7 @@ function restoreAddress(state){
  const route=new URLSearchParams(location.hash.slice(1));
  const tool=route.get('tool');
  let area=route.get('area');
- if(tool==='algorithmForecast'||tool==='componentForecast'){
+ if(tool==='algorithmForecast'){
   area='model';
   history.replaceState(history.state,'','#area=model');
  }

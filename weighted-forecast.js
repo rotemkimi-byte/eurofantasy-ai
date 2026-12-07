@@ -98,6 +98,58 @@ function rosterOptions(){
  const rows=roster.filter(p=>!team||P.team(p.team)===team).sort((a,b)=>Number(b.price)-Number(a.price)||a.name.localeCompare(b.name));
  options($('[data-player]'),[['','בחר שחקן'],...rows.map(p=>[p.name,p.name+' · '+fmt(p.price)+' CR'])]);
 }
+const breakdownTab=document.createElement('button');
+breakdownTab.type='button';
+breakdownTab.dataset.tab='componentForecast';
+breakdownTab.textContent='פירוק התחזית';
+nav.append(breakdownTab);
+const breakdown=document.createElement('section');
+breakdown.id='componentForecast';
+breakdown.className='tab';
+breakdown.innerHTML=`<div class="card wf-shell"><h2>פירוק התחזית</h2>
+ <div class="wf-controls"><label>קבוצה<select data-club></select></label>
+ <label>שחקן · לפי מחיר<select data-pick></select></label></div>
+ <div data-ledger aria-live="polite"></div></div>`;
+main.append(breakdown);
+const clubPicker=breakdown.querySelector('[data-club]'),picker=breakdown.querySelector('[data-pick]');
+const ledger=breakdown.querySelector('[data-ledger]');
+function drawBreakdown(){
+ if(!breakdown.classList.contains('active'))return;
+ const roster=playerList(),clubs=[...new Set(roster.map(p=>P.team(p.team)))].filter(Boolean).sort();
+ options(clubPicker,[['','כל הקבוצות'],...clubs.map(c=>[c,c])]);
+ const rows=roster.filter(p=>!clubPicker.value||P.team(p.team)===clubPicker.value)
+  .sort((a,b)=>b.price-a.price||a.name.localeCompare(b.name));
+ const playerId=p=>String(p.fantasy_id??(P.key(p)+'|'+P.team(p.team)));
+ options(picker,rows.map(p=>[playerId(p),p.name+' · '+P.team(p.team)]));
+ const p=rows.find(row=>playerId(row)===picker.value);
+ if(!p||!modelReady||!evidence){
+  ledger.textContent=lastError?'נתוני התחזית אינם זמינים כרגע.':'טוען נתוני תחזית…';return;
+ }
+ const x=model(p),games=(evidence.profiles.get(evidence.key(p))||[]).filter(g=>g.team===P.team(p.team));
+ const profile=window.UnifiedForecast?.statProfile(games);
+ ledger.innerHTML=`<article class="wf-preview"><b><bdi>${esc(p.name)}</bdi></b><strong dir="ltr">${fmt(x.expected)} PIR</strong></article>`;
+ if(!profile||!Number.isFinite(x.minutes)||!Number.isFinite(x.expected)){
+  ledger.insertAdjacentHTML('beforeend','<p>אין נתונים מספיקים לפירוק התחזית.</p>');return;
+ }
+ const s=Object.fromEntries(Object.entries(profile.rates).map(([key,rate])=>[key,rate*x.minutes]));
+ const c=window.UnifiedForecast.components(s);
+ if(!c)return;
+ const items=[['נקודות משתיים',2*s.fieldGoalsMade2],['נקודות משלוש',3*s.fieldGoalsMade3],
+  ['נקודות מהעונשין',s.freeThrowsMade],['ריבאונדים',c.offensiveRebounds+c.defensiveRebounds],
+  ['אסיסטים',c.assists],['חטיפות',c.steals],['חסימות',c.blocks],['עבירות שסחט',c.foulsDrawn],
+  ['החטאות מהשדה',c.fieldMisses],['החטאות עונשין',s.freeThrowsMade-s.freeThrowsAttempted],
+  ['איבודים',c.turnovers],['עבירות שביצע',c.fouls],['חסימות שספג',c.shotsBlocked]];
+ const sum=items.reduce((acc,[,value])=>acc+value,0);
+ items.push(['התאמה לתחזית המודל',x.expected-sum]);
+ ledger.insertAdjacentHTML('beforeend',`<p class="wf-muted">אומדן לפי קצב הפעולות ב־${profile.games} משחקים בקבוצה ו־${fmt(x.minutes)} דקות צפויות. ההתאמה היא ההפרש בין סכום הפעולות לתחזית הפעילה.</p>
+  <div class="wf-list">${items.map(([label,value])=>`<div class="wf-row"><span>${label}</span><b dir="ltr">${effect.format(value)}</b></div>`).join('')}</div>`);
+}
+clubPicker.onchange=picker.onchange=drawBreakdown;
+breakdownTab.onclick=()=>{
+ document.querySelectorAll('.tabs button,.tab').forEach(el=>el.classList.remove('active'));
+ breakdownTab.classList.add('active');breakdown.classList.add('active');
+ drawBreakdown();void refreshEvidence();
+};
 const coverage=f=>C.definitions.reduce((sum,d,i)=>sum+(Number.isFinite(f.signals[i])?weights[d.id]:0),0);
 function drawWeights(){
  const p=playerList().find(p=>p.name===$('[data-player]').value);
@@ -270,7 +322,7 @@ $('[data-save]').onclick=()=>{
   $('[data-feedback]').textContent='המשקלים נשמרו במכשיר והוחלו על התחזיות.';
  }catch{$('[data-feedback]').textContent='המשקלים הוחלו בדף הזה. הדפדפן חסם שמירה במכשיר.';}
  if(modelReady&&typeof renderAll==='function')renderAll();
- sourceText();drawWeights();drawReport();
+ sourceText();drawWeights();drawReport();drawBreakdown();
  window.dispatchEvent(new Event('player-dna-forecast-ready'));
 };
 $('[data-export]').onclick=()=>{
@@ -348,7 +400,7 @@ async function refreshEvidence(){
     window.dispatchEvent(new Event('player-dna-forecast-ready'));
    }
   }catch{lastError=true;}
-  sourceText();if(section.classList.contains('active'))drawWeights();
+  sourceText();drawBreakdown();if(section.classList.contains('active'))drawWeights();
  })().finally(()=>{loading=null;});
  return loading;
 }
@@ -392,11 +444,11 @@ await initial;
 modelReady=true;
 window.__weightedForecastReady=true;
 window.dispatchEvent(new Event('player-dna-forecast-ready'));
-sourceText();drawWeights();drawReport();
+sourceText();drawWeights();drawReport();drawBreakdown();
 if(typeof renderAll==='function')renderAll();
 window.addEventListener('focus',()=>void refreshEvidence());
 document.addEventListener('fantasy-live-updated',()=>{
- signalCache=new WeakMap();
+ signalCache=new WeakMap();drawBreakdown();
  if(section.classList.contains('active')){
   rosterOptions();drawWeights();
   if(!$('[data-panel="report"]').hidden)drawReport();
