@@ -325,6 +325,81 @@ function input(p,x,values,data){
 // Every opponent-dependent component, including positional PIR, is neutralized.
 const matchupSignals = new Set(['pirWeakness','playerMatchup','defense','shotMap','playerDna',
  'teamMatchup','teamMetrics','teamFreeThrows','teamDna']);
+// D supplies the fitted action line for the fixture. Without a fitted line use
+// observed per-minute actions, first for the player and then for the position.
+const actionLabels=['נקודות משתיים','נקודות משלוש','נקודות מהעונשין','ריבאונדים','אסיסטים','חטיפות','חסימות','עבירות שסחט','החטאות מהשדה','החטאות עונשין','איבודים','עבירות שביצע','חסימות שספג'];
+function fromLine(s){
+ const two=s.twoAttempts*(s.twoAccuracy??0),three=s.threeAttempts*(s.threeAccuracy??0),ft=s.freeAttempts*(s.freeAccuracy??0);
+ const missed=s.twoAttempts+s.threeAttempts-two-three;
+ return [2*two,3*three,ft,s.offRebounds+s.defRebounds,s.assists,s.steals,s.blocks,s.drawn,-missed,ft-s.freeAttempts,-s.turnovers,-s.fouls,-Math.min(s.blocked,missed)];
+}
+function attachFixtures(data,feed){
+ data.fixtures=new Map();
+ if(feed?.season!=='E2026'||!Array.isArray(feed.predictions))return;
+ for(const r of feed.predictions){
+  if(!r.components||!Number.isFinite(r.D))continue;
+  const key=[r.fantasyId,data.team(r.team),data.team(r.opponent)].join('|');
+  const start=Date.parse(r.kickoff);
+  if(!(start>Date.now()&&Date.parse(feed.generatedAt)<=Date.now()&&Date.parse(feed.generatedAt)<start))continue;
+  const previous=data.fixtures.get(key);
+  if(!previous||start<Date.parse(previous.kickoff))data.fixtures.set(key,r);
+ }
+}
+function actionPrior(p,x,data,roster){
+ const fixture=data.fixtures?.get([p.fantasy_id,data.team(p.team),data.team(x.match?.opponent||p.opponent)].join('|'));
+ if(fixture&&Date.parse(fixture.kickoff)>Date.now()){
+  const actions=fromLine(fixture.components);
+  if(actions.every(Number.isFinite))return {actions,minutes:fixture.components.minutes,sample:fixture.samples,origin:'מודל הרכיבים',interval:fixture.interval};
+ }
+ const U=root.UnifiedForecast||(typeof module==='object'&&module.exports?require('./unified-forecast-core.js'):null);
+ if(!U)return null;
+ const cache=data.actionProfiles??=new Map();
+ const id=data.key(p),team=data.team(p.team),key=id+'|'+team;
+ if(!cache.has(key)){
+  const games=data.profiles.get(id)||[];
+  cache.set(key,U.statProfile(games.filter(g=>g.team===team))||U.statProfile(games));
+ }
+ let profile=cache.get(key),origin='קצב הפעולות של השחקן';
+ if(!profile){
+  const group='position:'+p.pos;
+  if(!cache.has(group))cache.set(group,U.statProfile(roster.filter(r=>r.pos===p.pos).flatMap(r=>data.profiles.get(data.key(r))||[])));
+  profile=cache.get(group);origin='ממוצע פעולות לעמדה';
+ }
+ if(!profile)return null;
+ const m=clip(x.minutes??0,0,40),s=profile.rates,c=U.components(s);
+ const rates=[2*s.fieldGoalsMade2,3*s.fieldGoalsMade3,s.freeThrowsMade,c.offensiveRebounds+c.defensiveRebounds,c.assists,c.steals,c.blocks,c.foulsDrawn,c.fieldMisses,s.freeThrowsMade-s.freeThrowsAttempted,c.turnovers,c.fouls,c.shotsBlocked];
+ return {actions:rates.map(r=>r*m),minutes:m,sample:profile.games,origin};
+}
+// Weights modify the projected actions they describe. With the site's default
+// settings a fitted line is served exactly as trained. A user's overrides are
+// expressed relative to those defaults; empirical fallback lines use full weights.
+const actionGroups={performance:[0,1,8],shotMap:[0,1,8],freeThrows:[2,9],teamFreeThrows:[2,7,9],defense:[3,5,6],box:[3,4,5,6],negative:[8,9,10,11,12],teamDna:[0,1,4],playerDna:[0,1,5],teamMetrics:[0,1,2],lineups:[0,1,2],usage:[0,1,2,4,10]};
+const roleTools=new Set(['teamMarket','injuries','absence']);
+function actionProjection(frozen,weights,omit=-1){
+ const a=frozen.action,w=valid(weights)?weights:defaults;
+ const shifts=a.actions.map(()=>0);
+ let role=0;
+ definitions.forEach(({id,weight},i)=>{
+  const excluded=i===omit||(omit instanceof Set&&omit.has(id));
+  const effective=(excluded?0:w[id])-(a.fitted?weight:0);
+  const shift=.3*effective*(frozen.signals[i]??0)/100;
+  if(roleTools.has(id))role+=shift;
+  else for(let j=0;j<shifts.length;j++)if(!actionGroups[id]||actionGroups[id].includes(j))shifts[j]+=shift;
+ });
+ const minutes=clip(a.minutes*(1+role),0,40);
+ const exposure=a.minutes>0?minutes/a.minutes:0;
+ const values=a.actions.map((value,j)=>value*exposure*(1+Math.sign(value)*shifts[j]));
+ return {minutes,values,expected:sum(values,v=>v)};
+}
+function componentInput(p,x,data,roster,signals){
+ const prior=actionPrior(p,x,data,roster);
+ if(!prior)return input(p,x,signals,data);
+ const unavailable=p.status==='out'||p.status==='injured';
+ const action={...prior,fitted:prior.origin==='מודל הרכיבים',minutes:unavailable?0:prior.minutes};
+ if(unavailable)action.actions=prior.actions.map(()=>0);
+ const base=sum(action.actions,v=>v);
+ return {base,minutes:action.minutes,scale:Math.min(5,Math.abs(base)*.3),signals,action};
+}
 function legacyProject(frozen,weights=defaults,omit=-1){
  const w=valid(weights)?weights:defaults;
  return Math.max(0,frozen.base+frozen.scale*sum(definitions,({id})=>{
@@ -332,11 +407,12 @@ function legacyProject(frozen,weights=defaults,omit=-1){
  }));
 }
 function project(frozen,weights=defaults,omit=-1){
+ if(frozen.action)return actionProjection(frozen,weights,omit).expected;
  if(!frozen.position)return legacyProject(frozen,weights,omit);
  return positionProject(frozen,frozen.position.features,weights,frozen.position.coefficient,omit).expected;
 }
 function toolSignal(frozen,i){
- if(!frozen.position)return num(frozen.signals[i]);
+ if(frozen.action||!frozen.position)return num(frozen.signals[i]);
  if(!matchupSignals.has(definitions[i].id))return num(frozen.signals[i]);
  const values=frozen.position.features.filter(f=>f.tool===definitions[i].id&&num(f.value)!==null);
  return values.length?sum(values,f=>f.value):null;
@@ -344,14 +420,18 @@ function toolSignal(frozen,i){
 const indices=Object.fromEntries(definitions.map(({id},i)=>[id,i]));
 function apply(x,p,frozen,weights){
  if(!frozen)return x;
- const expected=project(frozen,weights),delta=expected-x.expected;
+ const actionLine=frozen.action?actionProjection(frozen,weights):null;
+ const expected=actionLine?.expected??project(frozen,weights),delta=expected-x.expected;
  x.weightedForecast=frozen;
  const w=valid(weights)?weights:defaults;
- x.weightedMatchupBase=frozen.position?positionProject(frozen,frozen.position.features,w,frozen.position.coefficient).base:definitions.some(({id},i)=>matchupSignals.has(id)&&w[id]>0&&num(frozen.signals[i])!==null)
-  ? project(frozen,w,matchupSignals) : null;
- x.weightedMatchupLedger=matchupLedger(frozen,w);
+ x.weightedMatchupLedger=matchupLedger(frozen,w,actionLine);
+ x.weightedMatchupBase=(!frozen.action&&frozen.position)||definitions.some(({id},i)=>matchupSignals.has(id)&&w[id]>0&&num(frozen.signals[i])!==null)
+  ?x.weightedMatchupLedger.base:null;
  x.expected=expected;
- if(num(frozen.minutes)!==null){
+ if(actionLine){
+  x.minutes=actionLine.minutes;x.actionValues=actionLine.values;x.source=frozen.action.origin;
+  x.learning={basePir:frozen.base,baseMinutes:frozen.minutes,applied:false};
+ }else if(num(frozen.minutes)!==null){
   const minutesDelta=(frozen.signals[indices.teamMarket]??0)*w.teamMarket*.15
    +(frozen.signals[indices.injuries]??0)*w.injuries*.1
    +(frozen.signals[indices.absence]??0)*w.absence*.1;
@@ -362,12 +442,28 @@ function apply(x,p,frozen,weights){
  }
  if(Number.isFinite(x.floor))x.floor=Math.min(expected,Math.max(0,x.floor+delta));
  if(Number.isFinite(x.ceiling))x.ceiling=Math.max(expected,x.ceiling+delta);
+ if(frozen.action?.interval&&x.minutes>0){
+  x.floor=Math.min(expected,frozen.action.interval.low+expected-frozen.base);
+  x.ceiling=Math.max(expected,frozen.action.interval.high+expected-frozen.base);
+ }
+ if(frozen.action&&x.minutes===0)x.floor=x.ceiling=0;
  x.value=expected/Math.max(.1,Number(p.price)||0);
  return x;
 }
-function matchupLedger(frozen,weights=defaults){
+function matchupLedger(frozen,weights=defaults,actionLine=null){
  const w=valid(weights)?weights:defaults;
- if(frozen.position)return positionProject(frozen,frozen.position.features,w,frozen.position.coefficient);
+ if(frozen.action){
+  const a=frozen.action,line=actionLine||actionProjection(frozen,w),exposure=a.minutes>0?line.minutes/a.minutes:0;
+  // Matchup tools modify event rates, so their exact effects at fixed minutes are additive.
+  const rows=definitions.filter(d=>matchupSignals.has(d.id)).map(({id,label})=>{
+   const signal=num(frozen.signals[indices[id]]),group=actionGroups[id];
+   const volume=a.actions.reduce((v,n,i)=>v+(!group||group.includes(i)?Math.abs(n):0),0);
+   return {id,label,weight:w[id],available:signal!==null,contribution:exposure*volume*.3*(signal??0)*w[id]/100};
+  });
+  const total=sum(rows,r=>r.contribution);
+  return {base:line.expected-total,expected:line.expected,total,clipped:false,rows};
+ }
+ if(!frozen.action&&frozen.position)return positionProject(frozen,frozen.position.features,w,frozen.position.coefficient);
  const base=project(frozen,w,matchupSignals),expected=project(frozen,w);
  const entries=definitions.filter(d=>matchupSignals.has(d.id)).map(d=>{
   const signal=num(frozen.signals[indices[d.id]]);
@@ -415,7 +511,7 @@ function assess(games,settingsFor=game=>game.weights||defaults){
   let used=false;
   const gameFactors=new Set();
   for(const [actual,base,scale,signals,metadata] of game.players){
-   const row={base,scale,signals,...(metadata?.position?{position:metadata.position}:{})},full=project(row,weights),error=Math.abs(actual-full);
+   const row={base,scale,signals,action:metadata?.action,...(metadata?.position?{position:metadata.position}:{})},full=project(row,weights),error=Math.abs(actual-full);
    n++;used=true;fullError+=error;baseError+=Math.abs(actual-base);
    totals.forEach((item,i)=>{
     if(!weights[item.id])return;
@@ -436,6 +532,6 @@ function assess(games,settingsFor=game=>game.weights||defaults){
  return {n,games:coveredGames,baseMae:divide(baseError,n),fullMae:divide(fullError,n),
   rows:totals.map(({weightSum,delta,...r})=>({...r,weight:divide(weightSum,r.n),delta:divide(delta,r.n)}))};
 }
-const api={definitions,defaults,valid,normalize,build,signals,input,project,toolSignal,apply,assess,matchupSignals,matchupLedger,positionFeatures,positionProject,positionValidated};
+const api={actionProjection,actionLabels,attachFixtures,componentInput,definitions,defaults,valid,normalize,build,signals,input,project,toolSignal,apply,assess,matchupSignals,matchupLedger,positionFeatures,positionProject,positionValidated};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.WeightedForecast=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -601,6 +601,10 @@ function rank(stat,id,cohort){
 function projection(frozen,weighted,weights,profile){
  if(!frozen||!weighted||!weights||!weighted.valid(weights))return null;
  const expected=weighted.project(frozen,weights);
+ if(frozen.action){
+  const line=weighted.actionProjection(frozen,weights);
+  return {value:expected,count:1,total:1,details:weighted.actionLabels.map((label,i)=>[label,line.values[i],'PIR'])};
+ }
  const values=weighted.definitions.map(({id,label},i)=>[id,label,frozen.scale*(frozen.signals[i]??0)*weights[id]/100]);
  const chosen=new Set(['shotMap','playerDna','teamDna']);
  const applied=sum(values.map(row=>row[2]));
