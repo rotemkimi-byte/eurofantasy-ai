@@ -131,7 +131,12 @@ function drawBreakdown(){
   ledger.insertAdjacentHTML('beforeend','<p>נתוני הפעולות אינם זמינים לשחקן הזה. מוצג אומדן גיבוי.</p>');return;
  }
  const items=C.actionLabels.map((label,i)=>[label,x.actionValues[i]]);
- ledger.insertAdjacentHTML('beforeend',`<p class="wf-muted">${esc(action.origin)} · ${fmt(x.minutes)} דקות צפויות. תחזית ה־PIR היא סכום הפעולות המוצגות.</p>
+ const freeMade=x.actionValues[2],freeMissed=-x.actionValues[9];
+ const freeAttempts=freeMade+freeMissed;
+ const freeThrowLine=x.minutes>0&&Number.isFinite(freeAttempts)
+  ?`<p class="wf-muted">עונשין צפוי · <bdi>${fmt(freeMade)} / ${fmt(freeAttempts)}</bdi> קליעות מתוך ניסיונות · <bdi>${effect.format(freeMade-freeMissed)} PIR</bdi></p>`
+  :'';
+ ledger.insertAdjacentHTML('beforeend',`<p class="wf-muted">${esc(action.origin)} · ${fmt(x.minutes)} דקות צפויות. תחזית ה־PIR היא סכום הפעולות המוצגות.</p>${freeThrowLine}
   <div class="wf-list">${items.map(([label,value])=>`<div class="wf-row"><span>${label}</span><b dir="ltr">${effect.format(value)}</b></div>`).join('')}</div>`);
 }
 clubPicker.onchange=picker.onchange=drawBreakdown;
