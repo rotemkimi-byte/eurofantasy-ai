@@ -1,9 +1,9 @@
 {
   "schema": "rolling-learning-v1",
   "season": "E2026",
-  "engineId": "c0ddc23426f27b192d69",
-  "updated_at": "2026-12-10T08:24:41.145963+00:00",
-  "exactCount": 2441,
+  "engineId": "da2bf15026ee9a8932a5",
+  "updated_at": "2026-12-11T02:04:49.492005+00:00",
+  "exactCount": 2583,
   "diagnostic": {
     "n": 547,
     "mae": 5.101119818496802,
@@ -16,10 +16,10 @@
   },
   "missingInputs": 347,
   "validation": {
-    "n": 2159,
-    "games": 93,
-    "baselineMae": 5.7432020956904415,
-    "candidateMae": 5.695209583765835,
+    "n": 2296,
+    "games": 99,
+    "baselineMae": 5.736057675354078,
+    "candidateMae": 5.688370118116747,
     "active": false,
     "reason": "collecting-or-no-improvement",
     "folds": [
@@ -859,33 +859,87 @@
         "testN": 23,
         "baselineMae": 5.089980713595041,
         "candidateMae": 5.053445661796569
+      },
+      {
+        "gameCode": 155,
+        "round": 16,
+        "trainingN": 2394,
+        "trainingGames": 103,
+        "testN": 24,
+        "baselineMae": 4.366439098082638,
+        "candidateMae": 4.33648061105794
+      },
+      {
+        "gameCode": 152,
+        "round": 16,
+        "trainingN": 2394,
+        "trainingGames": 103,
+        "testN": 22,
+        "baselineMae": 6.060043143279162,
+        "candidateMae": 6.105633730418921
+      },
+      {
+        "gameCode": 151,
+        "round": 16,
+        "trainingN": 2394,
+        "trainingGames": 103,
+        "testN": 22,
+        "baselineMae": 5.378418731292624,
+        "candidateMae": 5.339378295912167
+      },
+      {
+        "gameCode": 153,
+        "round": 16,
+        "trainingN": 2394,
+        "trainingGames": 103,
+        "testN": 23,
+        "baselineMae": 7.063834216547934,
+        "candidateMae": 6.941538236969486
+      },
+      {
+        "gameCode": 157,
+        "round": 16,
+        "trainingN": 2394,
+        "trainingGames": 103,
+        "testN": 23,
+        "baselineMae": 5.17842082754405,
+        "candidateMae": 5.1904711881948336
+      },
+      {
+        "gameCode": 154,
+        "round": 16,
+        "trainingN": 2394,
+        "trainingGames": 103,
+        "testN": 23,
+        "baselineMae": 5.756631843853183,
+        "candidateMae": 5.636447122702611
       }
     ],
-    "intervalCoverage": 0.8036127836961556
+    "intervalCoverage": 0.8044425087108014
   },
   "coefficients": {
     "G": {
-      "n": 982,
-      "minutes": -0.5010931296937519,
-      "efficiencyPir": -0.15654587598288888
+      "n": 1037,
+      "minutes": -0.50059249439893,
+      "efficiencyPir": -0.18561854327826333
     },
     "F": {
-      "n": 824,
-      "minutes": -0.35190757364745034,
-      "efficiencyPir": -0.1444945558809767
+      "n": 867,
+      "minutes": -0.3023272824398599,
+      "efficiencyPir": -0.12353918401085719
     },
     "C": {
-      "n": 440,
-      "minutes": -0.8492071844811285,
-      "efficiencyPir": 0.21196091790750074
+      "n": 470,
+      "minutes": -0.9274385794853882,
+      "efficiencyPir": 0.30300355120894285
     }
   },
   "interval": {
     "active": true,
     "targetCoverage": 0.8,
-    "coverage": 0.8036127836961556,
-    "n": 2159,
-    "radius": 8.956597571468336
+    "coverage": 0.8044425087108014,
+    "n": 2296,
+    "radius": 8.926107293869924
   },
   "limitations": [
     "Partial historical reconstructions exclude unrecoverable pregame defensive context and momentum configuration; never activate live corrections.",
@@ -1203,6 +1257,30 @@
       "hitRate": 43.75,
       "over": 33,
       "under": 21
+    },
+    {
+      "round": 16,
+      "kind": "exact-frozen-input",
+      "n": 142,
+      "mae": 5.784819590223601,
+      "bias": -0.3180774267865268,
+      "minutesMae": 4.871801120013134,
+      "hits": 45,
+      "hitRate": 31.690140845070424,
+      "over": 56,
+      "under": 41
+    },
+    {
+      "round": 16,
+      "kind": "partial-reconstruction",
+      "n": 0,
+      "mae": null,
+      "bias": null,
+      "minutesMae": null,
+      "hits": 0,
+      "hitRate": null,
+      "over": 0,
+      "under": 0
     }
   ],
   "largestMisses": [
