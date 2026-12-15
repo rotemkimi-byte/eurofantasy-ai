@@ -16,7 +16,36 @@ function fixtures(payload,results=null){
 function currentRound(games,now=Date.now()){
  const today=dayKey(now);return games.find(g=>g.day>=today)?.round||games.at(-1)?.round||null;
 }
-const api={dayKey,fixtures,currentRound};
+const season='E2026';
+const liveInterval=15000;
+const liveWindow=6*60*60*1000;
+const clean=value=>String(value??'').trim();
+const number=value=>clean(value)!==''&&Number.isFinite(Number(value))?Number(value):null;
+function clockSeconds(value){
+ const match=/^(\d+):([0-5]\d)$/.exec(clean(value));
+ return match?Number(match[1])*60+Number(match[2]):null;
+}
+function readHeader(game,data){
+ if(typeof data?.Live!=='boolean'||clean(data.CompetitionReducedName)!==season)throw Error('Invalid game status');
+ const codes=[clean(data.CodeTeamA),clean(data.CodeTeamB)];
+ const home=codes.indexOf(game.local.club.code),away=codes.indexOf(game.road.club.code);
+ const scores=[number(data.ScoreA),number(data.ScoreB)];
+ if(home===-1||away===-1||home===away||scores.some(score=>score!==null&&(!Number.isInteger(score)||score<0)))throw Error('Invalid game scores');
+ const elapsed=clockSeconds(data.GameTime),quarter=clean(data.Quarter),clock=clean(data.RemainingPartialTime);
+ const final=!data.Live&&elapsed>=2400&&!quarter&&clock==='00:00'&&scores.every(score=>score!==null)&&scores[0]!==scores[1];
+ return {state:final?'final':data.Live?'live':'scheduled',home:scores[home],away:scores[away],elapsed,quarter,clock};
+}
+function readPlayers(game,data){
+ if(!Array.isArray(data?.Stats)||data.Stats.length!==2)throw Error('Missing box score');
+ const roster=data.Stats.flatMap(team=>Array.isArray(team.PlayersStats)?team.PlayersStats:[]);
+ const clubs=new Set(roster.map(player=>clean(player.Team)));
+ if(!clubs.has(game.local.club.code)||!clubs.has(game.road.club.code))throw Error('Invalid box score');
+ return roster.filter(player=>{
+  const minutes=clockSeconds(player.Minutes);
+  return clean(player.Player)&&number(player.Valuation)!==null&&minutes!==null&&(minutes>0||player.IsPlaying===1);
+ }).sort((a,b)=>Number(b.Valuation)-Number(a.Valuation)||Number(b.Points)-Number(a.Points));
+}
+const api={dayKey,fixtures,currentRound,readHeader,readPlayers};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.HomeDashboardCore=api;
 if(typeof document==='undefined')return;
@@ -46,17 +75,177 @@ panel.insertAdjacentHTML('beforeend',`
   <div class="hd-dialog-header"><h3 id="hdFullLeagueTitle" tabindex="-1" autofocus>טבלת הליגה</h3><form method="dialog"><button type="submit" class="secondary"><span aria-hidden="true">→</span> חזרה</button></form></div>
   <p id="hdTableStatus" role="status">טוען דירוג…</p>
   <div id="hdStandings"></div>
+ </dialog>
+ <dialog id="hdGameDialog" aria-labelledby="hdGameTitle">
+  <div class="hd-dialog-header"><h3 id="hdGameTitle" tabindex="-1" autofocus>סטטיסטיקת משחק</h3><form method="dialog"><button type="submit" class="secondary">חזרה</button></form></div>
+  <div class="hd-game-details">
+   <div id="hdGameScore"></div>
+   <p id="hdGameStatus" role="status"></p>
+   <div id="hdGameBox"></div>
+   <a id="hdGameSource" target="_blank" rel="noopener noreferrer">מקור הנתונים · EuroLeague ↗</a>
+  </div>
  </dialog>`);
 
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const scheduleDate=new Intl.DateTimeFormat('he-IL',{timeZone:zone,weekday:'long',day:'numeric',month:'numeric'});
 const time=value=>new Date(value).toLocaleTimeString('he-IL',{timeZone:zone,hour:'2-digit',minute:'2-digit',hour12:false});
 let games=[],leagueTeams=[],teamClubs=new Map(),busy=false,manual=false,selectedRound=null;
+const liveGames=new Map(),liveRequests=new Set(),boxScores=new Map();
+let activeGame=null;
+const tv='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 3 4 4 4-4m-6 8 5 2.5-5 2.5z"/></svg>';
 function club(c){return typeof canonicalTeam==='function'?canonicalTeam(c.name):c.abbreviatedName||c.name;}
 function crest(c){
  const raw=c.images?.crest||c.crest||c.logo;
  const url=typeof raw==='string'&&/^https:\/\//i.test(raw)?raw:null;
  return url?`<img class="hd-crest" src="${esc(url)}" alt="" loading="lazy">`:`<span class="hd-club-mark" aria-hidden="true">${esc(c.code||c.abbreviatedName||c.name.slice(0,3))}</span>`;
+}
+function gameStatus(game){
+ const latest=liveGames.get(game.gameCode);
+ if(game.played&&latest?.state!=='final')return {state:'final',home:game.local.score,away:game.road.score};
+ return latest||{state:'scheduled'};
+}
+function statusText(status){
+ if(status.state==='final')return 'הסתיים';
+ if(status.stale)return 'עדכון מתעכב';
+ const quarter=number(status.quarter);
+ if(status.state==='live'&&!status.quarter&&status.elapsed===1200)return 'מחצית';
+ if(!quarter)return 'לייב';
+ const period=quarter<=4?`רבע ${quarter}`:`הארכה ${quarter-4}`;
+ return clockSeconds(status.clock)!==null?`${period} · ${status.clock}`:period;
+}
+function gameSlot(game,preview=false){
+ const status=gameStatus(game);
+ if(status.state==='scheduled'){
+  const tip=game.confirmedHour===false?'טרם נקבעה':time(game.utcDate);
+  const label=Date.parse(game.utcDate)<Date.now()?'ממתין לעדכון':game.day===dayKey(Date.now())?'היום':'טרם שוחק';
+  return `<time datetime="${esc(game.utcDate)}">${tip}</time>${preview?`<span>${label}</span>`:''}`;
+ }
+ const heading=status.state==='live'?'לייב':'הסתיים';
+ const label=`${heading} · סטטיסטיקת משחק · ${club(game.local.club)} – ${club(game.road.club)}`;
+ return `<button type="button" class="hd-game-button" data-hd-open="${game.gameCode}" data-state="${status.state}" aria-haspopup="dialog" aria-label="${esc(label)}">
+  <span class="hd-game-indicator">${status.state==='live'?tv:''}${scoreLine(status)}</span><small>${esc(statusText(status))}</small>
+ </button>`;
+}
+function scoreLine(status){
+ if(status.home==null||status.away==null)return '';
+ return `<strong class="hd-schedule-score" aria-label="בית ${Number(status.home)}, חוץ ${Number(status.away)}"><span>${Number(status.home)}</span><span aria-hidden="true">:</span><span>${Number(status.away)}</span></strong>`;
+}
+function paintGame(game){
+ for(const slot of panel.querySelectorAll(`[data-hd-game="${game.gameCode}"]`)){
+  const html=gameSlot(game,slot.classList.contains('hd-match-top'));
+  if(slot.dataset.rendered===html)continue;
+  slot.dataset.rendered=html;
+  const button=slot.querySelector('button');
+  if(button){
+   const template=document.createElement('template');
+   template.innerHTML=html;
+   const next=template.content.firstElementChild;
+   if(next.tagName!=='BUTTON')continue;
+   button.dataset.state=next.dataset.state;
+   button.setAttribute('aria-label',next.getAttribute('aria-label'));
+   button.replaceChildren(...next.childNodes);
+  }else{
+   slot.innerHTML=html;
+  }
+ }
+}
+async function liveFeed(resource,game){
+ // Share each short-lived URL across viewers so the league CDN can coalesce requests.
+ const snapshot=Math.floor(Date.now()/liveInterval);
+ const url=`https://live.euroleague.net/api/${resource}?gamecode=${game.gameCode}&seasoncode=${season}&snapshot=${snapshot}`;
+ const response=await fetch(url,{signal:AbortSignal.timeout(8000)});
+ if(!response.ok)throw Error('EuroLeague feed unavailable');
+ return response.json();
+}
+async function refreshGame(game){
+ if(liveRequests.has(game.gameCode))return;
+ liveRequests.add(game.gameCode);
+ try{
+  const next=readHeader(game,await liveFeed('Header',game));
+  const previous=liveGames.get(game.gameCode);
+  if(next.state==='scheduled'&&previous?.state==='live')throw Error('Missing live status');
+  liveGames.set(game.gameCode,next);
+ }catch{
+  const previous=liveGames.get(game.gameCode);
+  if(previous?.state==='live')liveGames.set(game.gameCode,{...previous,stale:true});
+ }finally{
+  liveRequests.delete(game.gameCode);
+  paintGame(game);
+  if(activeGame?.gameCode===game.gameCode){
+   paintGameDetails(activeGame);
+   void refreshBox(activeGame);
+  }
+ }
+}
+function refreshScores(){
+ if(document.hidden)return;
+ const now=Date.now();
+ for(const game of games){
+  const start=Date.parse(game.utcDate),state=gameStatus(game).state;
+  if((state==='live'||(state!=='final'&&game.round===selectedRound))&&start<=now&&start>=now-liveWindow)void refreshGame(game);
+ }
+ if(activeGame)void refreshBox(activeGame);
+}
+const stats=[
+ ['PIR','Valuation'],['דק׳','Minutes'],['נק׳','Points'],['ריב׳','TotalRebounds'],
+ ['אס׳','Assistances'],['חט׳','Steals'],['חס׳','BlocksFavour'],['איב׳','Turnovers'],
+ ['עב׳','FoulsCommited'],['סחט','FoulsReceived'],['2 נק׳','FieldGoalsMade2','FieldGoalsAttempted2'],
+ ['3 נק׳','FieldGoalsMade3','FieldGoalsAttempted3'],['עונשין','FreeThrowsMade','FreeThrowsAttempted'],['+/-','Plusminus']
+];
+function paintGameDetails(game){
+ const status=gameStatus(game);
+ $('hdGameScore').innerHTML=scoreLine(status);
+ const box=boxScores.get(game.gameCode);
+ const message=box?.error?(box.players?'עדכון הסטטיסטיקה מתעכב · מוצגים הנתונים האחרונים':'הסטטיסטיקה עדיין לא זמינה · ננסה שוב')
+  :!box?.players?'טוען סטטיסטיקה…':`${statusText(status)} · התקבל ב־${time(box.received)}`;
+ if($('hdGameStatus').textContent!==message)$('hdGameStatus').textContent=message;
+ if(box?.players===$('hdGameBox').players)return;
+ $('hdGameBox').players=box?.players;
+ const players=box?.players;
+ if(!players?.length){
+  $('hdGameBox').innerHTML=players?'<p class="hd-empty">עדיין אין נתוני שחקנים למשחק.</p>':'';
+  return;
+ }
+ const teamName=player=>club(clean(player.Team)===game.local.club.code?game.local.club:game.road.club);
+ const leader=players[0];
+ const content=`<div class="hd-pir-leader"><span>מוביל PIR</span><bdi>${esc(leader.Player)} · ${esc(teamName(leader))}</bdi><strong>${Number(leader.Valuation)}</strong></div>
+  <div class="hd-box-scroll" tabindex="0" role="region" aria-label="סטטיסטיקת שחקנים, גלילה אופקית">
+   <table class="hd-box-table"><thead><tr><th scope="col">שחקן</th>${stats.map(([label],index)=>`<th scope="col"${index===0?' aria-sort="descending"':''}>${label}</th>`).join('')}</tr></thead>
+   <tbody>${players.map(player=>`<tr><th scope="row"><bdi>${esc(player.Player)}</bdi><small><bdi>${esc(teamName(player))}</bdi></small></th>${stats.map(([,key,attempts])=>`<td dir="ltr">${esc(player[key]??'–')}${attempts?`/${esc(player[attempts]??'–')}`:''}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  </div>`;
+ const scroller=$('hdGameBox').querySelector('.hd-box-scroll');
+ const offset=scroller?.scrollLeft||0,focused=scroller===document.activeElement;
+ $('hdGameBox').innerHTML=content;
+ const nextScroller=$('hdGameBox').querySelector('.hd-box-scroll');
+ nextScroller.scrollLeft=offset;
+ if(focused)nextScroller.focus({preventScroll:true});
+}
+async function refreshBox(game){
+ const previous=boxScores.get(game.gameCode);
+ const final=gameStatus(game).state==='final';
+ if(previous?.busy||previous?.final||(!final&&Date.now()-(previous?.started||0)<liveInterval))return;
+ const started=Date.now();
+ if(final&&previous?.requestedFinal&&started-previous.started<liveInterval)return;
+ boxScores.set(game.gameCode,{...previous,busy:true,started});
+ try{
+  const data=await liveFeed('Boxscore',game);
+  const players=readPlayers(game,data);
+  if(!players.length&&previous?.players?.length)throw Error('Empty box score');
+  boxScores.set(game.gameCode,{players,received:Date.now(),started,requestedFinal:final,final:final&&data.Live===false&&players.length>0});
+ }catch{
+  boxScores.set(game.gameCode,{...previous,started,busy:false,error:true,requestedFinal:final});
+ }
+ if(activeGame?.gameCode===game.gameCode)paintGameDetails(activeGame);
+}
+function openGame(game){
+ activeGame=game;
+ const gameTitle=$('hdGameTitle');
+ gameTitle.textContent=`${club(game.local.club)} – ${club(game.road.club)}`;
+ $('hdGameSource').href=`https://live.euroleague.net/api/Boxscore?gamecode=${game.gameCode}&seasoncode=${season}`;
+ paintGameDetails(game);
+ $('hdGameDialog').showModal();
+ if(gameStatus(game).state==='live')void refreshGame(game);
+ void refreshBox(game);
 }
 function renderSchedule(rows){
  $('hdScheduleLabel').textContent=`מחזור ${selectedRound} · ${rows.length} משחקים`;
@@ -71,9 +260,7 @@ function renderSchedule(rows){
    <ul>${matches.map(g=>`
     <li class="hd-schedule-game">
      <div class="hd-schedule-team">${crest(g.local.club)}<span class="hd-schedule-name"><bdi>${esc(club(g.local.club))}</bdi><small class="hd-home-label">בית</small></span></div>
-     <div class="hd-schedule-tip">${g.played
-      ?`<strong class="hd-schedule-score"><span>${g.local.score}</span><span aria-hidden="true">:</span><span>${g.road.score}</span></strong><small>הסתיים</small>`
-      :g.confirmedHour===false?'<small>שעה טרם נקבעה</small>':`<time datetime="${esc(g.utcDate)}">${time(g.utcDate)}</time>`}</div>
+     <div class="hd-schedule-tip" data-hd-game="${g.gameCode}">${gameSlot(g)}</div>
      <div class="hd-schedule-team">${crest(g.road.club)}<span class="hd-schedule-name"><bdi>${esc(club(g.road.club))}</bdi><small>חוץ</small></span></div>
     </li>`).join('')}</ul>
   </section>`).join('')||'<p class="hd-empty">אין משחקים זמינים למחזור הזה.</p>';
@@ -99,13 +286,13 @@ function renderStandings(){
  </table>`;
 }
 function renderGames(){
- const rows=games.filter(g=>Number(g.round)===selectedRound),days=[...new Set(rows.map(g=>g.day))],today=dayKey(Date.now());
+ const rows=games.filter(g=>Number(g.round)===selectedRound),days=[...new Set(rows.map(g=>g.day))];
  $('hdGamesStatus').textContent=`מחזור ${selectedRound} · ${days.length} סיבובי משחקים · שעות ישראל · גללו לצדדים ↔`;
  renderSchedule(rows);
  $('hdPreview').innerHTML=rows.map(g=>{
-  const turn=days.indexOf(g.day)+1,past=Date.parse(g.utcDate)<Date.now(),status=g.played?'הסתיים':past?'תוצאה טרם עודכנה':g.day===today?'היום':'טרם שוחק';
+  const turn=days.indexOf(g.day)+1;
   const shortDate=new Date(g.utcDate).toLocaleDateString('he-IL',{timeZone:zone,weekday:'short',day:'numeric',month:'numeric'});
-  return `<article class="hd-match ${g.played?'hd-finished':''}"><div class="hd-turn"><b>סיבוב ${turn}</b><span>${esc(shortDate)}</span></div><div class="hd-match-top"><time datetime="${esc(g.utcDate)}">${g.confirmedHour===false?'טרם נקבעה':time(g.utcDate)}</time><span>${status}</span></div><div class="hd-side"><b>${crest(g.local.club)}${esc(club(g.local.club))}</b><small>בית</small>${g.played?`<strong class="${g.local.score>g.road.score?'hd-winner':''}">${g.local.score}</strong>`:''}</div><span class="hd-vs" aria-hidden="true">VS</span><div class="hd-side"><b>${crest(g.road.club)}${esc(club(g.road.club))}</b><small>חוץ</small>${g.played?`<strong class="${g.road.score>g.local.score?'hd-winner':''}">${g.road.score}</strong>`:''}</div></article>`;
+  return `<article class="hd-match"><div class="hd-turn"><b>סיבוב ${turn}</b><span>${esc(shortDate)}</span></div><div class="hd-match-top" data-hd-game="${g.gameCode}">${gameSlot(g,true)}</div><div class="hd-side"><b>${crest(g.local.club)}${esc(club(g.local.club))}</b><small>בית</small></div><span class="hd-vs" aria-hidden="true">VS</span><div class="hd-side"><b>${crest(g.road.club)}${esc(club(g.road.club))}</b><small>חוץ</small></div></article>`;
  }).join('')||'<p class="hd-note">אין משחקים זמינים למחזור הזה.</p>';
  for(const button of $('hdRounds').querySelectorAll('button'))button.setAttribute('aria-current',Number(button.dataset.round)===selectedRound?'true':'false');
  $('hdPreview').scrollLeft=0;
@@ -113,6 +300,7 @@ function renderGames(){
 function selectRound(round){
  const roundChanged=selectedRound!==Number(round),preview=$('hdPreview'),previewOffset=preview.scrollLeft;
  selectedRound=Number(round);renderGames();
+ refreshScores();
  if(!roundChanged)preview.scrollLeft=previewOffset;
  const picker=$('hdRounds'),button=picker.querySelector('[aria-current="true"]');
  if(button){
@@ -152,14 +340,22 @@ async function loadTable(resultPromise){
 async function load(){if(busy)return;busy=true;$('hdRefresh').disabled=true;const resultPromise=json('./data/official-offense.json');await Promise.allSettled([loadGames(resultPromise),loadTable(resultPromise)]);busy=false;$('hdRefresh').disabled=false;}
 $('hdRounds').onclick=e=>{const button=e.target.closest('[data-round]');if(button){manual=true;selectRound(button.dataset.round);}};
 $('hdToday').onclick=()=>{manual=false;if(games.length)selectRound(currentRound(games));};
-$('hdRefresh').onclick=()=>void load();
+$('hdRefresh').onclick=()=>{void load();refreshScores();};
 $('hdToggleSchedule').onclick=()=>{
  const schedule=$('hdSchedule');
  schedule.hidden=!schedule.hidden;
  $('hdToggleSchedule').setAttribute('aria-expanded',String(!schedule.hidden));
 };
 $('hdOpenLeague').onclick=()=>$('hdLeagueDialog').showModal();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void load();});
+panel.addEventListener('click',event=>{
+ const button=event.target.closest('[data-hd-open]');
+ if(!button)return;
+ const game=games.find(item=>item.gameCode===Number(button.dataset.hdOpen));
+ if(game)openGame(game);
+});
+$('hdGameDialog').addEventListener('close',()=>{activeGame=null;});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){void load();refreshScores();}});
+setInterval(refreshScores,liveInterval);
 setInterval(()=>{if(!document.hidden)void load();},300000);
 void load();
 })(typeof window!=='undefined'?window:globalThis);
