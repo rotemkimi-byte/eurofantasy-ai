@@ -385,21 +385,20 @@ html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=pa
  line-height:1.4;font-variant-numeric:tabular-nums;
 }
 #hdGameBox:not([hidden]) { display:flex;flex:1;flex-direction:column;min-height:0; }
-.hd-pir-leader {
- display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:10px 12px;
- border:1px solid var(--hd-schedule-border);border-radius:12px;background:var(--hd-schedule-bg);color:var(--hd-schedule-accent);
+#hdTeamPicker,#hdStatGroups { display:grid;gap:4px; }
+#hdTeamPicker { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#hdStatGroups { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.hd-box-controls { flex:none;padding:6px 0; }
+#hdGameDialog :is(#hdTeamPicker,#hdStatGroups) button {
+ min-height:44px;min-width:0;padding:4px;font-size:14px;line-height:1.2;overflow-wrap:anywhere;
 }
-.hd-pir-leader span { font-size:14px;font-weight:750; }
-.hd-pir-leader strong { grid-area:1 / 2 / span 2;font-size:32px;font-variant-numeric:tabular-nums; }
-.hd-pir-leader bdi { grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:800; }
-.hd-box-controls { display:flex;align-items:center;gap:6px;flex:none;padding:6px 0; }
-#hdStatGroups { display:flex;flex:1;min-width:0;gap:3px; }
-#hdGameDialog .hd-box-controls button { min-height:44px;padding:4px 6px;font-size:14px;white-space:nowrap; }
-#hdGameDialog #hdStatGroups button { flex:1;min-width:0;max-width:112px; }
-#hdGameDialog #hdStatGroups button[aria-pressed=true] {
+#hdGameDialog :is(#hdTeamPicker,#hdStatGroups) button[aria-pressed=true] {
  background:var(--hd-schedule-bg);border-color:var(--hd-schedule-border);color:var(--hd-schedule-accent);
 }
-#hdGameDialog #hdSortPir { margin-inline-start:auto; }
+#hdGameDialog #hdSortPir {
+ padding:4px 2px;border:0;border-radius:4px;background:transparent;color:inherit;font-size:inherit;
+}
+#hdGameDialog #hdSortPir:hover { text-decoration:underline; }
 .hd-box-scroll {
  flex:1;min-height:160px;overflow-x:hidden;overflow-y:auto;touch-action:pan-y pinch-zoom;
  overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;
@@ -408,7 +407,10 @@ html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=pa
 #hdGameDialog .hd-box-table :is(th,td) {
  padding:9px 2px;white-space:nowrap;text-align:center;font-size:16px;font-variant-numeric:tabular-nums;
 }
-#hdGameDialog .hd-box-table thead th { position:sticky;top:0;z-index:1;background:var(--card2);font-size:14px; }
+#hdGameDialog .hd-box-table thead { position:sticky;top:0;z-index:1; }
+#hdGameDialog .hd-box-table thead :is(th,td) { position:static;background:var(--card2);font-size:14px; }
+#hdGameDialog .hd-box-table thead th { white-space:normal; }
+#hdGameDialog #hdTeamTotal :is(th,td) { background:var(--hd-schedule-bg);color:var(--hd-schedule-accent);font-weight:800; }
 #hdGameDialog .hd-box-table tr>:first-child { width:clamp(96px,34vw,280px);padding-inline:7px 4px;text-align:start;white-space:normal; }
 #hdGameDialog .hd-box-table tr>:nth-child(2) {
  width:clamp(42px,12vw,82px);background:var(--card2);font-weight:850;
@@ -418,7 +420,8 @@ html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=pa
 #hdBoxTable[data-group=summary] [data-stat-group=summary],
 #hdBoxTable[data-group=shooting] [data-stat-group=shooting],
 #hdBoxTable[data-group=defense] [data-stat-group=defense],
-#hdBoxTable[data-group=more] [data-stat-group=more] { display:table-cell; }
+#hdBoxTable[data-group=negative] [data-stat-group=negative],
+#hdBoxTable[data-group=positive] [data-stat-group=positive] { display:table-cell; }
 .hd-box-table th[scope=row] bdi { display:block;overflow-wrap:anywhere; }
 .hd-box-table small { display:block;margin-top:3px;font-size:12px; }
 @media(max-width:380px) {

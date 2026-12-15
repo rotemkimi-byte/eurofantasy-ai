@@ -35,17 +35,25 @@ function readHeader(game,data){
  const final=!data.Live&&elapsed>=2400&&!quarter&&clock==='00:00'&&scores.every(score=>score!==null)&&scores[0]!==scores[1];
  return {state:final?'final':data.Live?'live':'scheduled',home:scores[home],away:scores[away],elapsed,quarter,clock};
 }
-function readPlayers(game,data){
+function readBoxScore(game,data){
  if(!Array.isArray(data?.Stats)||data.Stats.length!==2)throw Error('Missing box score');
- const roster=data.Stats.flatMap(team=>Array.isArray(team.PlayersStats)?team.PlayersStats:[]);
- const clubs=new Set(roster.map(player=>clean(player.Team)));
- if(!clubs.has(game.local.club.code)||!clubs.has(game.road.club.code))throw Error('Invalid box score');
- return roster.filter(player=>{
+ const totals=new Map(), roster=[];
+ for(const team of data.Stats){
+  const players=Array.isArray(team.PlayersStats)?team.PlayersStats:[];
+  const codes=new Set(players.map(player=>clean(player.Team)).filter(Boolean));
+  if(codes.size!==1)throw Error('Invalid team box score');
+  const [code]=codes;
+  totals.set(code,team.totr??null);
+  roster.push(...players);
+ }
+ if(!totals.has(game.local.club.code)||!totals.has(game.road.club.code))throw Error('Invalid box score');
+ const players=roster.filter(player=>{
   const minutes=clockSeconds(player.Minutes);
   return clean(player.Player)&&number(player.Valuation)!==null&&minutes!==null&&(minutes>0||player.IsPlaying===1);
  }).sort((a,b)=>Number(b.Valuation)-Number(a.Valuation)||Number(b.Points)-Number(a.Points));
+ return {players,totals};
 }
-const api={dayKey,fixtures,currentRound,readHeader,readPlayers};
+const api={dayKey,fixtures,currentRound,readHeader,readBoxScore,readPlayers:(game,data)=>readBoxScore(game,data).players};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.HomeDashboardCore=api;
 if(typeof document==='undefined')return;
@@ -83,12 +91,9 @@ panel.insertAdjacentHTML('beforeend',`
    <p id="hdGameStatus" role="status"></p>
    <p id="hdGameEmpty" class="hd-empty" hidden>עדיין אין נתוני שחקנים למשחק.</p>
    <div id="hdGameBox" hidden>
-    <div class="hd-pir-leader">
-     <span>מוביל PIR</span><bdi id="hdPirLeaderName"></bdi><strong id="hdPirLeaderValue"></strong>
-    </div>
+    <div id="hdTeamPicker" role="group" aria-label="בחירת קבוצה"></div>
     <div class="hd-box-controls">
      <div id="hdStatGroups" role="group" aria-label="קבוצות נתונים"></div>
-     <button id="hdSortPir" type="button" class="secondary" aria-label="מיון מחדש לפי PIR">מיון PIR</button>
     </div>
     <div class="hd-box-scroll" tabindex="0" role="region" aria-label="סטטיסטיקת שחקנים">
      <table id="hdBoxTable" class="hd-box-table" data-group="summary"><thead id="hdBoxHead"></thead><tbody id="hdBoxRows"></tbody></table>
@@ -103,7 +108,7 @@ const scheduleDate=new Intl.DateTimeFormat('he-IL',{timeZone:zone,weekday:'long'
 const time=value=>new Date(value).toLocaleTimeString('he-IL',{timeZone:zone,hour:'2-digit',minute:'2-digit',hour12:false});
 let games=[],leagueTeams=[],teamClubs=new Map(),busy=false,manual=false,selectedRound=null;
 const liveGames=new Map(),liveRequests=new Set(),boxScores=new Map();
-let activeGame=null, displayedPlayers=null;
+let activeGame=null, displayedPlayers=null, selectedClub='';
 const playerRows=new Map();
 const tv='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 3 4 4 4-4m-6 8 5 2.5-5 2.5z"/></svg>';
 function club(c){return typeof canonicalTeam==='function'?canonicalTeam(c.name):c.abbreviatedName||c.name;}
@@ -207,16 +212,20 @@ const statGroups=[
   ['2 נק׳','FieldGoalsMade2','FieldGoalsAttempted2'],['3 נק׳','FieldGoalsMade3','FieldGoalsAttempted3'],['עונשין','FreeThrowsMade','FreeThrowsAttempted']
  ]],
  ['defense','הגנה',[
-  ['חט׳','Steals'],['חס׳','BlocksFavour'],['עב׳','FoulsCommited']
+  ['חטיפות','Steals'],['חסימות','BlocksFavour']
  ]],
- ['more','עוד',[
-  ['איב׳','Turnovers'],['סחט','FoulsReceived'],['+/-','Plusminus']
+ ['negative','שלילי',[
+  ['נחסם','BlocksAgainst'],['איבודים','Turnovers'],['עבירות','FoulsCommited']
+ ]],
+ ['positive','חיובי',[
+  ['עבירות שסחט','FoulsReceived'],['ריב׳ התקפה','OffensiveRebounds']
  ]]
 ];
 const stats=[['PIR','Valuation'],...statGroups.flatMap(([group,,columns])=>columns.map(([label,field,attempts])=>[label,field,attempts,group]))];
 const columnGroup=group=>group?` data-stat-group="${group}"`:'';
 $('hdStatGroups').innerHTML=statGroups.map(([group,label])=>`<button type="button" class="secondary" data-hd-group="${group}" aria-controls="hdBoxTable" aria-pressed="${group==='summary'}">${label}</button>`).join('');
-$('hdBoxHead').innerHTML=`<tr><th scope="col">שחקן</th>${stats.map(([label,,,group])=>`<th scope="col"${columnGroup(group)}>${label}</th>`).join('')}</tr>`;
+const statCells=()=>stats.map(([,,,group])=>`<td dir="ltr"${columnGroup(group)}></td>`).join('');
+$('hdBoxHead').innerHTML=`<tr><th scope="col">שחקן</th><th scope="col"><button id="hdSortPir" type="button" aria-label="מיון מחדש לפי PIR">PIR</button></th>${stats.slice(1).map(([label,,,group])=>`<th scope="col"${columnGroup(group)}>${label}</th>`).join('')}</tr><tr id="hdTeamTotal" hidden><th scope="row">סה״כ קבוצה</th>${statCells()}</tr>`;
 function selectStatGroup(group){
  $('hdBoxTable').dataset.group=group;
  for(const button of $('hdStatGroups').children)button.setAttribute('aria-pressed',String(button.dataset.hdGroup===group));
@@ -229,6 +238,27 @@ const pirHeading=$('hdBoxHead').rows[0].cells[1];
 function setText(element,value){
  if(element.textContent!==value)element.textContent=value;
 }
+function paintStatCells(row,values){
+ stats.forEach(([,field,attempts],index)=>{
+  const value=values[field]??'–';
+  setText(row.cells[index+1],attempts?`${value}/${values[attempts]??'–'}`:String(value));
+ });
+}
+function paintTeamSelection(box){
+ const totals=box?.totals?.get(selectedClub);
+ const totalRow=$('hdTeamTotal');
+ totalRow.hidden=!totals;
+ if(totals)paintStatCells(totalRow,totals);
+ for(const row of playerRows.values())row.hidden=Boolean(selectedClub&&row.dataset.club!==selectedClub);
+}
+$('hdTeamPicker').onclick=event=>{
+ const button=event.target.closest('[data-hd-club]');
+ if(!button||!activeGame||selectedClub===button.dataset.hdClub)return;
+ selectedClub=button.dataset.hdClub;
+ for(const item of $('hdTeamPicker').children)item.setAttribute('aria-pressed',String(item===button));
+ paintTeamSelection(boxScores.get(activeGame.gameCode));
+ $('hdGameBox').querySelector('.hd-box-scroll').scrollTop=0;
+};
 function paintGameDetails(game){
  const status=gameStatus(game);
  const score=scoreLine(status),scoreElement=$('hdGameScore');
@@ -247,9 +277,6 @@ function paintGameDetails(game){
  $('hdGameEmpty').hidden=!players||players.length>0;
  if(!players?.length)return;
  const teamName=player=>club(clean(player.Team)===game.local.club.code?game.local.club:game.road.club);
- const leader=players[0];
- setText($('hdPirLeaderName'),`${leader.Player} · ${teamName(leader)}`);
- setText($('hdPirLeaderValue'),String(Number(leader.Valuation)));
  const body=$('hdBoxRows');
  const latest=new Set();
  for(const player of players){
@@ -257,13 +284,11 @@ function paintGameDetails(game){
   let row=playerRows.get(key);
   if(!row){
    row=body.insertRow();
-   row.innerHTML=`<th scope="row"><bdi>${esc(player.Player)}</bdi><small><bdi>${esc(teamName(player))}</bdi></small></th>${stats.map(([,,,group])=>`<td dir="ltr"${columnGroup(group)}></td>`).join('')}`;
+   row.dataset.club=clean(player.Team);
+   row.innerHTML=`<th scope="row"><bdi>${esc(player.Player)}</bdi><small><bdi>${esc(teamName(player))}</bdi></small></th>${statCells()}`;
    playerRows.set(key,row);
   }
-  stats.forEach(([,field,attempts],index)=>{
-   const value=player[field]??'–';
-   setText(row.cells[index+1],attempts?`${value}/${player[attempts]??'–'}`:String(value));
-  });
+  paintStatCells(row,player);
   latest.add(row);
  }
  for(const [key,row] of playerRows){
@@ -271,7 +296,8 @@ function paintGameDetails(game){
   row.remove();
   playerRows.delete(key);
  }
- // The leader and values stay live while rows retain their positions during reading.
+ paintTeamSelection(box);
+ // Keep row positions stable during live updates.
  const sorted=[...latest].every((row,index)=>body.rows[index]===row);
  if(sorted)pirHeading.setAttribute('aria-sort','descending');
  else pirHeading.removeAttribute('aria-sort');
@@ -289,9 +315,9 @@ async function refreshBox(game){
  boxScores.set(game.gameCode,{...previous,busy:true,started});
  try{
   const data=await liveFeed('Boxscore',game);
-  const players=readPlayers(game,data);
+  const {players,totals}=readBoxScore(game,data);
   if(!players.length&&previous?.players?.length)throw Error('Empty box score');
-  boxScores.set(game.gameCode,{players,received:Date.now(),started,requestedFinal:final,final:final&&data.Live===false&&players.length>0});
+  boxScores.set(game.gameCode,{players,totals,received:Date.now(),started,requestedFinal:final,final:final&&data.Live===false&&players.length>0});
  }catch{
   boxScores.set(game.gameCode,{...previous,started,busy:false,error:true,requestedFinal:final});
  }
@@ -299,6 +325,8 @@ async function refreshBox(game){
 }
 function openGame(game){
  activeGame=game;
+ selectedClub='';
+ $('hdTeamPicker').innerHTML=`<button type="button" class="secondary" data-hd-club="" aria-pressed="true">שתי הקבוצות</button>${[game.local.club,game.road.club].map(team=>`<button type="button" class="secondary" data-hd-club="${esc(team.code)}" aria-pressed="false"><bdi>${esc(club(team))}</bdi></button>`).join('')}`;
  displayedPlayers=null;
  playerRows.clear();
  $('hdBoxRows').replaceChildren();
