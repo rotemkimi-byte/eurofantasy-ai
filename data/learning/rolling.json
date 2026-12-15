@@ -2,8 +2,8 @@
   "schema": "rolling-learning-v1",
   "season": "E2026",
   "engineId": "3b67c3db5b8cdec63439",
-  "updated_at": "2026-12-15T02:54:02.018927+00:00",
-  "exactCount": 2677,
+  "updated_at": "2026-12-15T23:31:14.339642+00:00",
+  "exactCount": 2842,
   "diagnostic": {
     "n": 547,
     "mae": 5.101119818496802,
@@ -16,10 +16,10 @@
   },
   "missingInputs": 347,
   "validation": {
-    "n": 2390,
-    "games": 103,
-    "baselineMae": 5.716153231900084,
-    "candidateMae": 5.670239234622127,
+    "n": 2550,
+    "games": 110,
+    "baselineMae": 5.69609443974716,
+    "candidateMae": 5.6488535094245,
     "active": false,
     "reason": "collecting-or-no-improvement",
     "folds": [
@@ -949,33 +949,96 @@
         "testN": 24,
         "baselineMae": 4.986010488233624,
         "candidateMae": 4.967156129716496
+      },
+      {
+        "gameCode": 161,
+        "round": 17,
+        "trainingN": 2625,
+        "trainingGames": 113,
+        "testN": 24,
+        "baselineMae": 5.865457938654327,
+        "candidateMae": 5.890247331646635
+      },
+      {
+        "gameCode": 169,
+        "round": 17,
+        "trainingN": 2625,
+        "trainingGames": 113,
+        "testN": 22,
+        "baselineMae": 5.6093106378757005,
+        "candidateMae": 5.535615419010051
+      },
+      {
+        "gameCode": 164,
+        "round": 17,
+        "trainingN": 2625,
+        "trainingGames": 113,
+        "testN": 24,
+        "baselineMae": 3.9264075905263343,
+        "candidateMae": 3.7919706586658024
+      },
+      {
+        "gameCode": 162,
+        "round": 17,
+        "trainingN": 2625,
+        "trainingGames": 113,
+        "testN": 23,
+        "baselineMae": 5.173399232386435,
+        "candidateMae": 5.100624402287166
+      },
+      {
+        "gameCode": 163,
+        "round": 17,
+        "trainingN": 2625,
+        "trainingGames": 113,
+        "testN": 21,
+        "baselineMae": 6.580993793261536,
+        "candidateMae": 6.582681954182018
+      },
+      {
+        "gameCode": 165,
+        "round": 17,
+        "trainingN": 2625,
+        "trainingGames": 113,
+        "testN": 24,
+        "baselineMae": 4.869196317707177,
+        "candidateMae": 4.7377142834953005
+      },
+      {
+        "gameCode": 166,
+        "round": 17,
+        "trainingN": 2625,
+        "trainingGames": 113,
+        "testN": 22,
+        "baselineMae": 5.953419397822851,
+        "candidateMae": 5.876912827525351
       }
     ],
-    "intervalCoverage": 0.8050209205020921
+    "intervalCoverage": 0.8074509803921569
   },
   "coefficients": {
     "G": {
-      "n": 1075,
-      "minutes": -0.5244799406622579,
-      "efficiencyPir": -0.18505838280992873
+      "n": 1143,
+      "minutes": -0.5162160700016056,
+      "efficiencyPir": -0.1920741761935
     },
     "F": {
-      "n": 897,
-      "minutes": -0.29502879068964477,
-      "efficiencyPir": -0.08297954454989392
+      "n": 946,
+      "minutes": -0.3363959564173461,
+      "efficiencyPir": -0.13692119386649051
     },
     "C": {
-      "n": 491,
-      "minutes": -0.9898786331496704,
-      "efficiencyPir": 0.29034296553734146
+      "n": 525,
+      "minutes": -0.9361090924967552,
+      "efficiencyPir": 0.26309611362824753
     }
   },
   "interval": {
     "active": true,
     "targetCoverage": 0.8,
-    "coverage": 0.8050209205020921,
-    "n": 2390,
-    "radius": 8.919037627344437
+    "coverage": 0.8074509803921569,
+    "n": 2550,
+    "radius": 8.861978225236216
   },
   "limitations": [
     "Partial historical reconstructions exclude unrecoverable pregame defensive context and momentum configuration; never activate live corrections.",
@@ -1308,6 +1371,30 @@
     },
     {
       "round": 16,
+      "kind": "partial-reconstruction",
+      "n": 0,
+      "mae": null,
+      "bias": null,
+      "minutesMae": null,
+      "hits": 0,
+      "hitRate": null,
+      "over": 0,
+      "under": 0
+    },
+    {
+      "round": 17,
+      "kind": "exact-frozen-input",
+      "n": 165,
+      "mae": 5.414755134024585,
+      "bias": -0.7596615569568622,
+      "minutesMae": 5.285610272788726,
+      "hits": 54,
+      "hitRate": 32.72727272727273,
+      "over": 67,
+      "under": 44
+    },
+    {
+      "round": 17,
       "kind": "partial-reconstruction",
       "n": 0,
       "mae": null,
