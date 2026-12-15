@@ -86,9 +86,12 @@ panel.insertAdjacentHTML('beforeend',`
     <div class="hd-pir-leader">
      <span>מוביל PIR</span><bdi id="hdPirLeaderName"></bdi><strong id="hdPirLeaderValue"></strong>
     </div>
-    <div class="hd-box-controls"><button id="hdSortPir" type="button" class="secondary">מיון מחדש לפי PIR</button></div>
-    <div class="hd-box-scroll" tabindex="0" role="region" aria-label="סטטיסטיקת שחקנים, גלילה אופקית">
-     <table class="hd-box-table"><thead id="hdBoxHead"></thead><tbody id="hdBoxRows"></tbody></table>
+    <div class="hd-box-controls">
+     <div id="hdStatGroups" role="group" aria-label="קבוצות נתונים"></div>
+     <button id="hdSortPir" type="button" class="secondary" aria-label="מיון מחדש לפי PIR">מיון PIR</button>
+    </div>
+    <div class="hd-box-scroll" tabindex="0" role="region" aria-label="סטטיסטיקת שחקנים">
+     <table id="hdBoxTable" class="hd-box-table" data-group="summary"><thead id="hdBoxHead"></thead><tbody id="hdBoxRows"></tbody></table>
     </div>
    </div>
    <a id="hdGameSource" target="_blank" rel="noopener noreferrer">מקור הנתונים · EuroLeague ↗</a>
@@ -196,13 +199,32 @@ function refreshScores(){
  }
  if(activeGame)void refreshBox(activeGame);
 }
-const stats=[
- ['PIR','Valuation'],['דק׳','Minutes'],['נק׳','Points'],['ריב׳','TotalRebounds'],
- ['אס׳','Assistances'],['חט׳','Steals'],['חס׳','BlocksFavour'],['איב׳','Turnovers'],
- ['עב׳','FoulsCommited'],['סחט','FoulsReceived'],['2 נק׳','FieldGoalsMade2','FieldGoalsAttempted2'],
- ['3 נק׳','FieldGoalsMade3','FieldGoalsAttempted3'],['עונשין','FreeThrowsMade','FreeThrowsAttempted'],['+/-','Plusminus']
+const statGroups=[
+ ['summary','כללי',[
+  ['דק׳','Minutes'],['נק׳','Points'],['ריב׳','TotalRebounds'],['אס׳','Assistances']
+ ]],
+ ['shooting','קליעה',[
+  ['2 נק׳','FieldGoalsMade2','FieldGoalsAttempted2'],['3 נק׳','FieldGoalsMade3','FieldGoalsAttempted3'],['עונשין','FreeThrowsMade','FreeThrowsAttempted']
+ ]],
+ ['defense','הגנה',[
+  ['חט׳','Steals'],['חס׳','BlocksFavour'],['עב׳','FoulsCommited']
+ ]],
+ ['more','עוד',[
+  ['איב׳','Turnovers'],['סחט','FoulsReceived'],['+/-','Plusminus']
+ ]]
 ];
-$('hdBoxHead').innerHTML=`<tr><th scope="col">שחקן</th>${stats.map(([label])=>`<th scope="col">${label}</th>`).join('')}</tr>`;
+const stats=[['PIR','Valuation'],...statGroups.flatMap(([group,,columns])=>columns.map(([label,field,attempts])=>[label,field,attempts,group]))];
+const columnGroup=group=>group?` data-stat-group="${group}"`:'';
+$('hdStatGroups').innerHTML=statGroups.map(([group,label])=>`<button type="button" class="secondary" data-hd-group="${group}" aria-controls="hdBoxTable" aria-pressed="${group==='summary'}">${label}</button>`).join('');
+$('hdBoxHead').innerHTML=`<tr><th scope="col">שחקן</th>${stats.map(([label,,,group])=>`<th scope="col"${columnGroup(group)}>${label}</th>`).join('')}</tr>`;
+function selectStatGroup(group){
+ $('hdBoxTable').dataset.group=group;
+ for(const button of $('hdStatGroups').children)button.setAttribute('aria-pressed',String(button.dataset.hdGroup===group));
+}
+$('hdStatGroups').onclick=event=>{
+ const button=event.target.closest('[data-hd-group]');
+ if(button)selectStatGroup(button.dataset.hdGroup);
+};
 const pirHeading=$('hdBoxHead').rows[0].cells[1];
 function setText(element,value){
  if(element.textContent!==value)element.textContent=value;
@@ -235,7 +257,7 @@ function paintGameDetails(game){
   let row=playerRows.get(key);
   if(!row){
    row=body.insertRow();
-   row.innerHTML=`<th scope="row"><bdi>${esc(player.Player)}</bdi><small><bdi>${esc(teamName(player))}</bdi></small></th>${stats.map(()=>'<td dir="ltr"></td>').join('')}`;
+   row.innerHTML=`<th scope="row"><bdi>${esc(player.Player)}</bdi><small><bdi>${esc(teamName(player))}</bdi></small></th>${stats.map(([,,,group])=>`<td dir="ltr"${columnGroup(group)}></td>`).join('')}`;
    playerRows.set(key,row);
   }
   stats.forEach(([,field,attempts],index)=>{
@@ -280,7 +302,8 @@ function openGame(game){
  displayedPlayers=null;
  playerRows.clear();
  $('hdBoxRows').replaceChildren();
- $('hdGameBox').querySelector('.hd-box-scroll').scrollTo(0,0);
+ selectStatGroup('summary');
+ $('hdGameBox').querySelector('.hd-box-scroll').scrollTop=0;
  const gameTitle=$('hdGameTitle');
  gameTitle.textContent=`${club(game.local.club)} – ${club(game.road.club)}`;
  $('hdGameSource').href=`https://live.euroleague.net/api/Boxscore?gamecode=${game.gameCode}&seasoncode=${season}`;
