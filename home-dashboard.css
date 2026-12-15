@@ -361,26 +361,60 @@ html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=pa
 .hd-schedule-tip:has(.hd-game-button) { padding:0; }
 .hd-schedule-tip .hd-game-indicator { flex-wrap:wrap;justify-content:center;gap:0 3px; }
 #hdPreview .hd-match-top:has(.hd-game-button) { min-height:44px; }
-#hdGameDialog { width:min(720px,95vw);max-height:85dvh;max-height:min(85dvh,760px);overflow:auto;background:var(--card); }
-#hdGameDialog .hd-dialog-header h3 { margin:0; }
-.hd-game-details { padding:12px; }
-#hdGameScore { display:grid;justify-content:center;font-size:30px; }
-#hdGameStatus { margin:5px 0 12px;text-align:center;color:var(--muted);font-size:12px; }
+#hdGameDialog {
+ --hd-player-width:clamp(120px,36vw,220px);
+ position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+ margin:0;padding:0;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain;
+ background:var(--card);color:var(--text);
+}
+#hdGameDialog[open] { display:flex;flex-direction:column; }
+#hdGameDialog .hd-dialog-header {
+ flex:none;margin:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
+}
+#hdGameDialog .hd-dialog-header h3 { font-size:clamp(20px,5vw,30px);margin:0;line-height:1.25; }
+#hdGameDialog .hd-dialog-header button {
+ min-height:44px;padding:8px 14px;border:1px solid #778398;background:#35445a;color:#fff;font-size:16px;white-space:nowrap;
+}
+.hd-game-details {
+ flex:1;display:flex;flex-direction:column;width:min(100%,1240px);min-height:0;margin:0 auto;
+ padding:12px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+}
+#hdGameScore { display:grid;justify-content:center;min-height:1.2em;font-size:clamp(38px,10vw,56px);font-variant-numeric:tabular-nums; }
+#hdGameScore .hd-schedule-score { gap:10px; }
+#hdGameStatus {
+ min-height:2.8em;margin:3px 0 4px;text-align:center;color:var(--muted);font-size:15px;
+ line-height:1.4;font-variant-numeric:tabular-nums;
+}
+#hdGameBox:not([hidden]) { display:flex;flex:1;flex-direction:column;min-height:0; }
 .hd-pir-leader {
- display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;padding:8px 10px;margin-bottom:8px;
- border:1px solid var(--hd-schedule-border);border-radius:10px;background:var(--hd-schedule-bg);color:var(--hd-schedule-accent);
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:10px 12px;
+ border:1px solid var(--hd-schedule-border);border-radius:12px;background:var(--hd-schedule-bg);color:var(--hd-schedule-accent);
 }
-.hd-pir-leader strong { margin-inline-start:auto;font-size:22px; }
-.hd-pir-leader bdi { font-size:13px;font-weight:750; }
-.hd-box-scroll { overflow:auto;max-height:46dvh;border:1px solid var(--line);border-radius:10px; }
-#hdGameDialog .hd-box-table { min-width:680px;table-layout:auto; }
-#hdGameDialog .hd-box-table :is(th,td) { white-space:nowrap;overflow-wrap:normal;text-align:center;padding:7px; }
-#hdGameDialog .hd-box-table thead th { position:sticky;top:0;z-index:2;background:var(--card2); }
+.hd-pir-leader span { font-size:14px;font-weight:750; }
+.hd-pir-leader strong { grid-area:1 / 2 / span 2;font-size:32px;font-variant-numeric:tabular-nums; }
+.hd-pir-leader bdi { grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:800; }
+.hd-box-controls { display:flex;justify-content:flex-end;flex:none;padding:5px 0; }
+#hdGameDialog #hdSortPir { min-height:44px;padding:6px 10px;font-size:14px; }
+.hd-box-scroll {
+ flex:1;min-height:160px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;
+}
+#hdGameDialog .hd-box-table { min-width:960px;table-layout:fixed;border-collapse:separate;border-spacing:0; }
+#hdGameDialog .hd-box-table :is(th,td) {
+ padding:9px 6px;white-space:nowrap;overflow-wrap:normal;text-align:center;font-size:16px;font-variant-numeric:tabular-nums;
+}
+#hdGameDialog .hd-box-table thead th { position:sticky;top:0;z-index:2;background:var(--card2);font-size:14px; }
 #hdGameDialog .hd-box-table tr>:first-child {
- position:sticky;inset-inline-start:0;z-index:1;background:var(--card);text-align:start;
- min-width:112px;max-width:138px;white-space:normal;
+ position:sticky;inset-inline-start:0;z-index:1;width:var(--hd-player-width);background:var(--card);text-align:start;
 }
-#hdGameDialog .hd-box-table thead tr>:first-child { z-index:3;background:var(--card2); }
-#hdGameDialog .hd-box-table tr>:nth-child(2) { font-weight:850;color:var(--hd-schedule-accent); }
-.hd-box-table small { display:block; }
-#hdGameSource { display:inline-block;margin-top:10px;color:var(--text);font-size:12px; }
+#hdGameDialog .hd-box-table tr>:nth-child(2) {
+ position:sticky;inset-inline-start:var(--hd-player-width);z-index:1;width:52px;background:var(--card2);
+ font-weight:850;color:var(--hd-schedule-accent);border-inline-end:1px solid var(--line);
+}
+#hdGameDialog .hd-box-table thead tr>:is(:first-child,:nth-child(2)) { z-index:3;background:var(--card2); }
+.hd-box-table th[scope=row] bdi { display:block;overflow:hidden;text-overflow:ellipsis; }
+.hd-box-table small { display:block;margin-top:3px;font-size:12px; }
+#hdGameSource { flex:none;align-self:flex-start;display:inline-block;margin-top:9px;color:var(--text);font-size:13px; }
+@media(max-height:550px) {
+ .hd-game-details { flex:none; }
+ .hd-box-scroll { height:46dvh;flex:none; }
+}

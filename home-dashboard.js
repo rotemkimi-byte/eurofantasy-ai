@@ -81,7 +81,16 @@ panel.insertAdjacentHTML('beforeend',`
   <div class="hd-game-details">
    <div id="hdGameScore"></div>
    <p id="hdGameStatus" role="status"></p>
-   <div id="hdGameBox"></div>
+   <p id="hdGameEmpty" class="hd-empty" hidden>עדיין אין נתוני שחקנים למשחק.</p>
+   <div id="hdGameBox" hidden>
+    <div class="hd-pir-leader">
+     <span>מוביל PIR</span><bdi id="hdPirLeaderName"></bdi><strong id="hdPirLeaderValue"></strong>
+    </div>
+    <div class="hd-box-controls"><button id="hdSortPir" type="button" class="secondary">מיון מחדש לפי PIR</button></div>
+    <div class="hd-box-scroll" tabindex="0" role="region" aria-label="סטטיסטיקת שחקנים, גלילה אופקית">
+     <table class="hd-box-table"><thead id="hdBoxHead"></thead><tbody id="hdBoxRows"></tbody></table>
+    </div>
+   </div>
    <a id="hdGameSource" target="_blank" rel="noopener noreferrer">מקור הנתונים · EuroLeague ↗</a>
   </div>
  </dialog>`);
@@ -91,7 +100,8 @@ const scheduleDate=new Intl.DateTimeFormat('he-IL',{timeZone:zone,weekday:'long'
 const time=value=>new Date(value).toLocaleTimeString('he-IL',{timeZone:zone,hour:'2-digit',minute:'2-digit',hour12:false});
 let games=[],leagueTeams=[],teamClubs=new Map(),busy=false,manual=false,selectedRound=null;
 const liveGames=new Map(),liveRequests=new Set(),boxScores=new Map();
-let activeGame=null;
+let activeGame=null, displayedPlayers=null;
+const playerRows=new Map();
 const tv='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 3 4 4 4-4m-6 8 5 2.5-5 2.5z"/></svg>';
 function club(c){return typeof canonicalTeam==='function'?canonicalTeam(c.name):c.abbreviatedName||c.name;}
 function crest(c){
@@ -192,33 +202,61 @@ const stats=[
  ['עב׳','FoulsCommited'],['סחט','FoulsReceived'],['2 נק׳','FieldGoalsMade2','FieldGoalsAttempted2'],
  ['3 נק׳','FieldGoalsMade3','FieldGoalsAttempted3'],['עונשין','FreeThrowsMade','FreeThrowsAttempted'],['+/-','Plusminus']
 ];
+$('hdBoxHead').innerHTML=`<tr><th scope="col">שחקן</th>${stats.map(([label])=>`<th scope="col">${label}</th>`).join('')}</tr>`;
+const pirHeading=$('hdBoxHead').rows[0].cells[1];
+function setText(element,value){
+ if(element.textContent!==value)element.textContent=value;
+}
 function paintGameDetails(game){
  const status=gameStatus(game);
- $('hdGameScore').innerHTML=scoreLine(status);
+ const score=scoreLine(status),scoreElement=$('hdGameScore');
+ if(scoreElement.dataset.score!==score){
+  scoreElement.dataset.score=score;
+  scoreElement.innerHTML=score;
+ }
  const box=boxScores.get(game.gameCode);
  const message=box?.error?(box.players?'עדכון הסטטיסטיקה מתעכב · מוצגים הנתונים האחרונים':'הסטטיסטיקה עדיין לא זמינה · ננסה שוב')
   :!box?.players?'טוען סטטיסטיקה…':`${statusText(status)} · התקבל ב־${time(box.received)}`;
- if($('hdGameStatus').textContent!==message)$('hdGameStatus').textContent=message;
- if(box?.players===$('hdGameBox').players)return;
- $('hdGameBox').players=box?.players;
+ setText($('hdGameStatus'),message);
  const players=box?.players;
- if(!players?.length){
-  $('hdGameBox').innerHTML=players?'<p class="hd-empty">עדיין אין נתוני שחקנים למשחק.</p>':'';
-  return;
- }
+ if(players===displayedPlayers)return;
+ displayedPlayers=players;
+ $('hdGameBox').hidden=!players?.length;
+ $('hdGameEmpty').hidden=!players||players.length>0;
+ if(!players?.length)return;
  const teamName=player=>club(clean(player.Team)===game.local.club.code?game.local.club:game.road.club);
  const leader=players[0];
- const content=`<div class="hd-pir-leader"><span>מוביל PIR</span><bdi>${esc(leader.Player)} · ${esc(teamName(leader))}</bdi><strong>${Number(leader.Valuation)}</strong></div>
-  <div class="hd-box-scroll" tabindex="0" role="region" aria-label="סטטיסטיקת שחקנים, גלילה אופקית">
-   <table class="hd-box-table"><thead><tr><th scope="col">שחקן</th>${stats.map(([label],index)=>`<th scope="col"${index===0?' aria-sort="descending"':''}>${label}</th>`).join('')}</tr></thead>
-   <tbody>${players.map(player=>`<tr><th scope="row"><bdi>${esc(player.Player)}</bdi><small><bdi>${esc(teamName(player))}</bdi></small></th>${stats.map(([,key,attempts])=>`<td dir="ltr">${esc(player[key]??'–')}${attempts?`/${esc(player[attempts]??'–')}`:''}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  </div>`;
- const scroller=$('hdGameBox').querySelector('.hd-box-scroll');
- const offset=scroller?.scrollLeft||0,focused=scroller===document.activeElement;
- $('hdGameBox').innerHTML=content;
- const nextScroller=$('hdGameBox').querySelector('.hd-box-scroll');
- nextScroller.scrollLeft=offset;
- if(focused)nextScroller.focus({preventScroll:true});
+ setText($('hdPirLeaderName'),`${leader.Player} · ${teamName(leader)}`);
+ setText($('hdPirLeaderValue'),String(Number(leader.Valuation)));
+ const body=$('hdBoxRows');
+ const latest=new Set();
+ for(const player of players){
+  const key=`${clean(player.Team)}:${clean(player.Player_ID)||player.Player}`;
+  let row=playerRows.get(key);
+  if(!row){
+   row=body.insertRow();
+   row.innerHTML=`<th scope="row"><bdi>${esc(player.Player)}</bdi><small><bdi>${esc(teamName(player))}</bdi></small></th>${stats.map(()=>'<td dir="ltr"></td>').join('')}`;
+   playerRows.set(key,row);
+  }
+  stats.forEach(([,field,attempts],index)=>{
+   const value=player[field]??'–';
+   setText(row.cells[index+1],attempts?`${value}/${player[attempts]??'–'}`:String(value));
+  });
+  latest.add(row);
+ }
+ for(const [key,row] of playerRows){
+  if(latest.has(row))continue;
+  row.remove();
+  playerRows.delete(key);
+ }
+ // The leader and values stay live while rows retain their positions during reading.
+ const sorted=[...latest].every((row,index)=>body.rows[index]===row);
+ if(sorted)pirHeading.setAttribute('aria-sort','descending');
+ else pirHeading.removeAttribute('aria-sort');
+ $('hdSortPir').onclick=()=>{
+  for(const row of latest)body.append(row);
+  pirHeading.setAttribute('aria-sort','descending');
+ };
 }
 async function refreshBox(game){
  const previous=boxScores.get(game.gameCode);
@@ -239,6 +277,10 @@ async function refreshBox(game){
 }
 function openGame(game){
  activeGame=game;
+ displayedPlayers=null;
+ playerRows.clear();
+ $('hdBoxRows').replaceChildren();
+ $('hdGameBox').querySelector('.hd-box-scroll').scrollTo(0,0);
  const gameTitle=$('hdGameTitle');
  gameTitle.textContent=`${club(game.local.club)} – ${club(game.road.club)}`;
  $('hdGameSource').href=`https://live.euroleague.net/api/Boxscore?gamecode=${game.gameCode}&seasoncode=${season}`;
