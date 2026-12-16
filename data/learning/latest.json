@@ -1,16 +1,16 @@
 {
   "schema": "learning-v1",
   "season": "E2026",
-  "modelId": "a7b35750775e0af90f04",
-  "updated_at": "2026-12-15T23:30:31.747356+00:00",
+  "modelId": "2efdc65603276d753408",
+  "updated_at": "2026-12-16T01:37:34.639150+00:00",
   "metrics": {
-    "n": 3736,
-    "mae": 5.693113759698012,
-    "bias": -0.46644996269035305,
-    "minutesMae": 5.09943536014885,
+    "n": 3737,
+    "mae": 5.693342997810078,
+    "bias": -0.4680778263836356,
+    "minutesMae": 5.102032647983972,
     "hits": 1515,
-    "hitRate": 40.551391862955036,
-    "over": 1282,
+    "hitRate": 40.54054054054054,
+    "over": 1283,
     "under": 939
   },
   "eligibleMetrics": {
@@ -23,7 +23,7 @@
     "over": 0,
     "under": 0
   },
-  "legacyCount": 3736,
+  "legacyCount": 3737,
   "validation": {
     "n": 0,
     "games": 0,
@@ -160028,6 +160028,114 @@
           "outcome": "components-aligned"
         }
       ]
+    },
+    "fenemen ruzgar": {
+      "name": "Ruzgar Fenemen",
+      "n": 1,
+      "metrics": {
+        "n": 1,
+        "mae": 6.549776584487244,
+        "bias": -6.549776584487244,
+        "minutesMae": 14.8055,
+        "hits": 0,
+        "hitRate": 0.0,
+        "over": 1,
+        "under": 0
+      },
+      "games": [
+        {
+          "name": "Ruzgar Fenemen",
+          "key": "fenemen ruzgar",
+          "team": "Anadolu Efes",
+          "pos": "G",
+          "opponent": "Partizan",
+          "gameCode": 169,
+          "round": 17,
+          "start": "2026-12-15T17:15:00Z",
+          "basePir": 6.549776584487244,
+          "baseMinutes": 14.8055,
+          "servedPir": 6.284228736732169,
+          "servedMinutes": 14.88480502622857,
+          "status": "active",
+          "modelId": "d9eef8396c8b8679dd00",
+          "eligible": true,
+          "snapshotAt": "2026-12-15T02:54:30.737193+00:00",
+          "home": true,
+          "features": {
+            "basePir": 3.72,
+            "baseMin": 14,
+            "injuryBoost": 0.8055000000000001,
+            "injuryUsagePct": 0.942,
+            "missingStars": [
+              "Mike James",
+              "Collin Malcolm"
+            ],
+            "positionMatchPct": -12,
+            "teamPoints": 83.20445,
+            "margin": 0.8989,
+            "lastGameWeight": null,
+            "personalPrior": {
+              "historicalGames": 0,
+              "historyWeight": 0,
+              "sameTeam": false,
+              "avgPir": null,
+              "avgMinutes": null,
+              "currentSeasonWeight": 0,
+              "minutesWeight": 0,
+              "momentumPir": 0,
+              "momentumEnabled": false,
+              "hot": false,
+              "streaks": []
+            },
+            "currentSeasonWeight": 0,
+            "context": {
+              "involvementFactor": 1,
+              "defenseFactor": 1,
+              "defenseSample": 16,
+              "rival": "Carlik Jones",
+              "scenarios": [
+                {
+                  "id": "close",
+                  "minutes": 15.155157212394736,
+                  "weight": 0.8065272229651181,
+                  "observedGames": 0
+                },
+                {
+                  "id": "big-win",
+                  "minutes": 13.156414712394737,
+                  "weight": 0.11006897516416518,
+                  "observedGames": 0
+                },
+                {
+                  "id": "big-loss",
+                  "minutes": 13.600579712394737,
+                  "weight": 0.08340380187071676,
+                  "observedGames": 0
+                }
+              ],
+              "minutesCorrectionActive": false
+            }
+          },
+          "actualPir": 0.0,
+          "actualMinutes": 0.0,
+          "fouls": 0.0,
+          "actualStats": {
+            "points": 0.0,
+            "totalRebounds": 0.0,
+            "assistances": 0.0,
+            "turnovers": 0.0,
+            "foulsCommited": 0.0,
+            "fieldGoalsMadeTotal": 0.0,
+            "fieldGoalsAttemptedTotal": 0.0
+          },
+          "minutesContribution": -6.549776584487244,
+          "efficiencyContribution": 0.0,
+          "reason": "did-not-play",
+          "error": -6.549776584487244,
+          "servedError": -6.284228736732169,
+          "outcome": "miss"
+        }
+      ]
     }
   },
   "largestMisses": [
@@ -161703,13 +161811,13 @@
   ],
   "byPosition": {
     "G": {
-      "n": 1631,
-      "mae": 5.950174776177279,
-      "bias": -0.5063391675768002,
-      "minutesMae": 4.916450496714527,
+      "n": 1632,
+      "mae": 5.950542179246097,
+      "bias": -0.5100422542293188,
+      "minutesMae": 4.922509963321932,
       "hits": 633,
-      "hitRate": 38.81054567749847,
-      "over": 576,
+      "hitRate": 38.786764705882355,
+      "over": 577,
       "under": 422
     },
     "F": {
@@ -176415,6 +176523,98 @@
       "error": -0.20504055999999984,
       "servedError": -0.20504055999999984,
       "outcome": "components-aligned"
+    },
+    {
+      "name": "Ruzgar Fenemen",
+      "key": "fenemen ruzgar",
+      "team": "Anadolu Efes",
+      "pos": "G",
+      "opponent": "Partizan",
+      "gameCode": 169,
+      "round": 17,
+      "start": "2026-12-15T17:15:00Z",
+      "basePir": 6.549776584487244,
+      "baseMinutes": 14.8055,
+      "servedPir": 6.284228736732169,
+      "servedMinutes": 14.88480502622857,
+      "status": "active",
+      "modelId": "d9eef8396c8b8679dd00",
+      "eligible": true,
+      "snapshotAt": "2026-12-15T02:54:30.737193+00:00",
+      "home": true,
+      "features": {
+        "basePir": 3.72,
+        "baseMin": 14,
+        "injuryBoost": 0.8055000000000001,
+        "injuryUsagePct": 0.942,
+        "missingStars": [
+          "Mike James",
+          "Collin Malcolm"
+        ],
+        "positionMatchPct": -12,
+        "teamPoints": 83.20445,
+        "margin": 0.8989,
+        "lastGameWeight": null,
+        "personalPrior": {
+          "historicalGames": 0,
+          "historyWeight": 0,
+          "sameTeam": false,
+          "avgPir": null,
+          "avgMinutes": null,
+          "currentSeasonWeight": 0,
+          "minutesWeight": 0,
+          "momentumPir": 0,
+          "momentumEnabled": false,
+          "hot": false,
+          "streaks": []
+        },
+        "currentSeasonWeight": 0,
+        "context": {
+          "involvementFactor": 1,
+          "defenseFactor": 1,
+          "defenseSample": 16,
+          "rival": "Carlik Jones",
+          "scenarios": [
+            {
+              "id": "close",
+              "minutes": 15.155157212394736,
+              "weight": 0.8065272229651181,
+              "observedGames": 0
+            },
+            {
+              "id": "big-win",
+              "minutes": 13.156414712394737,
+              "weight": 0.11006897516416518,
+              "observedGames": 0
+            },
+            {
+              "id": "big-loss",
+              "minutes": 13.600579712394737,
+              "weight": 0.08340380187071676,
+              "observedGames": 0
+            }
+          ],
+          "minutesCorrectionActive": false
+        }
+      },
+      "actualPir": 0.0,
+      "actualMinutes": 0.0,
+      "fouls": 0.0,
+      "actualStats": {
+        "points": 0.0,
+        "totalRebounds": 0.0,
+        "assistances": 0.0,
+        "turnovers": 0.0,
+        "foulsCommited": 0.0,
+        "fieldGoalsMadeTotal": 0.0,
+        "fieldGoalsAttemptedTotal": 0.0
+      },
+      "minutesContribution": -6.549776584487244,
+      "efficiencyContribution": 0.0,
+      "reason": "did-not-play",
+      "error": -6.549776584487244,
+      "servedError": -6.284228736732169,
+      "outcome": "miss"
     },
     {
       "name": "Darius Karutasu",
@@ -517821,13 +518021,13 @@
       },
       {
         "label": "G",
-        "n": 1631,
-        "mae": 5.950174776177279,
-        "bias": -0.5063391675768002,
-        "minutesMae": 4.916450496714527,
+        "n": 1632,
+        "mae": 5.950542179246097,
+        "bias": -0.5100422542293188,
+        "minutesMae": 4.922509963321932,
         "hits": 633,
-        "hitRate": 38.81054567749847,
-        "over": 576,
+        "hitRate": 38.786764705882355,
+        "over": 577,
         "under": 422
       }
     ],
@@ -517845,13 +518045,13 @@
       },
       {
         "label": "Anadolu Efes",
-        "n": 193,
-        "mae": 5.495468038525209,
-        "bias": -0.21371928570802,
-        "minutesMae": 5.742568529768985,
+        "n": 194,
+        "mae": 5.500902618659033,
+        "bias": -0.24637937487698508,
+        "minutesMae": 5.789284671368113,
         "hits": 86,
-        "hitRate": 44.559585492227974,
-        "over": 59,
+        "hitRate": 44.329896907216494,
+        "over": 60,
         "under": 48
       },
       {
@@ -518144,13 +518344,13 @@
       },
       {
         "label": "17",
-        "n": 165,
-        "mae": 5.414897141129891,
-        "bias": -0.369355809721195,
-        "minutesMae": 5.175707124016923,
+        "n": 166,
+        "mae": 5.421733764282646,
+        "bias": -0.4065872601715929,
+        "minutesMae": 5.233717924474653,
         "hits": 50,
-        "hitRate": 30.303030303030305,
-        "over": 64,
+        "hitRate": 30.120481927710845,
+        "over": 65,
         "under": 51
       },
       {
@@ -518256,13 +518456,13 @@
       },
       {
         "label": "True",
-        "n": 1860,
-        "mae": 5.703016962749081,
-        "bias": -0.21452058713515348,
-        "minutesMae": 5.046175728953909,
+        "n": 1861,
+        "mae": 5.703471965232551,
+        "bias": -0.21792480852008206,
+        "minutesMae": 5.051419858062477,
         "hits": 748,
-        "hitRate": 40.215053763440864,
-        "over": 626,
+        "hitRate": 40.19344438473939,
+        "over": 627,
         "under": 486
       }
     ],
@@ -518280,13 +518480,13 @@
       },
       {
         "label": "did-not-play",
-        "n": 210,
-        "mae": 4.1325028367268954,
-        "bias": -4.1325028367268954,
-        "minutesMae": 12.156341430292144,
+        "n": 211,
+        "mae": 4.143959110412964,
+        "bias": -4.143959110412964,
+        "minutesMae": 12.168896684177017,
         "hits": 101,
-        "hitRate": 48.095238095238095,
-        "over": 109,
+        "hitRate": 47.867298578199055,
+        "over": 110,
         "under": 0
       },
       {
@@ -541832,23 +542032,23 @@
       "scheduledGames": 10,
       "gradedGames": 7,
       "baseline": {
-        "n": 165,
-        "mae": 5.414897141129891,
-        "bias": -0.369355809721195,
-        "minutesMae": 5.175707124016923,
+        "n": 166,
+        "mae": 5.421733764282646,
+        "bias": -0.4065872601715929,
+        "minutesMae": 5.233717924474653,
         "hits": 50,
-        "hitRate": 30.303030303030305,
-        "over": 64,
+        "hitRate": 30.120481927710845,
+        "over": 65,
         "under": 51
       },
       "served": {
-        "n": 165,
-        "mae": 5.414194113679916,
-        "bias": -0.3633818958339048,
-        "minutesMae": 5.176264764515376,
+        "n": 166,
+        "mae": 5.419435286107942,
+        "bias": -0.3990496478875088,
+        "minutesMae": 5.234749946814853,
         "hits": 50,
-        "hitRate": 30.303030303030305,
-        "over": 64,
+        "hitRate": 30.120481927710845,
+        "over": 65,
         "under": 51
       },
       "outcomes": [
@@ -541865,13 +542065,13 @@
         },
         {
           "label": "miss",
-          "n": 115,
-          "mae": 7.164854511026116,
-          "bias": -0.2668564529562676,
-          "minutesMae": 5.261111072701654,
+          "n": 116,
+          "mae": 7.159552115107677,
+          "bias": -0.32101955753843114,
+          "minutesMae": 5.3433902875921575,
           "hits": 0,
           "hitRate": 0.0,
-          "over": 64,
+          "over": 65,
           "under": 51
         },
         {
@@ -541911,13 +542111,13 @@
         },
         {
           "label": "did-not-play",
-          "n": 5,
-          "mae": 4.202275884,
-          "bias": -4.202275884,
-          "minutesMae": 11.75802,
+          "n": 6,
+          "mae": 4.5935260007478735,
+          "bias": -4.5935260007478735,
+          "minutesMae": 12.265933333333333,
           "hits": 0,
           "hitRate": 0.0,
-          "over": 5,
+          "over": 6,
           "under": 0
         },
         {
@@ -541949,13 +542149,13 @@
     }
   ],
   "servedMetrics": {
-    "n": 3736,
-    "mae": 5.687181216586451,
-    "bias": -0.46142059158294374,
-    "minutesMae": 5.094917708792099,
+    "n": 3737,
+    "mae": 5.687340983115792,
+    "bias": -0.4629787420097966,
+    "minutesMae": 5.097537427100217,
     "hits": 1515,
-    "hitRate": 40.551391862955036,
-    "over": 1281,
+    "hitRate": 40.54054054054054,
+    "over": 1282,
     "under": 940
   }
 }
