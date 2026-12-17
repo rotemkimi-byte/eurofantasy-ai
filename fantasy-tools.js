@@ -218,8 +218,9 @@ function mountWeakness() {
     if (!button) return;
     pendingPlayer = window.PlayerIdentity.key(leagueData.players[button.dataset.ftRankedPlayer][0]);
     switchView('player');
-    picker.focus({preventScroll:true});
-    root.querySelector('[data-ft-view="player"]').scrollIntoView({block:'nearest'});
+    const playerView = root.querySelector('[data-ft-view="player"]');
+    playerView.focus({preventScroll:true});
+    playerView.scrollIntoView({block:'nearest'});
   };
   rankMore.onclick = appendRanking;
   rankRetry.onclick = openRanking;
