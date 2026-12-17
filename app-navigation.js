@@ -4,11 +4,12 @@
 const original=document.querySelector('nav.tabs'),main=document.querySelector('main');
 if(!original||!main||document.getElementById('efNavigation'))return;
 const groups=[
- {id:'home',title:'בית',description:'הסגל שלך, סנכרון וכל הכלים',tabs:['team'],icon:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10'},
+ {id:'home',title:'בית',description:'הסגל שלך, סנכרון וכל הכלים',tabs:[],icon:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10'},
  {id:'players',title:'שחקנים',description:'שוק שחקנים, ביצועים ומדדים',tabs:['market','playerRisk','playerDna','playerMatchups','pirGraph','playerBoxScore','usage','playerFreeThrows','playerNegative','playerShots','playerPlusMinus','playerLineups','defense','injuries'],icon:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-3a8 8 0 0 1 16 0v3'},
  {id:'clubs',title:'קבוצות',description:'סגלים, תוצאות ומאצ׳אפים',tabs:['clubMarket','teamDna','teamMetrics','teamFreeThrows','matchups','pirWeakness'],icon:'M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 21v-3a6 6 0 0 1 12 0v3M3 8v6m18-6v6M2 21v-3m20 3v-3'},
+ {id:'roster',title:'הסגל שלי',tabs:['team'],icon:'M8 3l4 2 4-2 6 5-4 4-2-2v12H8V10l-2 2-4-4 6-5'},
  {id:'model',title:'אלגוריתם',description:'תחזיות, משקלים ובדיקה מול תוצאות',tabs:['learning','algorithm','componentForecast','data'],icon:'M12 4 3 20h18L12 4M12 4v10M3 20l9-6 9 6'},
- {id:'fantasy',title:'פנטזי',description:'בניית סגל, מציאות וקפטנים',tabs:['watchlist','popularity','negativeSurprises','pirCurve','absencePicks','optimizer','superSquad','bargains','captain','coach'],icon:'M7 3h10v7a5 5 0 0 1-10 0V3M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v6m-5 0h10'}
+ {id:'fantasy',title:'פנטזי',description:'בניית סגל, מציאות וקפטנים',tabs:['playerWeakness','roundLeaders','watchlist','popularity','negativeSurprises','pirCurve','absencePicks','optimizer','superSquad','bargains','captain','coach'],icon:'M7 3h10v7a5 5 0 0 1-10 0V3M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v6m-5 0h10'}
 ];
 const icon=g=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${g.icon}"/></svg>`;
 const categoryIcons={
@@ -19,6 +20,8 @@ const categoryIcons={
 };
 const toolPaths={team:'M8 3l4 2 4-2 6 5-4 4-2-2v12H8V10l-2 2-4-4 6-5',data:'M4 20V12h3v8M11 20V7h3v13M18 20V3h3v17',market:'M12 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M3 18v-2a6 6 0 0 1 9-5m1 2h4l5 5-4 4-5-5zm3 3h.1',pirGraph:'M3 18l6-7 5 3 7-10M3 21h18',usage:'M3 19a10 10 0 1 1 18 0M12 13l5-6M6 14h1m10 0h1M12 5v2',defense:'M12 3l8 3v7c0 5-8 9-8 9s-8-4-8-9V6l8-3',injuries:'M8 3l13 13-5 5L3 8zM16 3 3 16l5 5L21 8z',playerMatchups:'M3 3l18 18M3 7V3h4M21 3 3 21m14-18h4v4',clubMarket:'M12 3 2 8l10 5 10-5-10-5M2 13l10 5 10-5M2 18l10 5 10-5',teamMetrics:'M4 20V12h3v8M11 20V7h3v13M18 20V3h3v17',pirWeakness:'M20 12a8 8 0 1 1-8-8M16 12a4 4 0 1 1-4-4M12 12 22 2m-5 0h5v5'};
 Object.assign(toolPaths,{
+ playerWeakness:'M12 3l8 3v7c0 5-8 9-8 9s-8-4-8-9V6l8-3m0 4v5m0 3v.5',
+ roundLeaders:'M7 3h10v7a5 5 0 0 1-10 0V3M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 15v6m-5 0h10',
  playerShots:'M3 4h18v16H3zM8 4v6h8V4M6 4v3a6 6 0 0 0 12 0V4M7 15h.1m5-2h.1m5 4h.1',
  playerLineups:'M3 4h18v16H3zM12 4v16M7 8h.1m0 8h.1m10-8h.1m0 8h.1m-5-4h.1',
  playerDna:'M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 7a5 5 0 0 1 10 0M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4',
@@ -61,7 +64,7 @@ let entry=history.state?.efRoute;
 let pendingScroll=null;
 let scrollFrame=0;
 const home=document.createElement('section');home.id='efHome';home.className='tab';
-home.innerHTML='<div class="ef-intro"><p class="ef-kicker">EUROFANTASY AI</p><h2 tabindex="-1" id="efPageTitle">כל הכלים שלך</h2><p id="efPageDescription">כל הלשוניות, במקום מסודר אחד</p></div><article id="efRosterTools" class="ef-tool-card" aria-labelledby="efRosterTitle" hidden></article><label class="ef-search"><input id="efToolSearch" type="search" placeholder="מצא כלי" aria-label="מצא כלי" autocomplete="off"></label><div id="efToolGroups"></div><p id="efNoTools" hidden role="status">לא נמצאו כלים מתאימים. נסה חיפוש אחר.</p>';
+home.innerHTML='<div class="ef-intro"><p class="ef-kicker">EUROFANTASY AI</p><h2 tabindex="-1" id="efPageTitle">כל הכלים שלך</h2><p id="efPageDescription">כל הלשוניות, במקום מסודר אחד</p></div><label class="ef-search"><input id="efToolSearch" type="search" placeholder="מצא כלי" aria-label="מצא כלי" autocomplete="off"></label><div id="efToolGroups"></div><p id="efNoTools" hidden role="status">לא נמצאו כלים מתאימים. נסה חיפוש אחר.</p>';
 original.after(home);
 const toolbar=document.createElement('div');toolbar.id='efToolbar';toolbar.innerHTML='<button type="button" id="efBack" class="secondary" hidden><span aria-hidden="true">→</span> חזרה</button><button type="button" id="efAllTools" class="secondary">כל הכלים</button><span id="efToolCategoryLabel" hidden></span><h2 id="efCurrentSection"></h2><button type="button" id="efCategory" class="secondary">כלי האזור</button>';
 original.before(toolbar);
@@ -73,7 +76,7 @@ toolNav.id='efToolNav';
 toolbar.before(toolNav);
 toolNav.append(toolbar,subnav);
 const toolCategoryLabel=toolbar.querySelector('#efToolCategoryLabel');
-const bottom=document.createElement('nav');bottom.id='efNavigation';bottom.setAttribute('aria-label','ניווט ראשי');bottom.innerHTML=groups.map(g=>`<button type="button" data-ef-group="${g.id}">${icon(g)}<span>${g.title}</span></button>`).join('');document.body.appendChild(bottom);
+const bottom=document.createElement('nav');bottom.id='efNavigation';bottom.setAttribute('aria-label','ניווט ראשי');bottom.innerHTML=groups.filter(g=>g.id!=='model').map(g=>`<button type="button" data-ef-group="${g.id}">${icon(g)}<span>${g.title}</span></button>`).join('');document.body.appendChild(bottom);
 // Keep the dock outside the scrolling content on touch-sized screens.
 const pageScroll=document.createElement('div');
 pageScroll.id='efPageScroll';
@@ -121,20 +124,7 @@ function tools(g){
   .map(id=>byId.get(id)).filter(Boolean);
 }
 const aliases={data:'כלי פיתוח סנכרון יבוא ייבוא',watchlist:'מועדפים מעקב שחקנים',playerRisk:'סיכון קריסה תחזית PIR',playerDna:'סגנון שחקן מתפרצות',teamDna:'סגנון קבוצה קצב',playerBoxScore:'בוקס סקור סטטיסטיקה נקודות',usage:'יוסג שימוש פוזשנים',pirGraph:'PIR דקות קרדיט השוואה גרף משולב',optimizer:'אופטימייזר תקציב'};
-const toolButton=(b,g)=>b.dataset.tab==='team'
- ?`<button type="button" data-ef-tool="team">${icon({icon:'M8 3a4 4 0 0 0 8 0l4 2v4c-2 0-3 3-2 5v7H6v-7c1-2 0-5-2-5V5l4-2'})}<span>${esc(b.textContent)}</span></button>`
- :`<button type="button" data-ef-tool="${esc(b.dataset.tab)}">${toolIcon(b,g)}<span>${esc(b.textContent)}</span></button>`;
-const rosterTools=home.querySelector('#efRosterTools');
-const rosterTab=buttons().find(b=>b.dataset.tab==='team');
-if(rosterTab){
- rosterTools.innerHTML=`<h3 id="efRosterTitle">${icon({icon:toolPaths.team})}הסגל</h3><div class="ef-tool-grid"><button type="button" data-ef-tool="team">
-  <svg class="ef-roster-jersey" viewBox="0 0 28 32" aria-hidden="true">
-   <path fill="#10263e" stroke="#0b2036" stroke-width="1.6" stroke-linejoin="round" d="M2 4l7-3c.7 2.7 2.5 4.2 5 4.2S18.3 3.7 19 1l7 3c-2.7 5.6-2.9 8.8.5 11.2V30h-25V15.2C4.9 12.8 4.7 9.6 2 4Z"/>
-   <path fill="none" stroke="#f18b26" stroke-width="1.8" stroke-linejoin="round" d="M4.1 4.6c2.6 6.1 2.7 9.2-.6 12v11.2h21V16.6c-3.3-2.8-3.2-5.9-.6-12M7.5 2.7C8.5 6 10.7 7.6 14 7.6s5.5-1.6 6.5-4.9"/>
-  </svg>
-  <span>${esc(rosterTab.textContent)}</span>
- </button></div>`;
-}
+const toolButton=(b,g)=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}">${toolIcon(b,g)}<span>${esc(b.textContent)}</span></button>`;
 function updateAddress(id,tool,replace=false){
  const hash=tool?'#tool='+encodeURIComponent(id):id==='home'?'':'#area='+encodeURIComponent(id);
  if(!replace&&location.hash===hash)return;
@@ -150,11 +140,9 @@ function renderLanding(){
  const selected=groups.find(g=>g.id===group)||groups[0];
  document.getElementById('efPageTitle').textContent=group==='home'?'כל הכלים שלך':selected.title;
  document.getElementById('efPageDescription').textContent=group==='home'?'כל הלשוניות, במקום מסודר אחד':selected.description;
- const showRoster=group==='home'&&!filter&&Boolean(rosterTab);
- rosterTools.hidden=!showRoster;
- const shown=filter?groups:group==='home'?groups:[selected];let count=0;
+ const shown=filter?groups:group==='home'?groups.filter(g=>g.id!=='roster'):[selected];let count=0;
  document.getElementById('efToolGroups').innerHTML=shown.map(g=>{
-  const list=tools(g).filter(b=>!(showRoster&&b===rosterTab)&&(!filter||(b.textContent+' '+g.title+(' '+(aliases[b.dataset.tab]||''))).toLocaleLowerCase().includes(filter)));
+  const list=tools(g).filter(b=>!filter||(b.textContent+' '+g.title+(' '+(aliases[b.dataset.tab]||''))).toLocaleLowerCase().includes(filter));
   count+=list.length;
   if(!list.length)return '';
   const grid=items=>`<div class="ef-tool-grid">${items.map(b=>toolButton(b,g)).join('')}</div>`;
@@ -184,8 +172,8 @@ function paint(){
  toolCategoryLabel.textContent=landing?'':selected.title;
  document.getElementById('efCurrentSection').textContent=landing?selected.title:(active?.textContent||selected.title);
  backButton.hidden=landing;
- document.getElementById('efCategory').hidden=landing;
- subnav.hidden=landing;
+ document.getElementById('efCategory').hidden=landing||group==='roster';
+ subnav.hidden=landing||group==='roster';
  subnav.innerHTML=landing?'':tools(selected).map(b=>`<button type="button" data-ef-tool="${esc(b.dataset.tab)}" aria-current="${b===active?'page':'false'}">${esc(b.textContent)}</button>`).join('');
  const currentButton=!landing&&subnav.querySelector('[aria-current="page"]');
  if(currentButton){
@@ -237,11 +225,15 @@ for(const root of [main,subnav])root.addEventListener('click',e=>{
 bottom.addEventListener('click',e=>{
  const b=e.target.closest('[data-ef-group]');
  if(!b)return;
+ if(b.dataset.efGroup==='roster'){
+  if(currentTool!=='team')buttons().find(button=>button.dataset.tab==='team')?.click();
+  return;
+ }
  openGroup(b.dataset.efGroup);
 });
 backButton.onclick=()=>{
  if(entry?.canGoBack)history.back();
- else openGroup(group,true);
+ else openGroup(group==='roster'?'home':group,true);
 };
 document.getElementById('efAllTools').onclick=()=>openGroup('home');
 document.getElementById('efCategory').onclick=()=>openGroup(group);

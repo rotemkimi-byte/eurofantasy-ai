@@ -325,31 +325,35 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
   };
 }
 
-function mount(root, player, upcomingTeam, settings) {
+function mount(root, player, upcomingTeam, settings, options = {}) {
   root.innerHTML = '<p class="sgh-loading" role="status">טוען משחקים מעונת 2026/27…</p>';
   historyRequest(player,(data,loading) => {
     if (!root.isConnected) return;
+    options.onUpdate?.(data,loading,settings.scope);
     if (!data) {
       root.innerHTML = '<p class="sgh-loading" role="status">נתוני המשחקים אינם זמינים כרגע.</p><button type="button" class="sgh-retry">נסה שוב</button>';
-      root.querySelector('button').onclick = () => mount(root,player,upcomingTeam,settings);
+      root.querySelector('button').onclick = () => mount(root,player,upcomingTeam,settings,options);
       return;
     }
-    renderCharts(root,data,upcomingTeam,settings,loading);
+    renderCharts(root,data,upcomingTeam,settings,loading,options);
   });
 }
 
-function renderCharts(root,data,upcomingTeam,settings,loading = false) {
+function renderCharts(root,data,upcomingTeam,settings,loading = false,options = {}) {
   if (!root.querySelector('section')) {
-    root.innerHTML = '<div class="sgh-controls"><select aria-label="טווח דקות לשני הגרפים" data-sgh-scope>'+
+    const controls = options.scopeControl ? '' : '<div class="sgh-controls">'+
+      '<select aria-label="טווח דקות לשני הגרפים" data-sgh-scope>'+
       '<option value="shared">PIR בדקות המשותפות</option><option value="full">PIR במשחק המלא</option>'+
-      '</select></div><section class="sgh-card" aria-label="גרף התקפי"></section>'+
+      '</select></div>';
+    root.innerHTML = controls+'<section class="sgh-card" aria-label="גרף התקפי"></section>'+
       '<section class="sgh-card" aria-label="גרף הגנתי"></section>';
   }
-  const scope = root.querySelector('[data-sgh-scope]');
+  const scope = options.scopeControl || root.querySelector('[data-sgh-scope]');
   scope.value = settings.scope;
   scope.onchange = () => {
     settings.scope = scope.value;
-    renderCharts(root,data,upcomingTeam,settings,loading);
+    options.onUpdate?.(data,loading,settings.scope);
+    renderCharts(root,data,upcomingTeam,settings,loading,options);
   };
   const [attack,defense] = root.querySelectorAll('.sgh-card');
   renderChart(attack,data,upcomingTeam,false,settings.attack,loading,attack.hasChildNodes(),settings.scope);
@@ -374,5 +378,5 @@ function mountTeam(root,schedule,team,upcomingTeam,settings) {
   renderChart(root.firstElementChild,{team,season},upcomingTeam,false,settings.attack,false);
 }
 
-window.SquadHistory = {mount,mountTeam,settings:()=>({scope:'shared',attack:{mode:'raw',range:'all',venue:'all'},defense:{mode:'raw',range:'all',venue:'all'}})};
+window.SquadHistory = {mount,mountTeam,boxPlayers,settings:()=>({scope:'shared',attack:{mode:'raw',range:'all',venue:'all'},defense:{mode:'raw',range:'all',venue:'all'}})};
 })();

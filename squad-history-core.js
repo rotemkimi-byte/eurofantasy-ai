@@ -73,6 +73,7 @@ function boxPlayers(game, box, displayName) {
     }
     return [{
       code:person.code, rawName:person.name, name:displayName(person.name),
+      photo:player.images?.headshot || player.images?.action,
       short:person.jerseyName?.trim() || person.name.split(',')[0],
       jerseyNumber:player.dorsal ?? '', pos:positions[player.position],
       team:home ? game.home : game.away, club, home, starter:stats.startFive === true,
