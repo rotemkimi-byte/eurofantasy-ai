@@ -225,7 +225,7 @@ const stats=[['PIR','Valuation'],...statGroups.flatMap(([group,,columns])=>colum
 const columnGroup=group=>group?` data-stat-group="${group}"`:'';
 $('hdStatGroups').innerHTML=statGroups.map(([group,label])=>`<button type="button" class="secondary" data-hd-group="${group}" aria-controls="hdBoxTable" aria-pressed="${group==='summary'}">${label}</button>`).join('');
 const statCells=()=>stats.map(([,,,group])=>`<td dir="ltr"${columnGroup(group)}></td>`).join('');
-$('hdBoxHead').innerHTML=`<tr><th scope="col">שחקן</th><th scope="col"><button id="hdSortPir" type="button" aria-label="מיון מחדש לפי PIR">PIR</button></th>${stats.slice(1).map(([label,,,group])=>`<th scope="col"${columnGroup(group)}>${label}</th>`).join('')}</tr><tr id="hdTeamTotal" hidden><th scope="row">סה״כ קבוצה</th>${statCells()}</tr>`;
+$('hdBoxHead').innerHTML=`<tr><th scope="col">שחקן</th><th scope="col" aria-sort="descending">PIR</th>${stats.slice(1).map(([label,,,group])=>`<th scope="col"${columnGroup(group)}>${label}</th>`).join('')}</tr><tr id="hdTeamTotal" hidden><th scope="row">סה״כ קבוצה</th>${statCells()}</tr>`;
 function selectStatGroup(group){
  $('hdBoxTable').dataset.group=group;
  for(const button of $('hdStatGroups').children)button.setAttribute('aria-pressed',String(button.dataset.hdGroup===group));
@@ -234,7 +234,6 @@ $('hdStatGroups').onclick=event=>{
  const button=event.target.closest('[data-hd-group]');
  if(button)selectStatGroup(button.dataset.hdGroup);
 };
-const pirHeading=$('hdBoxHead').rows[0].cells[1];
 function setText(element,value){
  if(element.textContent!==value)element.textContent=value;
 }
@@ -296,15 +295,13 @@ function paintGameDetails(game){
   row.remove();
   playerRows.delete(key);
  }
+ // Follow the current PIR ranking and move only rows that are out of order.
+ let nextRow=body.firstElementChild;
+ for(const row of latest){
+  if(row===nextRow)nextRow=nextRow.nextElementSibling;
+  else body.insertBefore(row,nextRow);
+ }
  paintTeamSelection(box);
- // Keep row positions stable during live updates.
- const sorted=[...latest].every((row,index)=>body.rows[index]===row);
- if(sorted)pirHeading.setAttribute('aria-sort','descending');
- else pirHeading.removeAttribute('aria-sort');
- $('hdSortPir').onclick=()=>{
-  for(const row of latest)body.append(row);
-  pirHeading.setAttribute('aria-sort','descending');
- };
 }
 async function refreshBox(game){
  const previous=boxScores.get(game.gameCode);

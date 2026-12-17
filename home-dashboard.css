@@ -361,13 +361,9 @@ html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=pa
 #hdGameDialog :is(#hdTeamPicker,#hdStatGroups) button[aria-pressed=true] {
  background:var(--hd-schedule-bg);border-color:var(--hd-schedule-border);color:var(--hd-schedule-accent);
 }
-#hdGameDialog #hdSortPir {
- padding:4px 2px;border:0;border-radius:4px;background:transparent;color:inherit;font-size:inherit;
-}
-#hdGameDialog #hdSortPir:hover { text-decoration:underline; }
 .hd-box-scroll {
  flex:1;min-height:160px;overflow-x:hidden;overflow-y:auto;touch-action:pan-y pinch-zoom;
- overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;
+ overscroll-behavior:contain;overflow-anchor:none;border:1px solid var(--line);border-radius:10px;
 }
 #hdGameDialog .hd-box-table { width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0; }
 #hdGameDialog .hd-box-table :is(th,td) {
