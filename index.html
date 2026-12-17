@@ -531,25 +531,39 @@ html[data-theme="dark"] .weakPositionLetter {
 <section id="playerWeakness" class="tab">
   <div class="card ft-tool">
     <h3>חולשת שחקן</h3>
-    <div class="ft-filters">
-      <label>בחירת שחקן<select data-ft-player disabled><option>טוען שחקנים…</option></select></label>
-      <label>טווח דקות<select data-ft-scope>
-        <option value="shared">דקות משותפות</option><option value="full">משחק מלא</option>
-      </select></label>
+    <div class="ft-segments" role="group" aria-label="תצוגת חולשת שחקן">
+      <button type="button" data-ft-view="league" aria-pressed="true" aria-controls="ftWeakLeague">טבלת דירוג</button>
+      <button type="button" data-ft-view="player" aria-pressed="false" aria-controls="ftWeakPlayer">בחירת שחקן</button>
     </div>
-    <p class="muted" data-ft-weak-status role="status"></p>
-    <button type="button" class="secondary" data-ft-weak-retry hidden>נסה שוב</button>
-    <div data-ft-weak-table hidden>
-      <h4>היריבים שקלעו מולו הכי הרבה</h4>
-      <p class="muted" data-ft-weak-scope></p>
-      <div class="ft-scroll" tabindex="0" aria-label="טבלת יריבים">
-        <table class="ft-table">
-          <thead><tr><th scope="col">יריב</th><th scope="col">משחקים</th><th scope="col">דקות</th><th scope="col">נק׳ יריב</th><th scope="col">PIR יריב</th><th scope="col">נק׳ השחקן</th><th scope="col">PIR השחקן</th></tr></thead>
-          <tbody data-ft-weak-rows></tbody>
+    <div class="ft-segments ft-ranges" role="group" aria-label="טווח משחקים">
+      <button type="button" data-ft-range="all" aria-pressed="true">כל העונה</button>
+      <button type="button" data-ft-range="5" aria-pressed="false">5 אחרונים</button>
+      <button type="button" data-ft-range="3" aria-pressed="false">3 אחרונים</button>
+    </div>
+    <div id="ftWeakLeague">
+      <h4>שחקנים שהיריבים קלעו מולם הכי הרבה</h4>
+      <p class="muted ft-ranking-note">ממוצע נקודות של היריב בעמדה בדקות המשותפות. המדגם מציין כמה משחקים אומתו מתוך משחקי השחקן בטווח.</p>
+      <p class="muted" data-ft-rank-status role="status"></p>
+      <div class="ft-rank-table" data-ft-rank-table hidden>
+        <table>
+          <thead><tr><th scope="col" class="ft-rank-number">#</th><th scope="col">שחקן</th><th scope="col">נק׳ יריב</th><th scope="col">מדגם</th></tr></thead>
+          <tbody data-ft-rank-rows></tbody>
         </table>
       </div>
+      <button type="button" class="secondary ft-more" data-ft-rank-more hidden>הצג עוד שחקנים</button>
+      <button type="button" class="secondary ft-more" data-ft-rank-retry hidden>נסה שוב</button>
     </div>
-    <div data-ft-weak-history></div>
+    <div id="ftWeakPlayer" hidden>
+      <div class="ft-filters">
+        <label>בחירת שחקן<select data-ft-player disabled><option>טוען שחקנים…</option></select></label>
+        <label>טווח דקות<select data-ft-scope>
+          <option value="shared">דקות משותפות</option><option value="full">משחק מלא</option>
+        </select></label>
+      </div>
+      <p class="muted" data-ft-weak-status role="status"></p>
+      <button type="button" class="secondary" data-ft-weak-retry hidden>נסה שוב</button>
+      <div data-ft-weak-history></div>
+    </div>
   </div>
 </section>
 <section id="roundLeaders" class="tab">
@@ -3756,5 +3770,5 @@ html.ef-redesign[data-theme=light] #playerMatchups .pmModes button[aria-pressed=
 .pmHistoryControls{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .pmHistoryControls label,.pmHistoryControls select{min-width:0}
 .pmHistoryControls select{width:100%}
-</style><script src="./player-matchup-history.js?v=statistics-1"></script><script src="./squad-matchup.js?v=position-defense-2"></script><link rel="stylesheet" href="./squad-history.css?v=detail-close-1"><script src="./squad-history-core.js?v=fantasy-tools-1"></script><script src="./squad-history.js?v=fantasy-tools-1"></script><link rel="stylesheet" href="./fantasy-tools.css?v=1"><script src="./fantasy-tools.js?v=1"></script><script src="./squad-optimizer.js?v=saved-lineup-1"></script><link rel="stylesheet" href="./fantasy-compact.css?v=pir-curve-1"><link rel="stylesheet" href="./control-design.css?v=solid-focus-1"><link rel="stylesheet" href="./player-statistics.css?v=2"><script src="./learning-model-version.js"></script><script src="./learning.js"></script></body></html>
+</style><script src="./player-matchup-history.js?v=statistics-1"></script><script src="./squad-matchup.js?v=position-defense-2"></script><link rel="stylesheet" href="./squad-history.css?v=detail-close-1"><script src="./squad-history-core.js?v=fantasy-tools-1"></script><script src="./squad-history.js?v=weakness-ranges-1"></script><link rel="stylesheet" href="./fantasy-tools.css?v=2"><script src="./fantasy-tools.js?v=2"></script><script src="./squad-optimizer.js?v=saved-lineup-1"></script><link rel="stylesheet" href="./fantasy-compact.css?v=pir-curve-1"><link rel="stylesheet" href="./control-design.css?v=solid-focus-1"><link rel="stylesheet" href="./player-statistics.css?v=2"><script src="./learning-model-version.js"></script><script src="./learning.js"></script></body></html>
 

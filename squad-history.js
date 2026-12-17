@@ -152,7 +152,7 @@ const filters = [
   ['range','טווח משחקים',[['all','כל העונה'],['5','5 אחרונים'],['3','3 אחרונים']]],
   ['venue','בית או חוץ',[['all','בית וחוץ'],['home','משחקי בית'],['away','משחקי חוץ']]]
 ];
-const controls = (settings, team) => '<div class="sgh-controls">'+filters.filter(([key]) => !team || key !== 'mode').map(([key,label,options]) =>
+const controls = (settings, team, sharedRange) => '<div class="sgh-controls">'+filters.filter(([key]) => (!team || key !== 'mode') && (!sharedRange || key !== 'range')).map(([key,label,options]) =>
   '<select aria-label="'+label+'" data-sgh-filter="'+key+'">'+options.map(([k,v]) =>
     '<option value="'+k+'"'+(settings[key]===k?' selected':'')+'>'+v+'</option>').join('')+
     '</select>').join('')+'</div>';
@@ -233,11 +233,14 @@ function grid(points, defense, upcoming, mode, team) {
     }).join('')+'</div></div></div>';
 }
 
-function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh = false, scope = 'full') {
+function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh = false, scope = 'full', sharedRange = false) {
   const priorScroll = refresh ? el.querySelector('.sgh-scroll')?.scrollLeft : null;
   const activePoint = refresh ? el.querySelector('[data-sgh-game][aria-expanded="true"]')?.dataset.sghGame : null;
   const team = data.team;
-  const selectedRows = C.select(team ? data.season : data.attack,settings.range,settings.venue);
+  const selectedRows = sharedRange && settings.range !== 'all'
+    ? C.select(data.attack.filter(row => data.season.slice(-Number(settings.range)).some(game => game.code===row.code)),
+      'all',settings.venue)
+    : C.select(team ? data.season : data.attack,settings.range,settings.venue);
   const selectedGames = new Set(selectedRows.map(row=>row.code));
   const rows = defense ? data.defense.filter(row=>selectedGames.has(row.code)) : selectedRows;
   const shared = !team && scope === 'shared';
@@ -268,7 +271,7 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
     '<p class="sgh-empty">'+(shared ?
       (loading?'בודק דקות משותפות בדוחות המשחק…':'אין דקות משותפות מאומתות למשחקים שנבחרו.') :
       data.season.length?'אין נתונים למדגם שנבחר.':'אין משחקים מתועדים בעונה זו.')+'</p>')+
-    '<div class="sgh-options" id="'+optionsId+'"'+(settings.options?'':' hidden')+'>'+controls(settings,team)+
+    '<div class="sgh-options" id="'+optionsId+'"'+(settings.options?'':' hidden')+'>'+controls(settings,team,sharedRange)+
     (team?'':'<div class="sgh-legend"><span data-tone="good"><i></i> '+(defense?'פחות מהרגיל':'מעל הממוצע')+'</span>'+
     '<span data-tone="near"><i></i> סביב הממוצע (עד 1)</span><span data-tone="bad"><i></i> '+(defense?'יותר מהרגיל':'מתחת לממוצע')+'</span></div>')+
     '<div class="sgh-summary">'+summary.map(([label,val]) => metric(label,val)).join('')+'</div>'+
@@ -283,7 +286,7 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
     const key = event.target.dataset.sghFilter;
     if (!key) return;
     settings[key] = event.target.value;
-    renderChart(el,data,upcomingTeam,defense,settings,loading,false,scope);
+    renderChart(el,data,upcomingTeam,defense,settings,loading,false,scope,sharedRange);
     el.querySelector('[data-sgh-filter="'+key+'"]').focus({preventScroll:true});
   };
   let selected = null;
@@ -329,7 +332,6 @@ function mount(root, player, upcomingTeam, settings, options = {}) {
   root.innerHTML = '<p class="sgh-loading" role="status">טוען משחקים מעונת 2026/27…</p>';
   historyRequest(player,(data,loading) => {
     if (!root.isConnected) return;
-    options.onUpdate?.(data,loading,settings.scope);
     if (!data) {
       root.innerHTML = '<p class="sgh-loading" role="status">נתוני המשחקים אינם זמינים כרגע.</p><button type="button" class="sgh-retry">נסה שוב</button>';
       root.querySelector('button').onclick = () => mount(root,player,upcomingTeam,settings,options);
@@ -352,12 +354,11 @@ function renderCharts(root,data,upcomingTeam,settings,loading = false,options = 
   scope.value = settings.scope;
   scope.onchange = () => {
     settings.scope = scope.value;
-    options.onUpdate?.(data,loading,settings.scope);
     renderCharts(root,data,upcomingTeam,settings,loading,options);
   };
   const [attack,defense] = root.querySelectorAll('.sgh-card');
-  renderChart(attack,data,upcomingTeam,false,settings.attack,loading,attack.hasChildNodes(),settings.scope);
-  renderChart(defense,data,upcomingTeam,true,settings.defense,loading,defense.hasChildNodes(),settings.scope);
+  renderChart(attack,data,upcomingTeam,false,settings.attack,loading,attack.hasChildNodes(),settings.scope,options.sharedRange);
+  renderChart(defense,data,upcomingTeam,true,settings.defense,loading,defense.hasChildNodes(),settings.scope,options.sharedRange);
 }
 
 function mountTeam(root,schedule,team,upcomingTeam,settings) {

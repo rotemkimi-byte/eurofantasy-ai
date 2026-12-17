@@ -24,69 +24,119 @@ function mountWeakness() {
   const picker = root.querySelector('[data-ft-player]');
   const scopeControl = root.querySelector('[data-ft-scope]');
   const status = root.querySelector('[data-ft-weak-status]');
-  const table = root.querySelector('[data-ft-weak-table]');
-  const body = root.querySelector('[data-ft-weak-rows]');
-  const scopeNote = root.querySelector('[data-ft-weak-scope]');
   const historyHost = root.querySelector('[data-ft-weak-history]');
   const retry = root.querySelector('[data-ft-weak-retry]');
+  const rankTable = root.querySelector('[data-ft-rank-table]');
+  const rankBody = root.querySelector('[data-ft-rank-rows]');
+  const rankStatus = root.querySelector('[data-ft-rank-status]');
+  const rankMore = root.querySelector('[data-ft-rank-more]');
+  const rankRetry = root.querySelector('[data-ft-rank-retry]');
   const options = new Map();
-  let opening = false;
+  const byPlayer = new Map();
+  const pageSize = 36;
+  let displayed = 0;
+  let ranking = [];
+  let leagueData;
+  let openingRank = false;
+  let openingPicker = false;
+  let pendingPlayer;
+  let view = 'league';
+  let range = 'all';
+  const settings = history.settings();
 
-  function renderTable(data, loading, scope) {
-    const shared = scope === 'shared';
-    const attacks = new Map(data?.attack.map(row => [row.code,row]));
-    const rivals = new Map();
-    for (const row of data?.defense ?? []) {
-      const against = shared ? row.shared : row;
-      if (!Number.isFinite(against?.metrics.points)) continue;
-      const attack = attacks.get(row.code);
-      const own = shared ? attack?.shared : attack;
-      const samples = rivals.get(row.rival.code) || [];
-      samples.push({rival:row.rival, points:against.metrics.points, pir:against.pir,
-        minutes:shared ? row.overlap / 60 : row.minutes, ownPoints:own?.metrics.points, ownPir:own?.pir});
-      rivals.set(row.rival.code,samples);
-    }
-    const ranking = [...rivals.values()].map(samples => {
-      const means = Object.fromEntries(['points','minutes','pir','ownPoints','ownPir'].map(key =>
-        [key,average(samples.map(sample => sample[key]))]));
-      return {...means, rival:samples.at(-1).rival, games:samples.length};
-    }).sort((a,b) => b.points-a.points || b.games-a.games || a.rival.name.localeCompare(b.rival.name));
-    table.hidden = !ranking.length;
-    body.innerHTML = ranking.map(row => '<tr><th scope="row">'+
-      profile(row.rival,nameText(row.rival),'ft-table-player')+'</th>'+
-      [row.games,row.minutes,row.points,row.pir,row.ownPoints,row.ownPir].map(value =>
-        '<td>'+format(value)+'</td>').join('')+'</tr>').join('');
-    scopeNote.textContent = shared
-      ? 'ממוצעים למשחק בדקות המשותפות עם היריב שזוהה בעמדה. סדר הטבלה לפי נקודות היריב.'
-      : 'ממוצעים למשחק מלא מול היריב שזוהה בעמדה. עמודת הדקות מציגה את דקות היריב.';
-    status.textContent = loading && shared ? 'בודק דקות משותפות בדוחות המשחק…' :
-      !data ? '' : ranking.length ? '' : shared ? 'אין נתוני קליעה מאומתים בדקות משותפות לשחקן הזה.' :
-        'אין מאצ׳אפים מתועדים לשחקן הזה.';
+  function appendRanking() {
+    const start = displayed;
+    displayed += pageSize;
+    rankBody.insertAdjacentHTML('beforeend',ranking.slice(start,displayed).map((row,index) => {
+      const [rawName,team,jerseyNumber] = leagueData.players[row.code];
+      const player = {name:reorderCommaName(rawName),team:canonicalTeam(team),jerseyNumber};
+      const bar = ranking[0].points > 0 ? 100 * row.points/ranking[0].points : 0;
+      return '<tr><td class="ft-rank-number">'+(start+index+1)+'</td><th scope="row">'+
+        '<button type="button" class="ft-ranked-player" data-ft-ranked-player="'+esc(row.code)+'">'+
+        '<span class="ft-rank-kit" aria-hidden="true">'+squadJersey(player)+'</span>'+
+        '<span><strong>'+nameText(player)+'</strong><small><bdi>'+esc(player.team)+'</bdi></small></span>'+
+        '</button></th><td class="ft-rank-points"><strong>'+format(row.points)+'</strong>'+
+        '<span class="ft-rank-meter" aria-hidden="true"><i style="--fill:'+bar+'%"></i></span></td>'+
+        '<td class="ft-rank-sample"><bdi>'+row.verified+'/'+row.games+'</bdi>'+
+        '<small>'+format(row.minutes)+' דק׳</small></td></tr>';
+    }).join(''));
+    rankMore.hidden = displayed >= ranking.length;
   }
 
-  function showPlayer() {
+  function renderRanking() {
+    if (!leagueData) return;
+    ranking = Array.from(byPlayer,([code,events]) => {
+      const selected = range === 'all' ? events : events.slice(-Number(range));
+      const verified = selected.filter(row => row.length===4);
+      return {code,points:average(verified.map(row => row[1])),games:selected.length,
+        verified:verified.length,minutes:average(verified.map(row => row[3]/60))};
+    }).filter(row => row.verified && leagueData.players[row.code])
+      .sort((a,b) => b.points-a.points || b.verified-a.verified ||
+        leagueData.players[a.code][0].localeCompare(leagueData.players[b.code][0]));
+    displayed = 0;
+    rankBody.replaceChildren();
+    rankTable.hidden = !ranking.length;
+    rankStatus.textContent = ranking.length ? '' : 'אין מספיק דקות משותפות מאומתות בטווח שנבחר.';
+    appendRanking();
+  }
+
+  async function openRanking() {
+    if (leagueData || openingRank) return;
+    openingRank = true;
+    rankRetry.hidden = true;
+    rankStatus.textContent = 'טוען את דירוג הליגה…';
+    try {
+      const data = await window.loadGameData('player-weakness.json');
+      if (data.season!=='E2026' || data.version!==1) throw Error('Invalid ranking data');
+      const games = Object.entries(data.games).sort(([ca,a],[cb,b]) => a[2]-b[2] || Number(ca)-Number(cb));
+      for (const [,game] of games) {
+        for (const row of game[1]) {
+          if (!byPlayer.has(row[0])) byPlayer.set(row[0],[]);
+          byPlayer.get(row[0]).push(row);
+        }
+      }
+      leagueData = data;
+      renderRanking();
+    } catch {
+      rankStatus.textContent = 'דירוג הליגה אינו זמין כרגע.';
+      rankRetry.hidden = false;
+    } finally {
+      openingRank = false;
+    }
+  }
+
+  function showPlayer(force = false) {
     const player = options.get(picker.value);
-    if (!player) return;
-    if (player.id === historyHost.dataset.player) return;
+    if (!player || (!force && player.id === historyHost.dataset.player)) return;
     historyHost.dataset.player = player.id;
-    table.hidden = true;
     status.textContent = '';
     const charts = document.createElement('div');
     charts.className = 'sgh-root';
     historyHost.replaceChildren(charts);
-    const settings = history.settings();
     settings.scope = scopeControl.value;
+    settings.attack.range = settings.defense.range = range;
     scopeControl.onchange = () => { settings.scope = scopeControl.value; };
-    history.mount(charts,player,null,settings,{scopeControl,onUpdate:renderTable});
+    history.mount(charts,player,null,settings,{scopeControl,sharedRange:true});
   }
 
-  async function open() {
-    if (options.size || opening) return;
-    opening = true;
+  function selectPendingPlayer() {
+    const id = pendingPlayer;
+    pendingPlayer = null;
+    if (options.has(id)) picker.value = id;
+    showPlayer();
+  }
+
+  async function openPicker() {
+    if (options.size) {
+      selectPendingPlayer();
+      return;
+    }
+    if (openingPicker) return;
+    openingPicker = true;
     retry.hidden = true;
     status.textContent = 'טוען את רשימת השחקנים…';
     try {
-      const [schedule, logs] = await Promise.all([
+      const [schedule,logs] = await Promise.all([
         lastThreeFetch('./data/context/E2026-schedule.json'),
         lastThreeFetch('./data/euroleague-live-E2026.json')
       ]);
@@ -111,18 +161,53 @@ function mountWeakness() {
       }
       picker.replaceChildren(...ordered.map(p => new Option(p.name+(p.team ? ' · '+p.team : ''),p.id)));
       picker.disabled = false;
-      showPlayer();
+      selectPendingPlayer();
     } catch {
       status.textContent = 'רשימת השחקנים אינה זמינה כרגע.';
       retry.hidden = false;
     } finally {
-      opening = false;
+      openingPicker = false;
     }
   }
-  retry.onclick = open;
-  picker.onchange = showPlayer;
-  document.querySelector('[data-tab="playerWeakness"]').addEventListener('click',open);
-  if (root.classList.contains('active')) void open();
+
+  function switchView(next) {
+    view = next;
+    root.querySelector('#ftWeakLeague').hidden = view !== 'league';
+    root.querySelector('#ftWeakPlayer').hidden = view !== 'player';
+    for (const button of root.querySelectorAll('[data-ft-view]')) {
+      button.setAttribute('aria-pressed',String(button.dataset.ftView===view));
+    }
+    if (view==='league') void openRanking();
+    else void openPicker();
+  }
+
+  for (const button of root.querySelectorAll('[data-ft-view]')) {
+    button.onclick = () => switchView(button.dataset.ftView);
+  }
+  for (const button of root.querySelectorAll('[data-ft-range]')) {
+    button.onclick = () => {
+      range = button.dataset.ftRange;
+      for (const b of root.querySelectorAll('[data-ft-range]')) {
+        b.setAttribute('aria-pressed',String(b===button));
+      }
+      renderRanking();
+      showPlayer(true);
+    };
+  }
+  rankBody.onclick = event => {
+    const button = event.target.closest('[data-ft-ranked-player]');
+    if (!button) return;
+    pendingPlayer = window.PlayerIdentity.key(leagueData.players[button.dataset.ftRankedPlayer][0]);
+    switchView('player');
+    picker.focus({preventScroll:true});
+    root.querySelector('[data-ft-view="player"]').scrollIntoView({block:'nearest'});
+  };
+  rankMore.onclick = appendRanking;
+  rankRetry.onclick = openRanking;
+  retry.onclick = openPicker;
+  picker.onchange = () => showPlayer();
+  document.querySelector('[data-tab="playerWeakness"]').addEventListener('click',() => switchView(view));
+  if (root.classList.contains('active')) void openRanking();
 }
 
 function mountLeaders() {
