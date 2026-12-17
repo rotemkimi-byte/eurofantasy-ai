@@ -22,15 +22,17 @@
 
 .ft-segments { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; padding: 4px; margin-block: 12px; border: 1px solid #d5e1ed; border-radius: 12px; background: var(--card2,#edf2f7); }
 .ft-segments.ft-ranges { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.ft-segments button { min-height: 42px; padding: 6px; border: 1px solid transparent; border-radius: 8px; box-shadow: none; background: transparent; color: var(--text,#1b2b43); font-weight: 750; font-size: clamp(.8rem,3.4vw,.94rem); }
-.ft-segments button[aria-pressed="true"] { background: #182741; color: #ffca92; border-color: #263b5d; }
+#playerWeakness .ft-segments button { min-height: 42px; padding: 6px; border: 1px solid transparent; border-radius: 8px; box-shadow: none; background: transparent; color: var(--text,#1b2b43); font-weight: 750; font-size: clamp(.8rem,3.4vw,.94rem); }
+#playerWeakness .ft-segments button[aria-pressed="true"] { background: #182741; color: #ffca92; border-color: #263b5d; }
 .ft-ranking-note { margin-block: 4px 10px; font-size: .86rem; }
-.ft-rank-table table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 5px; }
-.ft-rank-table :is(th,td) { text-align: center; vertical-align: middle; padding: 3px; }
+.ft-rank-table table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0 5px; }
+.ft-rank-table :is(th,td) { text-align: center; vertical-align: middle; padding: 3px; border: 0; }
 .ft-rank-table th:nth-child(2) { text-align: start; }
 .ft-rank-table :is(th,td):nth-child(3) { width: clamp(52px,19%,100px); }
 .ft-rank-table :is(th,td):nth-child(4) { width: clamp(50px,17%,90px); }
 .ft-rank-table .ft-rank-number { width: clamp(27px,10%,48px); }
+#ftWeakLeague .ft-rank-table th { position: static; background: transparent; }
+#ftWeakLeague .ft-rank-table tbody th { color: inherit; }
 .ft-rank-table thead th { color: var(--muted,#526478); font-size: .74rem; }
 .ft-rank-table tbody tr { background: #17253d; color: #f3f6fc; }
 .ft-rank-table tbody tr:nth-child(even) { background: #20314e; }
