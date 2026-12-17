@@ -167,14 +167,18 @@ function matchOpponents(own, rivals, timeline) {
     })).sort((a,b) => b.overlap-a.overlap);
     const best = pairs[0];
     if (best.overlap > 0) {
-      if (!timeline.totals.get(best.rival.code).scoreValid) return best;
-      const metrics = empty();
-      for (const a of timeline.actions) {
-        if (a.id !== best.rival.code || !a.lineup.has(own.code)) continue;
-        metrics[a.stat]++;
-        metrics.points += a.points;
-      }
-      return {...best, stint:{pir:pir(metrics), metrics}};
+      const sharedStats = player => {
+        if (!timeline.totals.get(player.code).scoreValid) return null;
+        const metrics = empty();
+        for (const action of timeline.actions) {
+          if (action.id !== player.code || !action.lineup.has(own.code) ||
+              !action.lineup.has(best.rival.code)) continue;
+          metrics[action.stat]++;
+          metrics.points += action.points;
+        }
+        return {pir:pir(metrics), metrics};
+      };
+      return {...best, stint:sharedStats(best.rival), ownStint:sharedStats(own)};
     }
     return {rival:fallback, overlap:0};
   }
@@ -192,14 +196,16 @@ function sample(rows, seasonRows, mode, defense) {
   const ownAverage = rate ? (seasonRows.length ? ownRate*40 : null) : mean(seasonRows.map(r => r.pir));
   const points = rows.map(row => {
     const value = rate ? row.pir*40/row.minutes : row.pir;
-    const normal = defense ? (row.priorRate === null ? null : row.priorRate*(rate?40:row.minutes)) : ownAverage;
+    const normal = defense
+      ? (row.priorRate === null ? null : row.priorRate*(rate?40:row.minutes))
+      : row.stint && !rate ? (Number.isFinite(ownRate) ? ownRate*row.minutes : null) : ownAverage;
     const delta = normal === null ? null : value-normal;
     const direction = delta === null || Math.abs(delta) <= 1 ? 'near' : delta > 0 ? 'above' : 'below';
     const tone = direction === 'near' ? 'near' : (direction === (defense?'below':'above')?'good':'bad');
     return {...row, value, normal, delta, direction, tone};
   });
   const comparable = points.filter(p => p.normal !== null);
-  const reference = defense ? mean(comparable.map(p => p.normal)) : ownAverage;
+  const reference = defense || rows.some(row => row.stint) ? mean(comparable.map(p => p.normal)) : ownAverage;
   return {points, reference, comparable:comparable.length,
     difference:mean(comparable.map(p => p.delta)), actual:mean(points.map(p => p.value)),
     above:points.filter(p => p.direction === 'above').length, below:points.filter(p => p.direction === 'below').length};

@@ -98,14 +98,13 @@ async function history(p, publish) {
       const side = own.home ? 'away' : 'home';
       const common = {code:game.code,date:game.date,round:game.round,home:own.home,
         opponent:game[side],abbr:game[side+'Abbr'],rival,overlap:pair?.overlap};
-      attack.push({...common, pir:own.pir ?? game.pir, minutes:own.seconds/60, metrics:own.metrics});
+      attack.push({...common, pir:own.pir ?? game.pir, minutes:own.seconds/60, metrics:own.metrics,
+        shared:pair?.ownStint});
       if (!rival) continue;
-      const stint = pair.stint;
-      defense.push({...common, pir:stint?.pir ?? rival.pir, minutes:stint ? pair.overlap/60 : rival.seconds/60,
-        metrics:stint?.metrics ?? rival.metrics, stint:!!stint,
-        ...C.prior(logs.get(playerKey(rival.rawName)),game)});
+      defense.push({...common, pir:rival.pir, minutes:rival.seconds/60, metrics:rival.metrics,
+        shared:pair.stint, ...C.prior(logs.get(playerKey(rival.rawName)),game)});
     }
-    return {season,attack,defense,missing:games.length-matches.length};
+    return {season,attack,defense,playerName:p.name,missing:games.length-matches.length};
   };
   const matches = games.filter(game => game.own).map(game => ({
     game, pair:C.matchOpponents(game.own,game.roster.filter(r => r.home !== game.own.home),null)
@@ -178,19 +177,18 @@ function gameDetail(point, defense, mode) {
   return '<div class="sgh-detail-head">'+kit(point,rival?.jerseyNumber)+'<div><b>'+text(title)+'</b>'+
     '<small>'+sub.map(text).join(' · ')+'</small></div>'+
     '<button type="button" data-sgh-close aria-label="סגור פירוט">×</button></div>'+
-    '<div class="sgh-detail-stats">'+metric(defense && point.stint ? 'PIR בחפיפה' : 'PIR בפועל',value(point.pir))+
-    metric(defense && point.stint?'דקות חפיפה':'דקות משחק',value(point.minutes))+
+    '<div class="sgh-detail-stats">'+metric(point.stint ? 'PIR בדקות המשותפות' : 'PIR במשחק המלא',value(point.pir))+
+    metric(point.stint?'דקות משותפות':'דקות משחק',value(point.minutes))+
+    (point.stint ? metric('PIR במשחק המלא',value(point.fullPir))+metric('דקות במשחק המלא',value(point.fullMinutes)) : '')+
     (mode === 'rate' ? metric('PIR ל־40 דק׳',value(point.value)) : '')+
-    (defense ? metric('ממוצע אישי לפני המשחק',value(point.priorAverage))+
-      metric(mode==='rate'?'בסיס ל־40 דק׳':'בסיס לאותן דקות',value(point.normal))+
-      (point.stint ? metric('דקות במשחק המלא',value(rival.seconds/60))+metric('PIR במשחק המלא',value(rival.pir)) :
-        metric('דקות חפיפה',value(point.overlap == null ? null : point.overlap/60))) : '')+
-    metric(defense?'פער מהבסיס':'פער מהממוצע האישי',signed(point.delta))+
+    (defense ? metric('ממוצע אישי לפני המשחק',value(point.priorAverage)) : '')+
+    (defense || point.stint ? metric(mode==='rate'?'בסיס ל־40 דק׳':'בסיס לאותן דקות',value(point.normal)) : '')+
+    metric(defense || point.stint ? 'פער מהבסיס' : 'פער מהממוצע האישי',signed(point.delta))+
     Object.entries(labels).map(([k,l]) => metric(l,value(point.metrics[k]))).join('')+'</div>'+
-    '<p class="sgh-source">'+(defense ?
-      (point.stint?'PIR באירועים שבדקות החפיפה.':'מאצ׳אפ משוער · PIR של המשחק המלא.')+
-      ' '+(point.priorCount ? 'הבסיס חושב לפי '+point.priorCount+' משחקים קודמים העונה.' : 'עדיין אין משחקים קודמים העונה להשוואה.') :
-      (rival ? 'היריב בעמדה זוהה '+(point.overlap > 0 ? 'לפי מירב דקות החפיפה.':'לפי החמישייה ודקות הרוטציה.') : 'נתוני היריב בעמדה חסרים במשחק הזה.'))+'</p>';
+    '<p class="sgh-source">'+(point.stint ? 'החישוב כולל את האירועים של השחקן כשהשניים היו יחד על המגרש.' :
+      rival ? 'היריב בעמדה זוהה '+(point.overlap > 0 ? 'לפי מירב הדקות המשותפות.' : 'לפי החמישייה ודקות הרוטציה.') :
+      'נתוני היריב בעמדה חסרים במשחק הזה.')+
+    (defense && point.priorCount ? ' הבסיס חושב לפי '+point.priorCount+' משחקים קודמים העונה.' : '')+'</p>';
 }
 
 function teamGameDetail(point) {
@@ -235,14 +233,18 @@ function grid(points, defense, upcoming, mode, team) {
     }).join('')+'</div></div></div>';
 }
 
-function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh = false) {
+function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh = false, scope = 'full') {
   const priorScroll = refresh ? el.querySelector('.sgh-scroll')?.scrollLeft : null;
   const activePoint = refresh ? el.querySelector('[data-sgh-game][aria-expanded="true"]')?.dataset.sghGame : null;
   const team = data.team;
   const selectedRows = C.select(team ? data.season : data.attack,settings.range,settings.venue);
   const selectedGames = new Set(selectedRows.map(row=>row.code));
   const rows = defense ? data.defense.filter(row=>selectedGames.has(row.code)) : selectedRows;
-  const stats = team ? null : C.sample(rows,data.season,settings.mode,defense);
+  const shared = !team && scope === 'shared';
+  const measuredRows = shared ? rows.flatMap(row => row.shared ? [{
+    ...row, ...row.shared, minutes:row.overlap/60, stint:true, fullPir:row.pir, fullMinutes:row.minutes
+  }] : []) : rows;
+  const stats = team ? null : C.sample(measuredRows,data.season,settings.mode,defense);
   const points = team ? rows : set(stats.points,defense);
   const wins = team ? points.filter(p=>p.result==='W').length : 0;
   const summary = team ? [
@@ -251,7 +253,7 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
     ['ממוצע PIR יריבים',value(stats.actual)],['ממוצע רגיל מתואם',value(stats.reference)],
     ['פער ממוצע',signed(stats.difference)],['מאצ׳אפים במדגם',points.length]
   ] : [
-    ['ממוצע PIR עונתי',value(stats.reference)],['מעל הממוצע',stats.above],
+    [shared?'בסיס ממוצע לאותן דקות':'ממוצע PIR עונתי',value(stats.reference)],['מעל הממוצע',stats.above],
     ['מתחת לממוצע',stats.below],['משחקים במדגם',points.length]
   ];
   const optionsId = team?'sgh-results-options':defense?'sgh-defense-options':'sgh-attack-options';
@@ -259,19 +261,21 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
   const sliders = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14M7 3v4m6 1v4m-5 1v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const title = team
     ? 'תוצאות היריבה'
-    : (defense?'הגנה · PIR מול היריב':'התקפה · PIR של היריב');
-  el.innerHTML = '<div class="sgh-heading"><h5>'+title+'</h5>'+
+    : (defense?'הגנה · PIR של השחקן שמולו':'התקפה · PIR של '+data.playerName);
+  el.innerHTML = '<div class="sgh-heading"><h5>'+esc(title)+'</h5>'+
     '<button type="button" data-sgh-options aria-label="'+optionsLabel+'" aria-controls="'+optionsId+'" aria-expanded="'+Boolean(settings.options)+'">'+sliders+'</button></div>'+
     (points.length?grid(points,defense,upcomingTeam,settings.mode,team):
-    '<p class="sgh-empty">'+(data.season.length?'אין נתונים למדגם שנבחר.':'אין משחקים מתועדים בעונה זו.')+'</p>')+
+    '<p class="sgh-empty">'+(shared ?
+      (loading?'בודק דקות משותפות בדוחות המשחק…':'אין דקות משותפות מאומתות למשחקים שנבחרו.') :
+      data.season.length?'אין נתונים למדגם שנבחר.':'אין משחקים מתועדים בעונה זו.')+'</p>')+
     '<div class="sgh-options" id="'+optionsId+'"'+(settings.options?'':' hidden')+'>'+controls(settings,team)+
     (team?'':'<div class="sgh-legend"><span data-tone="good"><i></i> '+(defense?'פחות מהרגיל':'מעל הממוצע')+'</span>'+
     '<span data-tone="near"><i></i> סביב הממוצע (עד 1)</span><span data-tone="bad"><i></i> '+(defense?'יותר מהרגיל':'מתחת לממוצע')+'</span></div>')+
     '<div class="sgh-summary">'+summary.map(([label,val]) => metric(label,val)).join('')+'</div>'+
-    (team?'':defense?'<p class="sgh-source">'+(loading?'בודק דקות חפיפה מול דוחות המשחק…':'● חפיפה מאומתת · ◆ מאצ׳אפ משוער, משחק מלא')+
-      (stats.comparable<points.length?' · בסיס להשוואה ל־'+stats.comparable+' מתוך '+points.length:'')+
-      ' · חפיפה משקפת נוכחות משותפת על המגרש.</p>':
-      (data.missing?'<p class="sgh-source">בוקס סקור חסר ל־'+data.missing+' משחקים.</p>':''))+
+    (shared && (loading || measuredRows.length < rows.length) ?
+      '<p class="sgh-source">'+(loading?'בודק דקות משותפות בדוחות המשחק…':
+        'אימות דקות משותפות זמין ל־'+measuredRows.length+' מתוך '+rows.length+' משחקים במדגם.')+'</p>' : '')+
+    (!team && !defense && data.missing?'<p class="sgh-source">בוקס סקור חסר ל־'+data.missing+' משחקים.</p>':'')+
     '</div><div class="sgh-detail" hidden dir="rtl"></div>';
   const strip = el.querySelector('.sgh-scroll');
   if (strip) strip.scrollLeft = priorScroll ?? strip.scrollWidth;
@@ -279,7 +283,7 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
     const key = event.target.dataset.sghFilter;
     if (!key) return;
     settings[key] = event.target.value;
-    renderChart(el,data,upcomingTeam,defense,settings,loading);
+    renderChart(el,data,upcomingTeam,defense,settings,loading,false,scope);
     el.querySelector('[data-sgh-filter="'+key+'"]').focus({preventScroll:true});
   };
   let selected = null;
@@ -335,10 +339,21 @@ function mount(root, player, upcomingTeam, settings) {
 }
 
 function renderCharts(root,data,upcomingTeam,settings,loading = false) {
-  if (!root.querySelector('section')) root.innerHTML = '<section class="sgh-card" aria-label="גרף התקפי"></section><section class="sgh-card" aria-label="גרף הגנתי"></section>';
+  if (!root.querySelector('section')) {
+    root.innerHTML = '<div class="sgh-controls"><select aria-label="טווח דקות לשני הגרפים" data-sgh-scope>'+
+      '<option value="shared">PIR בדקות המשותפות</option><option value="full">PIR במשחק המלא</option>'+
+      '</select></div><section class="sgh-card" aria-label="גרף התקפי"></section>'+
+      '<section class="sgh-card" aria-label="גרף הגנתי"></section>';
+  }
+  const scope = root.querySelector('[data-sgh-scope]');
+  scope.value = settings.scope;
+  scope.onchange = () => {
+    settings.scope = scope.value;
+    renderCharts(root,data,upcomingTeam,settings,loading);
+  };
   const [attack,defense] = root.querySelectorAll('.sgh-card');
-  renderChart(attack,data,upcomingTeam,false,settings.attack,loading,attack.hasChildNodes());
-  renderChart(defense,data,upcomingTeam,true,settings.defense,loading,defense.hasChildNodes());
+  renderChart(attack,data,upcomingTeam,false,settings.attack,loading,attack.hasChildNodes(),settings.scope);
+  renderChart(defense,data,upcomingTeam,true,settings.defense,loading,defense.hasChildNodes(),settings.scope);
 }
 
 function mountTeam(root,schedule,team,upcomingTeam,settings) {
@@ -359,5 +374,5 @@ function mountTeam(root,schedule,team,upcomingTeam,settings) {
   renderChart(root.firstElementChild,{team,season},upcomingTeam,false,settings.attack,false);
 }
 
-window.SquadHistory = {mount,mountTeam,settings:()=>({attack:{mode:'raw',range:'all',venue:'all'},defense:{mode:'raw',range:'all',venue:'all'}})};
+window.SquadHistory = {mount,mountTeam,settings:()=>({scope:'shared',attack:{mode:'raw',range:'all',venue:'all'},defense:{mode:'raw',range:'all',venue:'all'}})};
 })();
