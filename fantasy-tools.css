@@ -28,9 +28,10 @@
 .ft-rank-table table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0 5px; }
 .ft-rank-table :is(th,td) { text-align: center; vertical-align: middle; padding: 3px; border: 0; }
 .ft-rank-table th:nth-child(2) { text-align: start; }
-.ft-rank-table :is(th,td):nth-child(3) { width: clamp(52px,19%,100px); }
-.ft-rank-table :is(th,td):nth-child(4) { width: clamp(50px,17%,90px); }
-.ft-rank-table .ft-rank-number { width: clamp(27px,10%,48px); }
+.ft-rank-table .ft-col-place { width: 10%; }
+.ft-rank-table .ft-col-player { width: 51%; }
+.ft-rank-table .ft-col-points { width: 21%; }
+.ft-rank-table .ft-col-sample { width: 18%; }
 #ftWeakLeague .ft-rank-table th { position: static; background: transparent; }
 #ftWeakLeague .ft-rank-table tbody th { color: inherit; }
 .ft-rank-table thead th { color: var(--muted,#526478); font-size: .74rem; }
