@@ -1,9 +1,9 @@
 {
   "schema": "rolling-learning-v1",
   "season": "E2026",
-  "engineId": "3e131674590846ddf729",
-  "updated_at": "2026-12-16T19:59:57.285364+00:00",
-  "exactCount": 2866,
+  "engineId": "7f69726eb54e7197e8e6",
+  "updated_at": "2026-12-17T01:29:09.881957+00:00",
+  "exactCount": 2913,
   "diagnostic": {
     "n": 547,
     "mae": 5.101119818496802,
@@ -16,10 +16,10 @@
   },
   "missingInputs": 347,
   "validation": {
-    "n": 2573,
-    "games": 111,
-    "baselineMae": 5.698234249383228,
-    "candidateMae": 5.6512597996328795,
+    "n": 2619,
+    "games": 113,
+    "baselineMae": 5.70187523011488,
+    "candidateMae": 5.656445610854638,
     "active": false,
     "reason": "collecting-or-no-improvement",
     "folds": [
@@ -1021,32 +1021,50 @@
         "testN": 22,
         "baselineMae": 6.032840552593542,
         "candidateMae": 6.029138361588448
+      },
+      {
+        "gameCode": 170,
+        "round": 17,
+        "trainingN": 2786,
+        "trainingGames": 120,
+        "testN": 23,
+        "baselineMae": 5.836506367167369,
+        "candidateMae": 5.901868592890115
+      },
+      {
+        "gameCode": 168,
+        "round": 17,
+        "trainingN": 2786,
+        "trainingGames": 120,
+        "testN": 23,
+        "baselineMae": 5.974559024477299,
+        "candidateMae": 5.991157075496706
       }
     ],
-    "intervalCoverage": 0.8068402642829382
+    "intervalCoverage": 0.8064146620847652
   },
   "coefficients": {
     "G": {
-      "n": 1153,
-      "minutes": -0.5079003685701362,
-      "efficiencyPir": -0.18270957069768812
+      "n": 1173,
+      "minutes": -0.5181045437411097,
+      "efficiencyPir": -0.17611628026141063
     },
     "F": {
-      "n": 953,
-      "minutes": -0.314714008410104,
-      "efficiencyPir": -0.143117281675824
+      "n": 967,
+      "minutes": -0.3066012808973455,
+      "efficiencyPir": -0.1393050468737824
     },
     "C": {
-      "n": 528,
-      "minutes": -0.9330509958962897,
-      "efficiencyPir": 0.2663060082810384
+      "n": 538,
+      "minutes": -0.9719807705290144,
+      "efficiencyPir": 0.26381176280880625
     }
   },
   "interval": {
     "active": true,
     "targetCoverage": 0.8,
-    "coverage": 0.8068402642829382,
-    "n": 2573,
+    "coverage": 0.8064146620847652,
+    "n": 2619,
     "radius": 8.871059431228332
   },
   "limitations": [
@@ -1393,14 +1411,14 @@
     {
       "round": 17,
       "kind": "exact-frozen-input",
-      "n": 189,
-      "mae": 5.473968496674363,
-      "bias": -0.6646041288277145,
-      "minutesMae": 5.454473649197729,
-      "hits": 59,
-      "hitRate": 31.216931216931215,
-      "over": 77,
-      "under": 53
+      "n": 236,
+      "mae": 5.556982543397719,
+      "bias": -0.6586481425292244,
+      "minutesMae": 5.244046328999591,
+      "hits": 72,
+      "hitRate": 30.508474576271187,
+      "over": 95,
+      "under": 69
     },
     {
       "round": 17,
