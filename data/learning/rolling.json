@@ -1,9 +1,9 @@
 {
   "schema": "rolling-learning-v1",
   "season": "E2026",
-  "engineId": "2ffa50310f13267b59d7",
-  "updated_at": "2026-12-17T19:25:58.371478+00:00",
-  "exactCount": 2913,
+  "engineId": "a757a7831cb8648f2792",
+  "updated_at": "2026-12-17T23:11:04.569511+00:00",
+  "exactCount": 3007,
   "diagnostic": {
     "n": 547,
     "mae": 5.101119818496802,
@@ -16,10 +16,10 @@
   },
   "missingInputs": 347,
   "validation": {
-    "n": 2619,
-    "games": 113,
-    "baselineMae": 5.70187523011488,
-    "candidateMae": 5.656445610854638,
+    "n": 2711,
+    "games": 117,
+    "baselineMae": 5.7026346133683905,
+    "candidateMae": 5.659173371400046,
     "active": false,
     "reason": "collecting-or-no-improvement",
     "folds": [
@@ -1039,33 +1039,69 @@
         "testN": 23,
         "baselineMae": 5.974559024477299,
         "candidateMae": 5.991157075496706
+      },
+      {
+        "gameCode": 171,
+        "round": 18,
+        "trainingN": 2854,
+        "trainingGames": 123,
+        "testN": 23,
+        "baselineMae": 4.900496010841708,
+        "candidateMae": 5.029685609616497
+      },
+      {
+        "gameCode": 172,
+        "round": 18,
+        "trainingN": 2854,
+        "trainingGames": 123,
+        "testN": 22,
+        "baselineMae": 7.184267533571069,
+        "candidateMae": 7.239053038010385
+      },
+      {
+        "gameCode": 173,
+        "round": 18,
+        "trainingN": 2854,
+        "trainingGames": 123,
+        "testN": 24,
+        "baselineMae": 5.552548751810343,
+        "candidateMae": 5.512734330500648
+      },
+      {
+        "gameCode": 174,
+        "round": 18,
+        "trainingN": 2854,
+        "trainingGames": 123,
+        "testN": 23,
+        "baselineMae": 5.330641093020161,
+        "candidateMae": 5.240886749904563
       }
     ],
-    "intervalCoverage": 0.8064146620847652
+    "intervalCoverage": 0.8052379195868683
   },
   "coefficients": {
     "G": {
-      "n": 1173,
-      "minutes": -0.5181045437411097,
-      "efficiencyPir": -0.17611628026141063
+      "n": 1209,
+      "minutes": -0.4659830279351582,
+      "efficiencyPir": -0.1134559174667655
     },
     "F": {
-      "n": 967,
-      "minutes": -0.3066012808973455,
-      "efficiencyPir": -0.1393050468737824
+      "n": 1002,
+      "minutes": -0.2954655676003427,
+      "efficiencyPir": -0.13420109387874993
     },
     "C": {
-      "n": 538,
-      "minutes": -0.9719807705290144,
-      "efficiencyPir": 0.26381176280880625
+      "n": 553,
+      "minutes": -0.9949321612416355,
+      "efficiencyPir": 0.28844182015957426
     }
   },
   "interval": {
     "active": true,
     "targetCoverage": 0.8,
-    "coverage": 0.8064146620847652,
-    "n": 2619,
-    "radius": 8.871059431228332
+    "coverage": 0.8052379195868683,
+    "n": 2711,
+    "radius": 8.9155090961564
   },
   "limitations": [
     "Partial historical reconstructions exclude unrecoverable pregame defensive context and momentum configuration; never activate live corrections.",
@@ -1431,6 +1467,30 @@
       "hitRate": null,
       "over": 0,
       "under": 0
+    },
+    {
+      "round": 18,
+      "kind": "exact-frozen-input",
+      "n": 94,
+      "mae": 5.7259969835225295,
+      "bias": 0.918831757917447,
+      "minutesMae": 5.123071901680235,
+      "hits": 28,
+      "hitRate": 29.78723404255319,
+      "over": 32,
+      "under": 34
+    },
+    {
+      "round": 18,
+      "kind": "partial-reconstruction",
+      "n": 0,
+      "mae": null,
+      "bias": null,
+      "minutesMae": null,
+      "hits": 0,
+      "hitRate": null,
+      "over": 0,
+      "under": 0
     }
   ],
   "largestMisses": [
@@ -1635,6 +1695,120 @@
       "replayKind": "exact-frozen-input",
       "baseFloor": 12.146150551303869,
       "baseCeiling": 31.57999143339006
+    },
+    {
+      "name": "Armoni Brooks",
+      "key": "armoni brooks",
+      "team": "Valencia",
+      "pos": "G",
+      "opponent": "Real Madrid",
+      "gameCode": 174,
+      "round": 18,
+      "start": "2026-12-17T19:45:00Z",
+      "basePir": 9.85586759197734,
+      "baseMinutes": 21.420170431544754,
+      "servedPir": 7.816366070000006,
+      "servedMinutes": 21.3793,
+      "status": "active",
+      "modelId": "a3e0e1e77611189a8e64",
+      "eligible": true,
+      "snapshotAt": "2026-12-17T14:43:37.179811+00:00",
+      "home": false,
+      "features": {
+        "basePir": 9.964841256622972,
+        "baseMin": 22.792354673913042,
+        "injuryBoost": 0.04549999999999994,
+        "injuryUsagePct": 0.0779999999999999,
+        "missingStars": [],
+        "positionMatchPct": -1.0104659267734517,
+        "teamPoints": 87.447,
+        "margin": -3.156,
+        "lastGameWeight": null,
+        "personalPrior": {
+          "historicalGames": 38,
+          "historyWeight": 0.45434782608695656,
+          "sameTeam": false,
+          "avgPir": 10.526315789473685,
+          "avgMinutes": 22.542981578947366,
+          "currentSeasonWeight": 0.8095238095238095,
+          "minutesWeight": 0.8947368421052632,
+          "momentumPir": 0,
+          "momentumEnabled": false,
+          "hot": false,
+          "streaks": [
+            {
+              "threshold": 20,
+              "longestRun": 2,
+              "nextGameSamples": 1,
+              "nextGameAvgPir": 4,
+              "continuedRate": 0
+            },
+            {
+              "threshold": 25,
+              "longestRun": 2,
+              "nextGameSamples": 1,
+              "nextGameAvgPir": 4,
+              "continuedRate": 0
+            },
+            {
+              "threshold": 30,
+              "longestRun": 1,
+              "nextGameSamples": 0,
+              "nextGameAvgPir": null,
+              "continuedRate": null
+            }
+          ]
+        },
+        "currentSeasonWeight": 0.8095238095238095,
+        "context": {
+          "involvementFactor": 1.0065183623072533,
+          "defenseFactor": 1.0108088131261357,
+          "defenseSample": 17,
+          "rival": "Theo Maledon",
+          "scenarios": [
+            {
+              "id": "close",
+              "minutes": 21.763524635753967,
+              "weight": 0.7913086050306184,
+              "observedGames": 5
+            },
+            {
+              "id": "big-win",
+              "minutes": 20.70083981788453,
+              "weight": 0.05723116114653337,
+              "observedGames": 2
+            },
+            {
+              "id": "big-loss",
+              "minutes": 19.9599639312357,
+              "weight": 0.1514602338228483,
+              "observedGames": 0
+            }
+          ],
+          "minutesCorrectionActive": true
+        }
+      },
+      "actualPir": 36,
+      "actualMinutes": 26.716666666666665,
+      "fouls": 3,
+      "actualStats": {
+        "points": 34,
+        "totalRebounds": 6,
+        "assistances": 3,
+        "turnovers": 1,
+        "foulsCommited": 3,
+        "fieldGoalsMadeTotal": 11,
+        "fieldGoalsAttemptedTotal": 18
+      },
+      "minutesContribution": 2.4370284896469623,
+      "efficiencyContribution": 23.707103918375697,
+      "reason": "efficiency",
+      "error": 26.14413240802266,
+      "servedError": 28.183633929999992,
+      "outcome": "miss",
+      "replayKind": "exact-frozen-input",
+      "baseFloor": 5.4355819377493875,
+      "baseCeiling": 13.724844392817207
     },
     {
       "name": "Dario Brizuela",
@@ -2395,120 +2569,6 @@
       "replayKind": "exact-frozen-input",
       "baseFloor": 3.0016245807455624,
       "baseCeiling": 8.726674390850514
-    },
-    {
-      "name": "Duane Washington",
-      "key": "duane washington",
-      "team": "Bayern Munich",
-      "pos": "G",
-      "opponent": "Baskonia",
-      "gameCode": 124,
-      "round": 13,
-      "start": "2026-11-19T19:00:00Z",
-      "basePir": 11.124508472111556,
-      "baseMinutes": 21.240331392924347,
-      "servedPir": 10.189631387919448,
-      "servedMinutes": 20.017918278334207,
-      "status": "active",
-      "modelId": "a6bc6d365db483e7fd6d",
-      "eligible": true,
-      "snapshotAt": "2026-11-19T10:29:49.216828+00:00",
-      "home": true,
-      "features": {
-        "basePir": 10.091091031685792,
-        "baseMin": 22.563544838709674,
-        "injuryBoost": 0.13068749999999996,
-        "injuryUsagePct": 0.22403571428571423,
-        "missingStars": [],
-        "positionMatchPct": 2.038859897466816,
-        "teamPoints": 90.48165,
-        "margin": 5.4533,
-        "lastGameWeight": null,
-        "personalPrior": {
-          "historicalGames": 23,
-          "historyWeight": 0.4080645161290323,
-          "sameTeam": false,
-          "avgPir": 11.043478260869565,
-          "avgMinutes": 21.930426086956523,
-          "currentSeasonWeight": 0.7142857142857143,
-          "minutesWeight": 0.8333333333333334,
-          "momentumPir": 0,
-          "momentumEnabled": false,
-          "hot": false,
-          "streaks": [
-            {
-              "threshold": 20,
-              "longestRun": 2,
-              "nextGameSamples": 1,
-              "nextGameAvgPir": 10,
-              "continuedRate": 0
-            },
-            {
-              "threshold": 25,
-              "longestRun": 1,
-              "nextGameSamples": 0,
-              "nextGameAvgPir": null,
-              "continuedRate": null
-            },
-            {
-              "threshold": 30,
-              "longestRun": 1,
-              "nextGameSamples": 0,
-              "nextGameAvgPir": null,
-              "continuedRate": null
-            }
-          ]
-        },
-        "currentSeasonWeight": 0.7142857142857143,
-        "context": {
-          "involvementFactor": 1.0139102803074684,
-          "defenseFactor": 1.0188401058127874,
-          "defenseSample": 12,
-          "rival": "Dj Stewart",
-          "scenarios": [
-            {
-              "id": "close",
-              "minutes": 21.570247580381935,
-              "weight": 0.7593904251328855,
-              "observedGames": 6
-            },
-            {
-              "id": "big-win",
-              "minutes": 19.235650475806448,
-              "weight": 0.20277093579849204,
-              "observedGames": 0
-            },
-            {
-              "id": "big-loss",
-              "minutes": 21.13179734201825,
-              "weight": 0.0378386390686225,
-              "observedGames": 4
-            }
-          ],
-          "minutesCorrectionActive": true
-        }
-      },
-      "actualPir": 33,
-      "actualMinutes": 22.15,
-      "fouls": 0,
-      "actualStats": {
-        "points": 23,
-        "totalRebounds": 7,
-        "assistances": 2,
-        "turnovers": 0,
-        "foulsCommited": 0,
-        "fieldGoalsMadeTotal": 8,
-        "fieldGoalsAttemptedTotal": 13
-      },
-      "minutesContribution": 0.4764340037367821,
-      "efficiencyContribution": 21.39905752415166,
-      "reason": "efficiency",
-      "error": 21.875491527888443,
-      "servedError": 22.810368612080552,
-      "outcome": "miss",
-      "replayKind": "exact-frozen-input",
-      "baseFloor": 6.047730571458951,
-      "baseCeiling": 15.270519692933854
     }
   ]
 }
