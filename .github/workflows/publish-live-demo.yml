@@ -22,6 +22,8 @@ jobs:
     if: github.repository_id == '1466932960' && github.repository == 'rotemkimi-byte/eurofantasy-ai' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.id == 1466932960 && github.event.workflow_run.head_branch == 'main')) && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      pages-artifact: ${{ steps.build-site.outputs.artifact-name }}
     permissions:
       contents: write
       pages: read
@@ -45,12 +47,14 @@ jobs:
           python-version: '3.12'
       - uses: actions/configure-pages@v5
       - name: Build allowlisted static site from private source
+        id: build-site
         working-directory: private
         shell: bash
         run: |
           set -euo pipefail
           if (node scripts/audit_player_identities.cjs && python scripts/build_public_dist.py "$PWD" "$RUNNER_TEMP/live-demo-dist" "$RUNNER_TEMP/live-demo-manifest.json") > "$RUNNER_TEMP/private-build.log" 2>&1; then
             echo 'Private source passed runtime allowlist and integrity validation.'
+            echo "artifact-name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
           else
             echo 'Private source validation failed; nothing published.'
             exit 1
@@ -110,6 +114,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/live-demo-dist
+          name: ${{ steps.build-site.outputs.artifact-name }}
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -125,11 +130,15 @@ jobs:
     steps:
       - name: Wait for verified artifact
         uses: actions/github-script@v7
+        env:
+          PAGES_ARTIFACT: ${{ needs.build.outputs.pages-artifact }}
         with:
           script: |
+            const name = process.env.PAGES_ARTIFACT;
+            if (!/^github-pages-[1-9][0-9]*$/.test(name ?? '')) throw Error('Missing verified artifact name');
             for (let i=0;i<10;i++) {
-              const {data}=await github.rest.actions.listWorkflowRunArtifacts({...context.repo,run_id:context.runId,name:'github-pages',per_page:100});
-              const a=data.artifacts.filter(a=>a.name==='github-pages' && !a.expired);
+              const {data}=await github.rest.actions.listWorkflowRunArtifacts({...context.repo,run_id:context.runId,name,per_page:100});
+              const a=data.artifacts.filter(a=>a.name===name && !a.expired);
               if(a.length===1)return;
               if(a.length>1)throw Error('Multiple artifacts');
               await new Promise(resolve=>setTimeout(resolve,5000));
@@ -137,3 +146,5 @@ jobs:
             throw Error('Verified artifact unavailable');
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: ${{ needs.build.outputs.pages-artifact }}
