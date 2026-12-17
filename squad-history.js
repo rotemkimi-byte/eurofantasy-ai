@@ -233,13 +233,12 @@ function grid(points, defense, upcoming, mode, team) {
     }).join('')+'</div></div></div>';
 }
 
-function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh = false, scope = 'full', sharedRange = false) {
+function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh = false, scope = 'full', gameWindow = null) {
   const priorScroll = refresh ? el.querySelector('.sgh-scroll')?.scrollLeft : null;
   const activePoint = refresh ? el.querySelector('[data-sgh-game][aria-expanded="true"]')?.dataset.sghGame : null;
   const team = data.team;
-  const selectedRows = sharedRange && settings.range !== 'all'
-    ? C.select(data.attack.filter(row => data.season.slice(-Number(settings.range)).some(game => game.code===row.code)),
-      'all',settings.venue)
+  const selectedRows = gameWindow
+    ? C.select(data.attack.filter(row => gameWindow.has(row.code)),'all',settings.venue)
     : C.select(team ? data.season : data.attack,settings.range,settings.venue);
   const selectedGames = new Set(selectedRows.map(row=>row.code));
   const rows = defense ? data.defense.filter(row=>selectedGames.has(row.code)) : selectedRows;
@@ -248,7 +247,7 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
     ...row, ...row.shared, minutes:row.overlap/60, stint:true, fullPir:row.pir, fullMinutes:row.minutes
   }] : []) : rows;
   const stats = team ? null : C.sample(measuredRows,data.season,settings.mode,defense);
-  const points = team ? rows : set(stats.points,defense);
+  const points = team ? rows : gameWindow ? stats.points : set(stats.points,defense);
   const wins = team ? points.filter(p=>p.result==='W').length : 0;
   const summary = team ? [
     ['ניצחונות',wins],['הפסדים',points.length-wins]
@@ -271,7 +270,7 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
     '<p class="sgh-empty">'+(shared ?
       (loading?'בודק דקות משותפות בדוחות המשחק…':'אין דקות משותפות מאומתות למשחקים שנבחרו.') :
       data.season.length?'אין נתונים למדגם שנבחר.':'אין משחקים מתועדים בעונה זו.')+'</p>')+
-    '<div class="sgh-options" id="'+optionsId+'"'+(settings.options?'':' hidden')+'>'+controls(settings,team,sharedRange)+
+    '<div class="sgh-options" id="'+optionsId+'"'+(settings.options?'':' hidden')+'>'+controls(settings,team,Boolean(gameWindow))+
     (team?'':'<div class="sgh-legend"><span data-tone="good"><i></i> '+(defense?'פחות מהרגיל':'מעל הממוצע')+'</span>'+
     '<span data-tone="near"><i></i> סביב הממוצע (עד 1)</span><span data-tone="bad"><i></i> '+(defense?'יותר מהרגיל':'מתחת לממוצע')+'</span></div>')+
     '<div class="sgh-summary">'+summary.map(([label,val]) => metric(label,val)).join('')+'</div>'+
@@ -286,7 +285,7 @@ function renderChart(el, data, upcomingTeam, defense, settings, loading, refresh
     const key = event.target.dataset.sghFilter;
     if (!key) return;
     settings[key] = event.target.value;
-    renderChart(el,data,upcomingTeam,defense,settings,loading,false,scope,sharedRange);
+    renderChart(el,data,upcomingTeam,defense,settings,loading,false,scope,gameWindow);
     el.querySelector('[data-sgh-filter="'+key+'"]').focus({preventScroll:true});
   };
   let selected = null;
@@ -347,7 +346,12 @@ function renderCharts(root,data,upcomingTeam,settings,loading = false,options = 
       '<select aria-label="טווח דקות לשני הגרפים" data-sgh-scope>'+
       '<option value="shared">PIR בדקות המשותפות</option><option value="full">PIR במשחק המלא</option>'+
       '</select></div>';
-    root.innerHTML = controls+'<section class="sgh-card" aria-label="גרף התקפי"></section>'+
+    const navigation = options.sharedRange ? '<div class="ft-game-navigation" data-ft-game-navigation>'+
+      '<button type="button" class="secondary" data-ft-newer>חדשים יותר</button>'+
+      '<span data-ft-window role="status"></span>'+
+      '<button type="button" class="secondary" data-ft-older>קודמים</button></div>'+
+      '<p class="muted ft-scroll-note" data-ft-scroll-note hidden>אפשר לגלול את הגרפים הצידה למשחקים מוקדמים יותר.</p>' : '';
+    root.innerHTML = controls+navigation+'<section class="sgh-card" aria-label="גרף התקפי"></section>'+
       '<section class="sgh-card" aria-label="גרף הגנתי"></section>';
   }
   const scope = options.scopeControl || root.querySelector('[data-sgh-scope]');
@@ -356,9 +360,37 @@ function renderCharts(root,data,upcomingTeam,settings,loading = false,options = 
     settings.scope = scope.value;
     renderCharts(root,data,upcomingTeam,settings,loading,options);
   };
+  let gameWindow = null;
+  if (options.sharedRange) {
+    const total = data.season.length;
+    const size = Number(settings.attack.range);
+    const paged = Number.isFinite(size) && size > 0;
+    const page = settings.gamePage || 0;
+    const offset = paged ? page*size : 0;
+    const end = total-offset;
+    const start = paged ? Math.max(0,end-size) : 0;
+    gameWindow = new Set(data.season.slice(start,end).map(game => game.code));
+    const navigation = root.querySelector('[data-ft-game-navigation]');
+    navigation.hidden = !paged || total<=size;
+    root.querySelector('[data-ft-scroll-note]').hidden = paged || total<=5;
+    if (!navigation.hidden) {
+      const newer = navigation.querySelector('[data-ft-newer]');
+      const older = navigation.querySelector('[data-ft-older]');
+      navigation.querySelector('[data-ft-window]').textContent =
+        'משחקים '+(offset+1)+'–'+(total-start)+' מתוך '+total;
+      newer.disabled = page===0;
+      older.disabled = start===0;
+      const move = delta => {
+        settings.gamePage = page+delta;
+        renderCharts(root,data,upcomingTeam,settings,loading,options);
+      };
+      newer.onclick = () => move(-1);
+      older.onclick = () => move(1);
+    }
+  }
   const [attack,defense] = root.querySelectorAll('.sgh-card');
-  renderChart(attack,data,upcomingTeam,false,settings.attack,loading,attack.hasChildNodes(),settings.scope,options.sharedRange);
-  renderChart(defense,data,upcomingTeam,true,settings.defense,loading,defense.hasChildNodes(),settings.scope,options.sharedRange);
+  renderChart(attack,data,upcomingTeam,false,settings.attack,loading,attack.hasChildNodes(),settings.scope,gameWindow);
+  renderChart(defense,data,upcomingTeam,true,settings.defense,loading,defense.hasChildNodes(),settings.scope,gameWindow);
 }
 
 function mountTeam(root,schedule,team,upcomingTeam,settings) {

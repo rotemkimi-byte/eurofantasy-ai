@@ -50,3 +50,16 @@
 .ft-rank-meter { display: block; height: 4px; margin: 3px 4px; border-radius: 2px; background: #3d4e68; overflow: hidden; }
 .ft-rank-meter i { display: block; width: var(--fill); height: 100%; border-radius: 2px; background: linear-gradient(to left,#f29a52,#ffcd84); }
 .ft-more { margin-top: 8px; min-height: 42px; }
+
+#ftWeakPlayer .ft-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+#ftWeakPlayer .ft-player-choice select { direction: ltr; text-overflow: ellipsis; }
+#ftWeakPlayer .ft-game-navigation { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; margin-block: 8px 13px; }
+#ftWeakPlayer .ft-game-navigation[hidden] { display: none; }
+.ft-game-navigation span { text-align: center; color: var(--muted); font-size: .8rem; }
+.ft-game-navigation button.secondary { padding: 6px 9px; border-radius: 8px; font-size: .78rem; }
+.ft-game-navigation button:disabled { opacity: .45; }
+#ftWeakPlayer .ft-scroll-note { margin-block: 6px 9px; }
+@media(max-width: 600px) {
+  #ftWeakPlayer .ft-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #ftWeakPlayer .ft-player-choice { grid-column: 1 / -1; grid-row: 2; }
+}

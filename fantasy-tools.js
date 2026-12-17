@@ -22,6 +22,7 @@ const metrics = {
 function mountWeakness() {
   const root = document.getElementById('playerWeakness');
   const picker = root.querySelector('[data-ft-player]');
+  const teamPicker = root.querySelector('[data-ft-team]');
   const scopeControl = root.querySelector('[data-ft-scope]');
   const status = root.querySelector('[data-ft-weak-status]');
   const historyHost = root.querySelector('[data-ft-weak-history]');
@@ -107,23 +108,40 @@ function mountWeakness() {
 
   function showPlayer(force = false) {
     const player = options.get(picker.value);
-    if (!player || (!force && player.id === historyHost.dataset.player)) return;
+    if (!player || (!force && player.id === historyHost.dataset.player && range === historyHost.dataset.range)) return;
     historyHost.dataset.player = player.id;
+    historyHost.dataset.range = range;
     status.textContent = '';
     const charts = document.createElement('div');
     charts.className = 'sgh-root';
     historyHost.replaceChildren(charts);
     settings.scope = scopeControl.value;
     settings.attack.range = settings.defense.range = range;
+    settings.gamePage = 0;
     scopeControl.onchange = () => { settings.scope = scopeControl.value; };
     history.mount(charts,player,null,settings,{scopeControl,sharedRange:true});
   }
 
-  function selectPendingPlayer() {
-    const id = pendingPlayer;
-    pendingPlayer = null;
-    if (options.has(id)) picker.value = id;
+  function populatePicker(selected = picker.value) {
+    const team = teamPicker.value;
+    const eligible = [...options.values()].filter(player => !team || player.team===team);
+    const byName = (a,b) => a.name.localeCompare(b.name);
+    eligible.sort(team ? byName : (a,b) =>
+      (Number(b.price)||0)-(Number(a.price)||0) || byName(a,b));
+    picker.replaceChildren(...eligible.map(player =>
+      new Option(player.name+(!team && player.team ? ' · '+player.team : ''),player.id)));
+    picker.disabled = !eligible.length;
+    if (eligible.some(player => player.id===selected)) picker.value = selected;
     showPlayer();
+  }
+
+  function selectPendingPlayer() {
+    const selected = options.get(pendingPlayer);
+    pendingPlayer = null;
+    if (selected && teamPicker.value && selected.team!==teamPicker.value) {
+      teamPicker.value = selected.team || '';
+    }
+    populatePicker(selected?.id || picker.value);
   }
 
   async function openPicker() {
@@ -150,17 +168,18 @@ function mountWeakness() {
           const id = window.PlayerIdentity.key(row.name);
           if (!played.has(id) || options.has(id)) continue;
           const market = pool.get(id);
-          options.set(id,{id,name:market?.name || reorderCommaName(row.name),team:market?.team,price:market?.price});
+          const knownTeam = market?.team || window.PlayerIdentity.resolve(row.name)?.currentTeam;
+          options.set(id,{id,name:market?.name || reorderCommaName(row.name),
+            team:knownTeam ? canonicalTeam(knownTeam) : '',price:market?.price});
         }
       }
-      const ordered = [...options.values()].sort((a,b) =>
-        (Number(b.price)||0)-(Number(a.price)||0) || a.name.localeCompare(b.name));
-      if (!ordered.length) {
+      if (!options.size) {
         status.textContent = 'אין שחקנים עם משחקים מתועדים בעונה.';
         return;
       }
-      picker.replaceChildren(...ordered.map(p => new Option(p.name+(p.team ? ' · '+p.team : ''),p.id)));
-      picker.disabled = false;
+      const clubs = [...new Set([...options.values()].map(player => player.team).filter(Boolean))].sort();
+      teamPicker.append(...clubs.map(team => new Option(team,team)));
+      teamPicker.disabled = !clubs.length;
       selectPendingPlayer();
     } catch {
       status.textContent = 'רשימת השחקנים אינה זמינה כרגע.';
@@ -191,7 +210,7 @@ function mountWeakness() {
         b.setAttribute('aria-pressed',String(b===button));
       }
       renderRanking();
-      showPlayer(true);
+      if (view==='player') showPlayer(true);
     };
   }
   rankBody.onclick = event => {
@@ -206,6 +225,7 @@ function mountWeakness() {
   rankRetry.onclick = openRanking;
   retry.onclick = openPicker;
   picker.onchange = () => showPlayer();
+  teamPicker.onchange = () => populatePicker();
   document.querySelector('[data-tab="playerWeakness"]').addEventListener('click',() => switchView(view));
   if (root.classList.contains('active')) void openRanking();
 }
