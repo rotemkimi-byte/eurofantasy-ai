@@ -1,9 +1,9 @@
 {
   "schema": "rolling-learning-v1",
   "season": "E2026",
-  "engineId": "c52f3dbb70ccae464d75",
-  "updated_at": "2026-12-18T20:16:25.012779+00:00",
-  "exactCount": 3047,
+  "engineId": "fea09dadbff80b2e6967",
+  "updated_at": "2026-12-18T23:46:33.159968+00:00",
+  "exactCount": 3164,
   "diagnostic": {
     "n": 550,
     "mae": 5.10247562482349,
@@ -16,10 +16,10 @@
   },
   "missingInputs": 347,
   "validation": {
-    "n": 2749,
-    "games": 118,
-    "baselineMae": 5.683755679070125,
-    "candidateMae": 5.638553247206373,
+    "n": 2863,
+    "games": 123,
+    "baselineMae": 5.665030704122383,
+    "candidateMae": 5.622048012668919,
     "active": false,
     "reason": "collecting-or-no-improvement",
     "folds": [
@@ -1084,33 +1084,78 @@
         "testN": 24,
         "baselineMae": 3.907844883885078,
         "candidateMae": 3.8846122852690583
+      },
+      {
+        "gameCode": 180,
+        "round": 18,
+        "trainingN": 2962,
+        "trainingGames": 127,
+        "testN": 23,
+        "baselineMae": 3.661975637350799,
+        "candidateMae": 3.6513390657744638
+      },
+      {
+        "gameCode": 179,
+        "round": 18,
+        "trainingN": 2962,
+        "trainingGames": 127,
+        "testN": 23,
+        "baselineMae": 3.4076385725324623,
+        "candidateMae": 3.3447245370043577
+      },
+      {
+        "gameCode": 175,
+        "round": 18,
+        "trainingN": 2962,
+        "trainingGames": 127,
+        "testN": 23,
+        "baselineMae": 6.432871443051194,
+        "candidateMae": 6.517956789949158
+      },
+      {
+        "gameCode": 177,
+        "round": 18,
+        "trainingN": 2962,
+        "trainingGames": 127,
+        "testN": 23,
+        "baselineMae": 5.604311209149323,
+        "candidateMae": 5.611049111052034
+      },
+      {
+        "gameCode": 178,
+        "round": 18,
+        "trainingN": 2962,
+        "trainingGames": 127,
+        "testN": 22,
+        "baselineMae": 7.0401007413945935,
+        "candidateMae": 7.075635686993343
       }
     ],
-    "intervalCoverage": 0.8061113132048018
+    "intervalCoverage": 0.8082431016416346
   },
   "coefficients": {
     "G": {
-      "n": 1218,
-      "minutes": -0.45501254106893146,
-      "efficiencyPir": -0.12881465752164867
+      "n": 1265,
+      "minutes": -0.4692666714317813,
+      "efficiencyPir": -0.08103901489948147
     },
     "F": {
-      "n": 1014,
-      "minutes": -0.3031609794944738,
-      "efficiencyPir": -0.1338494554860726
+      "n": 1050,
+      "minutes": -0.29213833189021227,
+      "efficiencyPir": -0.1362702739210343
     },
     "C": {
-      "n": 568,
-      "minutes": -1.0003165319118337,
-      "efficiencyPir": 0.2472135267211569
+      "n": 593,
+      "minutes": -1.0403711751326452,
+      "efficiencyPir": 0.279619043374373
     }
   },
   "interval": {
     "active": true,
     "targetCoverage": 0.8,
-    "coverage": 0.8061113132048018,
-    "n": 2749,
-    "radius": 8.871059431228332
+    "coverage": 0.8082431016416346,
+    "n": 2863,
+    "radius": 8.782744349706634
   },
   "limitations": [
     "Partial historical reconstructions exclude unrecoverable pregame defensive context and momentum configuration; never activate live corrections.",
@@ -1480,14 +1525,14 @@
     {
       "round": 18,
       "kind": "exact-frozen-input",
-      "n": 118,
-      "mae": 5.356203336138641,
-      "bias": 0.4151292256627664,
-      "minutesMae": 5.588858986592965,
-      "hits": 39,
-      "hitRate": 33.05084745762712,
-      "over": 40,
-      "under": 39
+      "n": 235,
+      "mae": 5.311611302476379,
+      "bias": 0.2983651867463346,
+      "minutesMae": 5.179688213418271,
+      "hits": 76,
+      "hitRate": 32.340425531914896,
+      "over": 84,
+      "under": 75
     },
     {
       "round": 18,
