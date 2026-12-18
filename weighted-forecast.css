@@ -43,3 +43,12 @@ html[data-theme="light"] #algorithm .wf-audit .ac-row .miss{color:#8c122d}
 #componentForecast .wf-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
 #componentForecast .wf-row b{font-variant-numeric:tabular-nums}
 #componentForecast .wf-row:last-child{font-weight:700;border-bottom:0}
+.wf-chances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 8px}
+.wf-chances>div{padding:10px 2px;text-align:center;background:#edf1fc;color:#26324b;border:1px solid #cfdaf3;border-radius:12px}
+.wf-chances>div:last-child{color:#fff;background:#44388a;border-color:#44388a}
+.wf-chances b,.wf-chances span{display:block;color:inherit;font-variant-numeric:tabular-nums}
+.wf-chances b{font-size:1.32rem;line-height:1.25}
+.wf-chances span{font-size:.78rem;margin-top:4px}
+.wf-training{padding:10px 14px;margin-top:10px;border:1px solid var(--line);border-radius:12px;font-size:.91rem;line-height:1.5}
+.wf-training summary{cursor:pointer;font-weight:700}
+@media(max-width:360px){#market .pmRefPir{gap:5px}}

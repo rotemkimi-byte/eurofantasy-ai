@@ -60,7 +60,8 @@ function playerAlternatives(p) {
   const owned = new Set(myTeam);
   const pool = players.filter(q => q.pos === p.pos && !owned.has(q.name) && q.status !== 'out')
     .filter(q => num(q.price)>0 && num(q.price)<=currentPrice+1e-8)
-    .map(q => ({p:q, price:num(q.price), score:num(model(q).expected)}));
+    .filter(q => model(q).squadEligible)
+    .map(q => ({p:q, price:num(q.price), score:num(model(q).squadExpected)}));
   return rank(p, pool, owned);
 }
 

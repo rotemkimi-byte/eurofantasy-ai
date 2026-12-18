@@ -19,7 +19,7 @@ try{
 let weights=versions.at(-1)?.weights||C.defaults,draft={...weights};
 let evidence=null,pregameEvidence=null,report=null,modelReady=false,loading=null,lastLoaded=0,lastError=false;
 let reportLoading=null,reportError=false,auditLimit=5;
-let signalCache=new WeakMap(),currentRoster=null;
+let plans=null,policy=null,currentRoster=null;
 const tab=document.createElement('button');
 tab.type='button';tab.dataset.tab='algorithm';tab.textContent='משקלי האלגוריתם';
 nav.append(tab);
@@ -27,17 +27,19 @@ const section=document.createElement('section');
 section.id='algorithm';section.className='tab';
 section.innerHTML=`<div class="card wf-shell">
  <header><span class="wf-kicker">EUROLEAGUE · 2026/27</span><h2>משקלי האלגוריתם</h2>
- <p>תחזית ה־PIR מחושבת מסכום פעולות המשחק הצפויות.</p></header>
+ <p>צפי הסגל משקלל את ה־PIR אם השחקן ישחק ואת הסיכוי שלו לקבל דקות.</p></header>
  <div class="wf-switch" role="group" aria-label="תצוגת האלגוריתם">
   <button type="button" data-mode="weights" aria-pressed="true">משקלים</button>
   <button type="button" data-mode="report" aria-pressed="false">דוח מחזור</button>
   <button type="button" data-mode="edit" aria-pressed="false">שיפור ידני</button>
  </div>
- <div class="wf-venue"><b>בית / חוץ</b><span>השפעה קבועה של מיקום המשחק</span></div>
+ <div class="wf-venue"><b>רוטציה</b><span>200 דקות לקבוצה בזמן החוקי</span></div>
+ <div data-calibration></div>
  <p class="wf-muted" data-source role="status">טוען נתוני תחזית…</p>
  <div data-panel="weights">
   <div class="wf-controls"><label>קבוצה<select data-team></select></label><label>שחקן · לפי מחיר<select data-player></select></label></div>
   <div data-preview></div>
+  <p class="wf-muted">לצד כל כלי מוצג השינוי האישי ב־PIR מול ברירת המחדל שלו. האחוזים הם הגדרות הכוונון הידני.</p>
   <div class="wf-list" data-list></div>
  </div>
  <div data-panel="report" hidden>
@@ -64,12 +66,12 @@ section.innerHTML=`<div class="card wf-shell">
     <div data-audit-rows></div><button type="button" class="secondary" data-audit-more>הצג עוד</button>
    </div>
   </div>
-  <h3>השפעת הכלים על הדיוק</h3>
+  <h3>בדיקת שינויי משקל</h3>
   <div class="wf-controls"><label>משקלים לבדיקת ההשפעה<select data-report-mode><option value="site">ברירת המחדל של האתר</option><option value="device">המשקלים שנשמרו במכשיר לפני התחזית</option></select></label></div>
   <div data-report></div>
  </div>
  <div data-panel="edit" hidden>
-  <p>המשקלים קובעים את חלקו של כל כלי בהתאמת התחזית. אם חסר נתון, החלק שלו נשאר ללא השפעה. בתחזית המאומנת שינוי מהמשקל הרגיל מעדכן את הפעולות או הדקות המתאימות.</p>
+  <p>כל שינוי אישי נמדד ביחס לברירת המחדל של הכלי. כלים המשפיעים על דקות מחלקים אותן מחדש בין השחקנים. הכוונון האוטומטי נשמר גם באיפוס ההעדפות.</p>
   <div class="wf-actions">
    <button type="button" data-save>שמור והחל</button><button type="button" class="secondary" data-balance>איזון ל־100%</button>
    <button type="button" class="secondary" data-reset>ברירת מחדל</button><strong data-total></strong>
@@ -126,7 +128,11 @@ function drawBreakdown(){
   ledger.textContent=lastError?'נתוני התחזית אינם זמינים כרגע.':'טוען נתוני תחזית…';return;
  }
  const x=model(p),action=x.weightedForecast?.action;
- ledger.innerHTML=`<article class="wf-preview"><b><bdi>${esc(p.name)}</bdi></b><strong dir="ltr">${fmt(x.expected)} PIR</strong></article>`;
+ ledger.innerHTML=`<article class="wf-preview"><b><bdi>${esc(p.name)}</bdi></b><small>${esc(P.team(p.team))}</small></article>${rotationSummary(x)}`;
+ if(x.closed){
+  ledger.insertAdjacentHTML('beforeend',`<p class="wf-muted">המשחק כבר התחיל. ${x.weightedForecast.savedAt?'התחזית שנשמרה לפניו היא '+fmt(x.expected)+' PIR.':'אין תחזית מוקדמת זמינה.'}</p>`);return;
+ }
+ if(action?.rotation&&!action.rotation.supported)return;
  if(!action||!x.actionValues){
   ledger.insertAdjacentHTML('beforeend','<p>נתוני הפעולות אינם זמינים לשחקן הזה. מוצג אומדן גיבוי.</p>');return;
  }
@@ -136,7 +142,7 @@ function drawBreakdown(){
  const freeThrowLine=x.minutes>0&&Number.isFinite(freeAttempts)
   ?`<p class="wf-muted">עונשין צפוי · <bdi>${fmt(freeMade)} / ${fmt(freeAttempts)}</bdi> קליעות מתוך ניסיונות · <bdi>${effect.format(freeMade-freeMissed)} PIR</bdi></p>`
   :'';
- ledger.insertAdjacentHTML('beforeend',`<p class="wf-muted">${esc(action.origin)} · ${fmt(x.minutes)} דקות צפויות. תחזית ה־PIR היא סכום הפעולות המוצגות.</p>${freeThrowLine}
+ ledger.insertAdjacentHTML('beforeend',`<p class="wf-muted">${esc(action.origin)} · ${fmt(x.minutes)} דקות צפויות. סכום הפעולות משקף את הצפי לסגל אחרי שקלול ההשתתפות.</p>${freeThrowLine}
   <div class="wf-list">${items.map(([label,value])=>`<div class="wf-row"><span>${label}</span><b dir="ltr">${effect.format(value)}</b></div>`).join('')}</div>`);
 }
 clubPicker.onchange=picker.onchange=drawBreakdown;
@@ -145,14 +151,24 @@ breakdownTab.onclick=()=>{
  breakdownTab.classList.add('active');breakdown.classList.add('active');
  drawBreakdown();void refreshEvidence();
 };
+function rotationSummary(x){
+ const r=x.weightedForecast?.action?.rotation;
+ if(x.closed)return '<p class="wf-muted">המשחק כבר התחיל. השחקן אינו זמין לבניית סגל.</p>';
+ if(!r)return '';
+ if(!r.supported)return '<p class="wf-muted">אין נתוני משחק לשחקן בקבוצה העונה. הוא לא ייכלל בהמלצות לסגל.</p>';
+ const chip=(label,value)=>`<div><b dir="ltr">${value}</b><span>${label}</span></div>`;
+ return `<div class="wf-chances">${chip('PIR אם ישחק',fmt(x.ifPlayed))}${chip('סיכוי לשחק',Math.round(x.playProbability*100)+'%')}${chip('PIR לסגל',fmt(x.expected))}</div>
+  <p class="wf-muted">${x.minutesIfPlayed!=null?fmt(x.minutesIfPlayed)+' דקות אם ישחק · ':''}שיחק ב־${r.starts} מ־${r.recent} משחקי הקבוצה האחרונים.${r.eligible?'':' לא נכלל בהמלצות לסגל.'}</p>`;
+}
 const coverage=f=>C.definitions.reduce((sum,d,i)=>sum+(Number.isFinite(f.signals[i])?weights[d.id]:0),0);
 function drawWeights(){
  const p=playerList().find(p=>p.name===$('[data-player]').value);
  const x=p&&modelReady?model(p):null,f=x?.weightedForecast;
- $('[data-preview]').innerHTML=p&&x?`<article class="wf-preview"><div><b><bdi>${esc(p.name)}</bdi></b><small><bdi>${esc(P.team(x.match?.opponent||p.opponent))}</bdi> · ${x.match?.home===true?'בית':x.match?.home===false?'חוץ':'מיקום לא זמין'}</small></div><div><b dir="ltr">${fmt(x.expected)} PIR</b><small>${f?'בסיס '+fmt(f.base)+' PIR · כלים '+effect.format(x.expected-f.base)+' · כיסוי '+coverage(f)+'%':'תחזית בסיס עד לטעינת הנתונים'}</small></div></article>`:'';
+ $('[data-preview]').innerHTML=p&&x?`<article class="wf-preview"><div><b><bdi>${esc(p.name)}</bdi></b><small><bdi>${esc(P.team(x.match?.opponent||p.opponent))}</bdi> · ${x.match?.home===true?'בית':x.match?.home===false?'חוץ':'מיקום לא זמין'}</small></div><div><b dir="ltr">${fmt(x.expected)} PIR</b><small>${f?'בסיס '+fmt(f.base)+' PIR · שינוי אישי '+effect.format(x.expected-f.base)+' · כיסוי '+coverage(f)+'%':'תחזית בסיס עד לטעינת הנתונים'}</small></div></article>`:'';
+ if(x)$('[data-preview]').insertAdjacentHTML('beforeend',rotationSummary(x));
  $('[data-list]').innerHTML=C.definitions.map((d,i)=>{
-  const active=f&&C.toolSignal(f,i)!==null,delta=active?x.expected-C.project(f,weights,i):null;
-  return `<article class="wf-row"><span><b>${d.label}</b><small>${d.description}</small></span><span class="wf-number"><b dir="ltr">${weights[d.id]}%</b>${f?`<small ${active?'dir="ltr"':''}>${active?effect.format(delta)+' PIR':'אין מדגם'}</small>`:''}</span></article>`;
+  const active=f&&(C.toolSignal(f,i)!==null||f.action?.rotation&&['injuries','absence','teamMarket'].includes(d.id)),delta=active?x.expected-C.project(f,weights,i):null;
+  return `<article class="wf-row"><span><b>${d.label}</b><small>${d.description}</small></span><span class="wf-number"><b dir="ltr">${weights[d.id]}%</b>${f?`<small ${active?'dir="ltr"':''}>${active?(f.action?.rotation&&weights[d.id]===d.weight?'ברירת מחדל':effect.format(delta)+' PIR'):'אין מדגם'}</small>`:''}</span></article>`;
  }).join('');
 }
 function drawAudit(round,sample){
@@ -253,21 +269,25 @@ function playerImpact(game,row,chosen,personal){
  const saved=info?.expectedPir;
  const full=personal?recomputed:saved;
  const verified=Number.isFinite(full)&&Number.isFinite(recomputed)&&Math.abs(full-recomputed)<1e-8;
+ const timed=(label,item)=>Number.isFinite(item?.pir)&&Number.isFinite(Date.parse(item.at))?
+  `<br>${label} · ${fmt(item.pir)} PIR · <bdi>${new Date(item.at).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</bdi>`:'';
  const header=`<p><b>${esc(info?.name)}</b> · משחק ${esc(game.gameCode)}
  <br>${personal?'שחזור לפי משקלים אישיים':'תחזית שנשמרה לפני המשחק'} ${exact(full)} · בפועל ${exact(actual)} · טעות מוחלטת ${exact(Number.isFinite(full)?Math.abs(actual-full):null)} PIR
+ ${timed('נשמר לפני פתיחת המחזור',info?.beforeRound)}${timed('עדכון אחרון לפני המשחק',info?.lastPregame)}
+ ${Number.isFinite(info?.playProbability)?`<br>סיכוי משחק שנשמר ${Math.round(100*info.playProbability)}% · PIR אם ישחק ${fmt(info.ifPlayed)}`:''}
  ${personal&&Number.isFinite(saved)?`<br>תחזית האתר שנשמרה ${exact(saved)} PIR`:''}
  ${Number.isFinite(info?.actualMinutes)?`<br>דקות בפועל ${exact(info.actualMinutes)}${!personal?` · דקות צפויות ${exact(info.expectedMinutes)}`:''}`:''}</p>`;
  if(!verified)return header+'<p class="wf-muted">אין קלט ומשקלים שמורים שמאפשרים לאמת את פירוק התחזית.</p>';
- return header+`<p class="wf-muted">שינוי בדיוק הוא ההפרש בטעות המוחלטת בין התחזית המלאה לתחזית בהסרת הכלי.</p>
+ return header+`<p class="wf-muted">${frozen.action?.rotation?'כל שינוי אישי נבדק מול ברירת המחדל של אותו כלי.':'שחזור היסטורי מול איפוס המשקל הידני.'} זו בדיקת רגישות של החישוב השמור.</p>
  ${info?.freeThrowsAttempted!=null?`<p>עונשין בפועל · ${info.freeThrowsMade} מתוך ${info.freeThrowsAttempted} · עבירות שסחט ${info.foulsReceived??'—'}</p>`:''}
  <div class="wf-list">${C.definitions.map((d,i)=>{
   const without=C.project(frozen,chosen,i),shift=full-without;
   const delta=Math.abs(actual-without)-Math.abs(actual-full);
-  const signal=C.toolSignal(frozen,i),missing=signal===null,off=chosen[d.id]===0;
+  const signal=C.toolSignal(frozen,i),missing=signal===null,off=frozen.action?.rotation?chosen[d.id]===d.weight:chosen[d.id]===0;
   const direction=off?'off':missing?'sample':delta>1e-9?'better':delta< -1e-9?'worse':'neutral';
-  const label=off?'משקל אפס':missing?'חסר נתון שמור':direction==='better'?'שיפר דיוק':direction==='worse'?'הגדיל טעות':
+  const label=off?'ללא שינוי':missing?'חסר נתון שמור':direction==='better'?'שיפר דיוק':direction==='worse'?'הגדיל טעות':
    signal===0?'השפעה אפסית':scale===0?'אין בסיס להשפעה':Math.abs(shift)<1e-9?'תרומה אפס לאחר חישוב התחזית':'אותה טעות מוחלטת';
-  return `<article class="wf-row"><span><b>${d.label}</b><small>משקל ${chosen[d.id]}% · ${missing&&!off?'אין קלט להערכת התרומה':`תרומה לתחזית ${exact(shift)} PIR<br>עם הכלי ${exact(full)} · בלי הכלי ${exact(without)}`}</small></span><span class="wf-number"><b class="wf-badge" data-result="${direction}">${label}</b>${!missing||off?`<small>שינוי בדיוק ${exact(delta)} PIR</small>`:''}</span></article>`;
+  return `<article class="wf-row"><span><b>${d.label}</b><small>משקל ${chosen[d.id]}% · ${missing&&!off?'אין קלט להערכת התרומה':`שינוי בתחזית ${exact(shift)} PIR<br>נבחר ${exact(full)} · להשוואה ${exact(without)}`}</small></span><span class="wf-number"><b class="wf-badge" data-result="${direction}">${label}</b>${!missing||off?`<small>שינוי בדיוק ${exact(delta)} PIR</small>`:''}</span></article>`;
  }).join('')}</div>`;
 }
 function roundImpact(games,settings,personal){
@@ -276,10 +296,10 @@ function roundImpact(games,settings,personal){
  const result=C.assess(checked,settings);
  if(!result.n)return '<p class="wf-muted">אין תחזיות עם משקלים שניתן לאמת בבחירה הזאת.</p>';
  return `<p class="wf-report-summary"><b>${result.games} משחקים · ${result.n} תחזיות שחקן</b>
- <span>MAE עם הכלים <b>${exact(result.fullMae)} PIR</b> · בסיס ${exact(result.baseMae)} PIR</span></p>
+ <span>טעות ממוצעת <b>${exact(result.fullMae)} PIR</b> · בסיס ${exact(result.baseMae)} PIR</span></p>
  <div class="wf-list">${result.rows.map(r=>{
   const direction=!r.enabled?'off':!r.available?'sample':r.delta>1e-9?'better':r.delta< -1e-9?'worse':'neutral';
-  const label={off:'משקל אפס',sample:'אין קלט שמור',better:'שיפר דיוק',worse:'הגדיל טעות',neutral:'השפעה ממוצעת אפסית'}[direction];
+  const label={off:'ללא שינוי',sample:'אין קלט שמור',better:'שיפר דיוק',worse:'הגדיל טעות',neutral:'השפעה ממוצעת אפסית'}[direction];
   return `<article class="wf-row"><span><b>${r.label}</b><small>קלט שמור ב־${r.available} תחזיות · השפיע ב־${r.n} תחזיות</small></span><span class="wf-number"><b class="wf-badge" data-result="${direction}">${label}</b>${r.delta!==null?`<small dir="ltr">${exact(r.delta)} PIR</small>`:''}</span></article>`;
  }).join('')}</div>`;
 }
@@ -373,8 +393,18 @@ async function loadReport(){
  drawReport();
 }
 function sourceText(){
+ const learned=policy?.version===window.PirRotation?.version&&policy?.season==='E2026'&&Date.parse(policy.generatedAt)<=Date.now()?policy:null;
+ const validation=learned?.utility,played=learned?.played;
+ const mae=row=>Number.isFinite(row?.mae)?row.mae.toFixed(2):'—';
+ $('[data-calibration]').innerHTML=validation?.served?.n&&played?.ifPlayed?.n?
+  `<details class="wf-training"><summary>למידה אוטומטית עד מחזור ${Number(learned.throughRound)}</summary>
+   <p>במשחק עם תחזית רכיבים, משקל ממוצע השחקן הוא ${Math.round(100*learned.mix)}% והשאר מגיע מתחזית הרכיבים לפי הרוטציה. התאמה נוספת לנפח זריקות, עונשין וסחיטת עבירות מול היריבה ${learned.active?'פעילה.':'עדיין בבדיקה.'}</p>
+   <p>בשחזור לפי סדר המחזורים, טעות קטנה יותר מעידה על דיוק גבוה יותר.</p>
+   <p><b>סגל · ${Number(validation.served.n)} תחזיות</b><br>טעות ממוצעת ${mae(validation.served)} PIR לעומת ${mae(validation.seasonWeighted)} בממוצע עונתי עם אותו סיכוי משחק. שחקן שלא שותף נספר עם אפס.</p>
+   <p><b>שחקנים ששיחקו · ${Number(played.ifPlayed.n)} הופעות</b><br>טעות ממוצעת ${mae(played.ifPlayed)} PIR לעומת ${mae(played.season)} בממוצע העונה.</p></details>`:'';
+
  $('[data-source]').textContent=!modelReady?'טוען נתוני תחזית…':evidence?
-  (lastError?'תחזית משוקללת · מוצגים נתוני המשחק האחרונים שנטענו.':'מנוע רכיבי PIR פעיל · עונת 2026/27.'):
+  (lastError?'חלק מנתוני החיזוי חסרים. מוצגת תחזית לפי המידע הזמין.':'צפי הסגל כולל את הסיכוי לשחק · עונת 2026/27.'):
   'נתוני הכלים עדיין לא זמינים. מוצגת התחזית הקודמת.';
  if(versions.length&&C.definitions.some(d=>weights[d.id]!==d.weight))
   $('[data-source]').textContent+=' · משקלים אישיים פעילים במכשיר זה.';
@@ -386,15 +416,24 @@ async function loadActionFixtures(){
  return magic[0]===31&&magic[1]===139
   ?new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).json():new Response(blob).json();
 }
+async function calendar(){
+ const [games,meta]=await Promise.all([json('context/E2026-schedule.json'),json('meta.json')]);
+ const round=Number(meta?.matchday_number);
+ const archived=Number.isInteger(round)&&round>0?
+  await json('backtest/predictions-round-'+String(round).padStart(2,'0')+'.json').catch(()=>null):null;
+ return [games,meta,archived];
+}
 async function refreshEvidence(){
  if(loading)return loading;
  if(Date.now()-lastLoaded<10*60*1000)return;
  loading=(async()=>{
   lastLoaded=Date.now();
   try{
-   const [official,advanced,fixtures]=await Promise.all([json('official-offense.json'),json('advanced-players.json').catch(()=>null),loadActionFixtures().catch(()=>null)]);
+   const [official,advanced,fixtures,calibration,clock]=await Promise.all([json('official-offense.json'),json('advanced-players.json').catch(()=>null),
+    loadActionFixtures().catch(()=>null),json('learning/rotation.json').catch(()=>null),calendar().catch(()=>null)]);
    if(official.season!=='E2026'||official.schema!=='official-offense-v1')throw Error('Wrong season');
-   evidence=C.build(official,advanced,P);C.attachFixtures(evidence,fixtures);signalCache=new WeakMap();lastError=!advanced;
+   evidence=C.build(official,advanced,P);C.attachFixtures(evidence,fixtures);plans=null;policy=calibration;lastError=!advanced||!fixtures||!calibration||!clock;
+   if(clock)C.attachCalendar(evidence,...clock);
    const published=data=>Number.isFinite(Date.parse(data?.updated_at))&&Date.parse(data.updated_at)<=Date.now();
    pregameEvidence=published(official)?(published(advanced)?evidence:C.build(official,null,P)):null;
    if(modelReady){
@@ -415,16 +454,14 @@ if(!window.__rollingReady||typeof model!=='function'){
 const previous=model;
 model=function(p){
  const x=previous(p);
- if(!evidence||!['G','F','C'].includes(p.pos))return x;
- if(currentRoster!==players){currentRoster=players;signalCache=new WeakMap();}
- const signature=[p.price,p.status,p.team,x.match?.opponent||p.opponent,x.basePir,x.baseMin,x.injuryBoost,
-  x.injuryUsagePct,x.positionMatchPct,x.positionMatchup?.sampleGames].join('|');
- let row=signalCache.get(p);
- if(row?.signature!==signature){
-  row={signature,signals:C.signals(p,x,evidence,players)};
-  signalCache.set(p,row);
+ if(!['G','F','C'].includes(p.pos))return x;
+ if(!evidence?.rotationHistory)return {...x,squadEligible:false,value:0};
+ if(!plans||currentRoster!==players||plans.expires<=Date.now()){
+  currentRoster=players;
+  plans=C.prepareRotations(evidence,players,policy,previous);
  }
- const frozen=C.componentInput(p,x,evidence,players,row.signals);
+ const frozen=plans.rows.get(p)||plans.rows.get(players.find(q=>q.fantasy_id!=null&&q.fantasy_id===p.fantasy_id&&P.team(q.team)===P.team(p.team)));
+ if(!frozen)return {...x,squadEligible:false,value:0};
  const result=C.apply(x,p,frozen,weights);
  result.positionDefense=evidence.positionDefense?.defense?.[P.team(x.match?.opponent||p.opponent)]?.[p.pos]||null;
  result.matchupWeights={...weights};
@@ -450,7 +487,7 @@ sourceText();drawWeights();drawReport();drawBreakdown();
 if(typeof renderAll==='function')renderAll();
 window.addEventListener('focus',()=>void refreshEvidence());
 document.addEventListener('fantasy-live-updated',()=>{
- signalCache=new WeakMap();drawBreakdown();
+ plans=null;drawBreakdown();
  if(section.classList.contains('active')){
   rosterOptions();drawWeights();
   if(!$('[data-panel="report"]').hidden)drawReport();

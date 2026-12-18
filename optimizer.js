@@ -24,7 +24,7 @@
     const season = form?.latestSeason === 'E2026' ? form.season : null;
     const metrics = showSeason
       ? [[clubNumber(season?.avgPir), 'PIR עונתי'], [clubNumber(season?.avgMinutes), 'דק׳']]
-      : [[clubNumber(forecast.expected), 'PIR צפוי'], [clubNumber(player.price), 'קרדיט']];
+      : [[clubNumber(forecast.expected), 'PIR לסגל'], [clubNumber(player.price), 'קרדיט']];
     return squadCourtCard(player, metrics);
   }
 
@@ -41,8 +41,9 @@
     output.innerHTML = `<div class="buildSquadSummary" role="status">
       <span>עלות כולל מאמן <bdi>${clubNumber(total / 10)} / ${clubNumber(budgetCredits / 10)}</bdi></span>
       <span>נשארו <bdi>${clubNumber((budgetCredits - total) / 10)}</bdi> קרדיט</span>
-      <span>PIR צפוי לשחקנים <bdi>${clubNumber(result.score)}</bdi></span>
+      <span>PIR משוקלל לסגל <bdi>${clubNumber(result.score)}</bdi></span>
     </div>
+    <p class="muted">הצפי משקלל את הסיכוי לשחק. נכללים רק שחקנים עם דקות מוכחות שמשחקם טרם התחיל.</p>
     <div class="squadCourt buildSquadCourt">
       <div class="squadCourtLines" aria-hidden="true"></div>
       <section class="buildSquadStarters">
@@ -64,6 +65,10 @@
   optimize = async function () {
     if (running) return;
     const budget = Number(budgetInput.value);
+    if (!window.__weightedForecastReady || !players.some(p => p.pos === 'G' && model(p).weightedForecast)) {
+      showMessage('נתוני הרוטציה עדיין לא זמינים. נסה שוב אחרי טעינת התחזיות.', true);
+      return;
+    }
     const threshold = Number(confidenceInput.value);
     const exclude = excludeSelect.value === 'yes';
     const coach = coaches.find(item => item.name === coachSelect.value);
@@ -108,14 +113,17 @@
         if (position < 0 || !Number.isFinite(cost) || cost <= 0 ||
             player.status === 'out' || (exclude && player.status === 'questionable')) return;
         const forecast = model(player);
-        const score = Number(forecast.expected);
+        if (!forecast.squadEligible) return;
+        const score = Number(forecast.squadExpected);
         const confidence = Number(forecast.confidence);
         if (!Number.isFinite(score) || !Number.isFinite(confidence) || confidence < threshold) return;
         pool.push({ id, position, cost, score });
         candidates.set(id, { player, forecast });
       });
       if (!pool.length) {
-        showMessage('אין שחקנים שעוברים את המסננים. נסה להוריד את סף איכות הנתונים.', true);
+        showMessage(players.some(p=>['G','F','C'].includes(p.pos)&&!model(p).closed)
+          ?'אין שחקנים זמינים עם מספיק נתוני משחק שעוברים את המסננים.'
+          :'כל משחקי המחזור כבר התחילו. בניית הסגל תתעדכן עם פתיחת המחזור הבא.', true);
         finish();
         return;
       }

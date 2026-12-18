@@ -53,7 +53,7 @@
           aria-label="הסר את ${esc(player?.name || entry.name)} מהשמורים" title="הסר מהשמורים">
           <span aria-hidden="true">×</span>
         </button>
-        <dl class="watchlistMetrics">${stat('PIR צפוי', x?.expected, true)}${stat('קרדיט', player?.price)}${stat('דקות צפויות', x?.minutes)}</dl>
+        <dl class="watchlistMetrics">${stat('PIR לסגל', x?.playProbability==null?null:x.squadExpected, true)}${stat('קרדיט', player?.price)}${stat('דקות צפויות', x?.minutes)}</dl>
       </article>`;
     }).join('') : '<p class="muted">אפשר לשמור שחקנים למעקב מתוך פרופיל השחקן.</p>';
   }

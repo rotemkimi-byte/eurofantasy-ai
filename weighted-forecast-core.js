@@ -1,6 +1,9 @@
 /* The same weight calculation serves live predictions and frozen round reports. */
 (function(root){
 'use strict';
+const node=typeof module==='object'&&module.exports;
+const R=node?require('./rotation-core.js'):root.PirRotation;
+const identity=node?require('./player-identity-core.js'):root.PlayerIdentity;
 const definitions=[
  ['market','שוק שחקנים',3,'מחיר השוק מול הצפי האישי ההיסטורי.'],
  ['playerMatchup','מאצ׳אפ שחקנים',8,'PIR לדקה במפגשים קודמים, או התאמה לפי נטיית השחקן לאיבודים ולזריקות שנחסמו מול הגנת היריבה.'],
@@ -166,7 +169,8 @@ function build(official,advanced,{key,team,asOf=Date.now()}){
  };
  const PD=root.PositionDefense||(typeof module==='object'&&module.exports?require('./position-defense-core.js'):null);
  const positionDefense=PD?.build(official,{key,team,asOf});
- return {key,team,profiles,clubs,all,allowed,leagueEvents,personalEvents,playerDna,positionDefense,
+ const rotationHistory=official?.season==='E2026'&&R?R.history(official,asOf):null;
+ return {key,team,profiles,clubs,all,allowed,leagueEvents,personalEvents,playerDna,positionDefense,rotationHistory,
   completedCodes:[...new Set([...byGame.keys()].map(k=>k.split('|')[0]))]};
 }
 function signals(p,x,data,roster,{unified=false}={}){
@@ -325,80 +329,104 @@ function input(p,x,values,data){
 // Every opponent-dependent component, including positional PIR, is neutralized.
 const matchupSignals = new Set(['pirWeakness','playerMatchup','defense','shotMap','playerDna',
  'teamMatchup','teamMetrics','teamFreeThrows','teamDna']);
-// D supplies the fitted action line for the fixture. Without a fitted line use
-// observed per-minute actions, first for the player and then for the position.
+// One order for the fitted and historical action vectors.
 const actionLabels=['נקודות משתיים','נקודות משלוש','נקודות מהעונשין','ריבאונדים','אסיסטים','חטיפות','חסימות','עבירות שסחט','החטאות מהשדה','החטאות עונשין','איבודים','עבירות שביצע','חסימות שספג'];
-function fromLine(s){
- const two=s.twoAttempts*(s.twoAccuracy??0),three=s.threeAttempts*(s.threeAccuracy??0),ft=s.freeAttempts*(s.freeAccuracy??0);
- const missed=s.twoAttempts+s.threeAttempts-two-three;
- return [2*two,3*three,ft,s.offRebounds+s.defRebounds,s.assists,s.steals,s.blocks,s.drawn,-missed,ft-s.freeAttempts,-s.turnovers,-s.fouls,-Math.min(s.blocked,missed)];
-}
-function attachFixtures(data,feed){
+function attachFixtures(data,feed,now=Date.now()){
  data.fixtures=new Map();
  if(feed?.season!=='E2026'||!Array.isArray(feed.predictions))return;
  for(const r of feed.predictions){
   if(!r.components||!Number.isFinite(r.D))continue;
   const key=[r.fantasyId,data.team(r.team),data.team(r.opponent)].join('|');
   const start=Date.parse(r.kickoff);
-  if(!(start>Date.now()&&Date.parse(feed.generatedAt)<=Date.now()&&Date.parse(feed.generatedAt)<start))continue;
+  if(!(start>now&&Date.parse(feed.generatedAt)<=now&&Date.parse(feed.generatedAt)<start))continue;
   const previous=data.fixtures.get(key);
   if(!previous||start<Date.parse(previous.kickoff))data.fixtures.set(key,r);
  }
 }
-function actionPrior(p,x,data,roster){
- const fixture=data.fixtures?.get([p.fantasy_id,data.team(p.team),data.team(x.match?.opponent||p.opponent)].join('|'));
- if(fixture&&Date.parse(fixture.kickoff)>Date.now()){
-  const actions=fromLine(fixture.components);
-  if(actions.every(Number.isFinite))return {actions,minutes:fixture.components.minutes,sample:fixture.samples,origin:'מודל הרכיבים',interval:fixture.interval};
+// A round can span several days. Once a game starts, do not recalculate
+// that team against a box that may already include the game itself.
+function attachCalendar(data,schedule,meta,archive){
+ data.calendar=new Map();
+ const round=Number(meta?.matchday_number);
+ const savedAt=Date.parse(archive?.created_at);
+ for(const g of schedule?.data||[]){
+  const start=Date.parse(g.utcDate);
+  if(g.season?.code!=='E2026'||g.round!==round||!Number.isFinite(start))continue;
+  const home=data.team(g.local?.club?.name),away=data.team(g.road?.club?.name);
+  for(const [team,opponent] of [[home,away],[away,home]]){
+   const before=archive?.season==='E2026'&&archive.round===round&&savedAt<start;
+   const saved=new Map();
+   if(before)for(const p of archive.predictions||[]){
+    if(data.team(p.team)!==team||data.team(p.opponent)!==opponent||!Number.isFinite(p.expectedPir)||
+       p.detail?.reason==='ממוצע פעולות לעמדה'||p.detail?.reason==='אין נתוני משחק בקבוצה')continue;
+    saved.set(data.key(p.name),p);
+   }
+   data.calendar.set(team+'|'+opponent,{start,saved,savedAt:before?archive.created_at:null});
+  }
  }
- const U=root.UnifiedForecast||(typeof module==='object'&&module.exports?require('./unified-forecast-core.js'):null);
- if(!U)return null;
- const cache=data.actionProfiles??=new Map();
- const id=data.key(p),team=data.team(p.team),key=id+'|'+team;
- if(!cache.has(key)){
-  const games=data.profiles.get(id)||[];
-  cache.set(key,U.statProfile(games.filter(g=>g.team===team))||U.statProfile(games));
- }
- let profile=cache.get(key),origin='קצב הפעולות של השחקן';
- if(!profile){
-  const group='position:'+p.pos;
-  if(!cache.has(group))cache.set(group,U.statProfile(roster.filter(r=>r.pos===p.pos).flatMap(r=>data.profiles.get(data.key(r))||[])));
-  profile=cache.get(group);origin='ממוצע פעולות לעמדה';
- }
- if(!profile)return null;
- const m=clip(x.minutes??0,0,40),s=profile.rates,c=U.components(s);
- const rates=[2*s.fieldGoalsMade2,3*s.fieldGoalsMade3,s.freeThrowsMade,c.offensiveRebounds+c.defensiveRebounds,c.assists,c.steals,c.blocks,c.foulsDrawn,c.fieldMisses,s.freeThrowsMade-s.freeThrowsAttempted,c.turnovers,c.fouls,c.shotsBlocked];
- return {actions:rates.map(r=>r*m),minutes:m,sample:profile.games,origin};
 }
-// Weights modify the projected actions they describe. With the site's default
-// settings a fitted line is served exactly as trained. A user's overrides are
-// expressed relative to those defaults; empirical fallback lines use full weights.
+// Resolve a team as a unit. The saved inputs include its small allocation
+// vector so replaying a personal change to minutes also rebalances teammates.
+function prepareRotations(data,roster,rawPolicy,contextFor,now=Date.now()){
+ const h=data.rotationHistory;
+ const validPolicy=rawPolicy?.season==='E2026'&&rawPolicy.version===R.version&&
+  Date.parse(rawPolicy.generatedAt)<=now&&Number.isFinite(rawPolicy.mix);
+ const policy=validPolicy?{...rawPolicy,coeff:rawPolicy.active===true?rawPolicy.coeff:{}}:{};
+ const teams=new Map(),rows=new Map();
+ let expires=Infinity;
+ for(const player of roster){
+  if(!['G','F','C'].includes(player.pos))continue;
+  const x=contextFor(player),team=data.team(player.team),opponent=data.team(x.match?.opponent||player.opponent);
+  const game=data.calendar?.get(team+'|'+opponent);
+  if(game?.start<=now){
+   const saved=game.saved.get(data.key(player));
+   rows.set(player,{closed:true,savedAt:saved?game.savedAt:null,base:saved?.expectedPir??0,
+    minutes:saved?.expectedMinutes??0,scale:0,signals:definitions.map(()=>null)});
+   continue;
+  }
+  if(game)expires=Math.min(expires,game.start);
+  const id=identity.resolve(player)?.euroleagueId;
+  const fixture=data.fixtures?.get([player.fantasy_id,team,opponent].join('|'));
+  const future=fixture&&String(fixture.id)===id&&Date.parse(fixture.kickoff)>now;
+  if(future)expires=Math.min(expires,Date.parse(fixture.kickoff));
+  const p={...player,id,team,opponent,components:future?fixture.components:null,D:future?fixture.D:null};
+  const values=signals(player,x,data,roster);
+  if(!teams.has(team))teams.set(team,[]);
+  teams.get(team).push({p,player,values,info:R.profile(h,p),signals:[...roleTools].map(k=>values[indices[k]])});
+ }
+ for(const [team,group] of teams){
+  const plans=R.projectTeam(group,R.budgets(h,team),policy);
+  group.forEach(({p,player,values},i)=>{
+   const action=plans[i],r=action.rotation;
+   action.origin=!r.supported?'אין נתוני משחק בקבוצה':r.prob===0?'לא צפוי לשחק':
+    !r.eligible?'מדגם אישי מוגבל':action.fitted?'רכיבי משחק וממוצע אישי':'נתוני השחקן בקבוצה';
+   const base=sum(action.actions,v=>v);
+   rows.set(player,{base,minutes:action.minutes,scale:Math.min(5,Math.abs(base)*.3),signals:values,action});
+  });
+ }
+ return {rows,expires,policy:validPolicy?policy:null};
+}
+// New forecasts apply personal changes relative to defaults. Removing a
+// personal change restores its default. Old reports retain their exact math.
 const actionGroups={performance:[0,1,8],shotMap:[0,1,8],freeThrows:[2,9],teamFreeThrows:[2,7,9],defense:[3,5,6],box:[3,4,5,6],negative:[8,9,10,11,12],teamDna:[0,1,4],playerDna:[0,1,5],teamMetrics:[0,1,2],lineups:[0,1,2],usage:[0,1,2,4,10]};
 const roleTools=new Set(['teamMarket','injuries','absence']);
 function actionProjection(frozen,weights,omit=-1){
  const a=frozen.action,w=valid(weights)?weights:defaults;
  const shifts=a.actions.map(()=>0);
  let role=0;
+ const overrides=[];
  definitions.forEach(({id,weight},i)=>{
   const excluded=i===omit||(omit instanceof Set&&omit.has(id));
-  const effective=(excluded?0:w[id])-(a.fitted?weight:0);
+  const effective=a.rotation?(excluded?0:w[id]-weight):(excluded?0:w[id])-(a.fitted?weight:0);
+  if(a.rotation&&roleTools.has(id))overrides[[...roleTools].indexOf(id)]=effective;
   const shift=.3*effective*(frozen.signals[i]??0)/100;
   if(roleTools.has(id))role+=shift;
   else for(let j=0;j<shifts.length;j++)if(!actionGroups[id]||actionGroups[id].includes(j))shifts[j]+=shift;
  });
- const minutes=clip(a.minutes*(1+role),0,40);
+ const minutes=a.rotation?(overrides.some(Boolean)?R.roleMinutes(a.rotation,overrides):a.minutes):clip(a.minutes*(1+role),0,40);
  const exposure=a.minutes>0?minutes/a.minutes:0;
  const values=a.actions.map((value,j)=>value*exposure*(1+Math.sign(value)*shifts[j]));
  return {minutes,values,expected:sum(values,v=>v)};
-}
-function componentInput(p,x,data,roster,signals){
- const prior=actionPrior(p,x,data,roster);
- if(!prior)return input(p,x,signals,data);
- const unavailable=p.status==='out'||p.status==='injured';
- const action={...prior,fitted:prior.origin==='מודל הרכיבים',minutes:unavailable?0:prior.minutes};
- if(unavailable)action.actions=prior.actions.map(()=>0);
- const base=sum(action.actions,v=>v);
- return {base,minutes:action.minutes,scale:Math.min(5,Math.abs(base)*.3),signals,action};
 }
 function legacyProject(frozen,weights=defaults,omit=-1){
  const w=valid(weights)?weights:defaults;
@@ -420,6 +448,12 @@ function toolSignal(frozen,i){
 const indices=Object.fromEntries(definitions.map(({id},i)=>[id,i]));
 function apply(x,p,frozen,weights){
  if(!frozen)return x;
+ if(frozen.closed){
+  const expected=frozen.base;
+  return Object.assign(x,{expected,minutes:frozen.minutes,floor:expected,ceiling:expected,value:0,
+   closed:true,weightedForecast:frozen,squadEligible:false,playProbability:null,ifPlayed:null,minutesIfPlayed:null,
+   source:frozen.savedAt?'תחזית שנשמרה לפני המשחק':'המשחק כבר התחיל'});
+ }
  const actionLine=frozen.action?actionProjection(frozen,weights):null;
  const expected=actionLine?.expected??project(frozen,weights),delta=expected-x.expected;
  x.weightedForecast=frozen;
@@ -447,7 +481,19 @@ function apply(x,p,frozen,weights){
   x.ceiling=Math.max(expected,frozen.action.interval.high+expected-frozen.base);
  }
  if(frozen.action&&x.minutes===0)x.floor=x.ceiling=0;
- x.value=expected/Math.max(.1,Number(p.price)||0);
+ const r=frozen.action?.rotation;
+ if(r){
+  x.playProbability=r.supported?r.prob:null;
+  x.ifPlayed=r.prob>0?expected/r.prob:null;
+  x.minutesIfPlayed=r.prob>0?x.minutes/r.prob:null;
+  x.squadEligible=r.eligible;
+  x.squadExpected=expected;
+  // Conditional bands from a different target must not be shown as calibrated
+  // lineup intervals. Keep a heuristic spread and include the DNP outcome.
+  if(!r.supported||!r.prob){x.confidence=0;x.floor=x.ceiling=0;}
+  else if(r.prob<.8)x.floor=Math.min(0,x.floor);
+ }
+ x.value=x.squadEligible===false?0:expected/Math.max(.1,Number(p.price)||0);
  return x;
 }
 function matchupLedger(frozen,weights=defaults,actionLine=null){
@@ -458,8 +504,10 @@ function matchupLedger(frozen,weights=defaults,actionLine=null){
   const rows=definitions.filter(d=>matchupSignals.has(d.id)).map(({id,label})=>{
    const signal=num(frozen.signals[indices[id]]),group=actionGroups[id];
    const volume=a.actions.reduce((v,n,i)=>v+(!group||group.includes(i)?Math.abs(n):0),0);
-   return {id,label,weight:w[id],available:signal!==null,contribution:exposure*volume*.3*(signal??0)*w[id]/100};
+   return {id,label,weight:w[id],available:signal!==null,contribution:exposure*volume*.3*(signal??0)*(w[id]-(a.fitted||a.rotation?defaults[id]:0))/100};
   });
+  if(a.rotation?.impact)rows.push({id:'opponentVolume',label:'נפח פעולות מול היריבה',available:true,
+   contribution:a.rotation.impact*exposure});
   const total=sum(rows,r=>r.contribution);
   return {base:line.expected-total,expected:line.expected,total,clipped:false,rows};
  }
@@ -514,7 +562,7 @@ function assess(games,settingsFor=game=>game.weights||defaults){
    const row={base,scale,signals,action:metadata?.action,...(metadata?.position?{position:metadata.position}:{})},full=project(row,weights),error=Math.abs(actual-full);
    n++;used=true;fullError+=error;baseError+=Math.abs(actual-base);
    totals.forEach((item,i)=>{
-    if(!weights[item.id])return;
+    if(row.action?.rotation?weights[item.id]===defaults[item.id]:!weights[item.id])return;
     item.enabled++;
      const signal=toolSignal(row,i);
      if(signal===null)return;
@@ -532,6 +580,6 @@ function assess(games,settingsFor=game=>game.weights||defaults){
  return {n,games:coveredGames,baseMae:divide(baseError,n),fullMae:divide(fullError,n),
   rows:totals.map(({weightSum,delta,...r})=>({...r,weight:divide(weightSum,r.n),delta:divide(delta,r.n)}))};
 }
-const api={actionProjection,actionLabels,attachFixtures,componentInput,definitions,defaults,valid,normalize,build,signals,input,project,toolSignal,apply,assess,matchupSignals,matchupLedger,positionFeatures,positionProject,positionValidated};
+const api={actionProjection,actionLabels,attachFixtures,attachCalendar,prepareRotations,definitions,defaults,valid,normalize,build,signals,input,project,toolSignal,apply,assess,matchupSignals,matchupLedger,positionFeatures,positionProject,positionValidated};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.WeightedForecast=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
