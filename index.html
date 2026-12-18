@@ -1065,7 +1065,7 @@ function renderTeam(){
   const x=model(p),isCaptain=captain?.name===p.name;
   const panel='squad-panel-'+basket.indexOf(p);
   return `<article class="squadPlayer" data-player="${esc(p.name)}"><section class="squadOwnCard">${isCaptain?'<span class="squadCaptain" title="קפטן">C</span>':''}<button class="squadOpen squadIdentity" data-details="${esc(p.name)}" ${window.PlayerAnalysis.attrs(p)} aria-label="פרטים מלאים: ${esc(p.name)}">${squadJersey(p)}<span class="squadIdentityText"><span class="squadName"><bdi>${esc(p.name)}</bdi> <small>${esc(p.pos)}</small></span><span class="squadClub"><bdi>${esc(canonicalTeam(p.team)||'קבוצה לא זמינה')}</bdi></span></span></button>
-  ${window.SquadOptimizer?.fixtureLine(p)||''}<div class="squadInfo">${physicalLine(p,true)}<div class="squadTop"><b><span data-squad-price="${esc(p.name)}">${clubNumber(p.price)}</span><small>קרדיט כעת</small></b><b>${clubNumber(x.expected)}<small>PIR לסגל</small></b></div><div class="squadStatus ${statusClass(p.status)}">${statusText(p.status)}</div>
+  ${window.SquadOptimizer?.fixtureLine(p)||''}<div class="squadInfo">${physicalLine(p,true)}<div class="squadTop"><b><span data-squad-price="${esc(p.name)}">${clubNumber(p.price)}</span><small>קרדיט כעת</small></b><b>${clubNumber(x.expected)}<small>PIR צפוי</small></b></div><div class="squadStatus ${statusClass(p.status)}">${statusText(p.status)}</div>
   ${window.SquadOptimizer?.controls(panel,optimizing)||''}
   ${window.SquadOptimizer?.rivalPreview(p)||''}</div></section></article>`;
  };
