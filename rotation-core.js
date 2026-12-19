@@ -85,13 +85,45 @@ function fromLine(s){
  const missed=s.twoAttempts+s.threeAttempts-two-three;
  return [2*two,3*three,ft,s.offRebounds+s.defRebounds,s.assists,s.steals,s.blocks,s.drawn,-missed,ft-s.freeAttempts,-s.turnovers,-s.fouls,-Math.min(s.blocked,missed)];
 }
+// Signed PIR contributions, aligned with fromLine. Missing stats are not zero.
+function observed(s){
+ if(!s)return null;
+ const line=[2*s.fieldGoalsMade2,3*s.fieldGoalsMade3,s.freeThrowsMade,s.totalRebounds,s.assistances,s.steals,s.blocksFavour,s.foulsReceived,
+  s.fieldGoalsMade2+s.fieldGoalsMade3-s.fieldGoalsAttempted2-s.fieldGoalsAttempted3,s.freeThrowsMade-s.freeThrowsAttempted,-s.turnovers,-s.foulsCommited,-s.blocksAgainst];
+ return line.every(finite)?line:null;
+}
+// Predict conditional errors. Scale down estimates from short appearances.
+// Inputs are identical in the browser and in the pregame replay.
+function predictors(p,info,line,j){
+ const c=p.components;
+ const usage=c.twoAttempts+c.threeAttempts+.44*c.freeAttempts+c.turnovers;
+ const defense=info.relative[j===1?1:j===2||j===9?2:j===7?3:0]||0;
+ const recent=info.games.slice(0,3);
+ const form=sum(recent,g=>g.stats.valuation)/Math.max(1,recent.length)-info.season;
+ return [1,line[j]/4,(info.minutes-20)/10,form/8,usage/12,
+  c.assists/4,(c.offRebounds+c.defRebounds)/5,c.drawn/4,c.turnovers/2,
+  ...info.relative.map(v=>v*5),defense*line[j]].map(x=>finite(x)?clip(x,-3,3):0);
+}
+function refine(actions,prob,p,info,model){
+ if(!model?.active||model.schema!==1||!info.regular||!(prob>0)||!p.components||model.weights?.length!==13)return actions;
+ const line=actions.map(x=>x/prob);
+ const player=model.players?.[p.team+'|'+p.id],opp=model.opponents?.[p.opponent+'|'+info.pos];
+ const shifts=line.map((x,j)=>{
+  const features=predictors(p,info,line,j),w=model.weights[j];
+  const delta=features.reduce((s,v,k)=>s+v*w[k],0)+(player?.[j]??0)+(opp?.[j]??0);
+  return clip(delta,-.25*Math.abs(x),.25*Math.abs(x));
+ });
+ if(!shifts.every(finite))return actions;
+ const scale=Math.min(1,2/Math.max(.001,Math.abs(sum(shifts,x=>x))));
+ const out=actions.map((x,j)=>x+prob*scale*shifts[j]);
+ out[12]=Math.max(out[12],out[8]);
+ return out;
+}
 function seasonActions(info){
  const out=Array(13).fill(0);
  for(const g of info.games){
-  const s=g.stats;
-  const line=[2*s.fieldGoalsMade2,3*s.fieldGoalsMade3,s.freeThrowsMade,s.totalRebounds,s.assistances,s.steals,s.blocksFavour,s.foulsReceived,
-   s.fieldGoalsMade2+s.fieldGoalsMade3-s.fieldGoalsAttempted2-s.fieldGoalsAttempted3,s.freeThrowsMade-s.freeThrowsAttempted,-s.turnovers,-s.foulsCommited,-s.blocksAgainst];
-  if(!line.every(finite))return null;
+  const line=observed(g.stats);
+  if(!line)return null;
   line.forEach((v,i)=>{out[i]+=v/info.n;});
  }
  return out;
@@ -179,7 +211,7 @@ function projectTeam(rows,targets,policy={}){
    return prob*((1-mix)*(line?.actions[j]??0)*scale+mix*seasonal);
   });
   const impact=prob*(1-mix)*scale*(line?.volumeImpact??0);
-  return {actions,minutes,fitted,rotation:{version,team,index,prob,ifMinutes,
+  return {actions:fitted?refine(actions,prob,p,info,policy.residual):actions,minutes,fitted,rotation:{version,team,index,prob,ifMinutes,
    supported,eligible:supported&&m.eligible,starts:info.starts,recent:info.recent,
    reserve:budget.reserve,mix,impact},sample:info.n};
  });
@@ -188,6 +220,6 @@ function roleMinutes(rotation,overrides){
  const {members,targets}=rotation.team;
  return allocate(members,targets,overrides).minutes[rotation.index];
 }
-const api={projectTeam,roleMinutes,version,history,profile,probability,fromLine,seasonActions,adjust,member,budgets,allocate};
+const api={observed,predictors,refine,projectTeam,roleMinutes,version,history,profile,probability,fromLine,seasonActions,adjust,member,budgets,allocate};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.PirRotation=api;
 })(globalThis);
