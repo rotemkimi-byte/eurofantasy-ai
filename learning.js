@@ -18,8 +18,9 @@
   };
   function gameRows(rows){return rows.map(r=>`<tr><td>${escape(r.name)}<small>${escape(r.opponent)} · מחזור ${escape(r.round)}</small></td><td>${num(r.basePir)}</td><td>${num(r.actualPir)}</td><td dir="ltr">${num(r.baseMinutes)} / ${num(r.actualMinutes)}</td><td>${escape(labels[r.reason]||'—')}<small>${r.eligible?'תחזית האתר':'מודל בדיקה ישן'}</small></td></tr>`).join('');}
   function stat(value,label){return `<div class="stat"><b>${value}</b><span>${label}</span></div>`;}
+  const tolerance=r=>window.AuditCompact?.tolerance?.(r)??(Number(r.round)>=8?3:5);
   function auditCard(r){
-    const f=r.features||{},s=r.actualStats||{},e=r.error??(r.actualPir-r.basePir),hit=Math.abs(e)<=5;
+    const f=r.features||{},s=r.actualStats||{},e=r.error??(r.actualPir-r.basePir),hit=Math.abs(e)<=tolerance(r);
     const hints=[];
     const outcomes={'components-aligned':'פגיעה עם התאמה בדקות ובביצועים לדקה','offsetting-errors':'פגיעה מקרית אפשרית: טעויות גדולות בדקות ובביצועים קיזזו זו את זו','availability-hit':'תחזית לאי־השתתפות התאימה לתוצאה','within-tolerance':'בתוך טווח הדיוק; אין די ראיות לייחס את ההצלחה לרכיב מסוים'};
     if(outcomes[r.outcome])hints.push(outcomes[r.outcome]);
@@ -27,7 +28,7 @@
     if(r.reason==='efficiency')hints.push('לבדוק את אומדן ה־PIR לדקה: הוא הרכיב הגדול יותר בפער.');
     if(r.reason==='did-not-play'||r.reason==='availability')hints.push('לבדוק את נתוני הזמינות והסגל שהיו ידועים לפני המשחק.');
     if(s.foulsCommited>=4)hints.push(`נרשמו ${s.foulsCommited} עבירות; זה נתון לבדיקה, ולא הוכחה לסיבת הפער.`);
-    return `<article class="auditCard"><div class="sectionHead"><b>${escape(r.name)}</b><span class="tag ${hit?'auditHit':'auditMiss'}">${hit?'פגיעה בטווח ±5':'פספוס'}</span></div><p class="muted">${escape(r.team)} מול ${escape(r.opponent)} · מחזור ${escape(r.round)} · ${r.home?'בית':'חוץ'}</p>
+    return `<article class="auditCard"><div class="sectionHead"><b>${escape(r.name)}</b><span class="tag ${hit?'auditHit':'auditMiss'}">${hit?'פגיעה בטווח ±'+tolerance(r):'פספוס'}</span></div><p class="muted">${escape(r.team)} מול ${escape(r.opponent)} · מחזור ${escape(r.round)} · ${r.home?'בית':'חוץ'}</p>
       <div class="grid3">${stat(num(r.basePir),'PIR צפוי')}${stat(num(r.actualPir),'PIR בפועל')}${stat(`${e>0?'+':''}${num(e)}`,'בפועל פחות תחזית')}</div>
       <p>דקות: ${num(r.baseMinutes)} צפויות ← ${num(r.actualMinutes)} בפועל<br>PIR לדקה: ${r.baseMinutes>0?num(r.basePir/r.baseMinutes):'—'} צפוי ← ${r.actualMinutes>0?num(r.actualPir/r.actualMinutes):'—'} בפועל</p>
       <p class="notice"><b>${escape(labels[r.reason]||'מקור פער לא ידוע')}</b><br>תרומת הדקות לפער: ${num(r.minutesContribution)} PIR<br>תרומת הביצועים לדקה: ${num(r.efficiencyContribution)} PIR<br>${hints.join('<br>')}</p>
@@ -35,18 +36,18 @@
       <p>התאמה מול עמדה: ${num(f.positionMatchPct)}% · התאמה קבוצתית: ${num(f.teamMatchPct)}%<br>תוספת דקות עקב חוסרים: ${num(f.injuryBoost)} · תוספת נפח: ${num(f.injuryUsagePct)}%<br>משקל המשחק האחרון: ${f.lastGameWeight==null?'לא נשמר':num(f.lastGameWeight*100)+'%'}<br>חוסרים שנשמרו: ${Array.isArray(f.missingStars)?escape(f.missingStars.join(', ')||'אין'):'לא נשמרו'}.</p></details>
       <small class="muted">${r.eligible?'תחזית אתר שנשמרה לפני המשחק':'תחזית מגרסת עבר; אינה עדות לביצועי המודל הנוכחי'}. פירוק חשבוני; סיבה כמו פציעה או החלטת מאמן דורשת מקור נוסף.</small></article>`;
   }
-  function groupCards(groups){return (groups||[]).map(g=>`<div class="auditCard"><b>${escape(g.label)}</b><p>${g.n} תחזיות · טעות ממוצעת ${num(g.mae)} PIR<br>פגיעות בטווח ±5: ${num(g.hitRate)}%<br>${g.bias>0?'נטייה לתחזית נמוכה מדי':'נטייה לתחזית גבוהה מדי'}: ${num(Math.abs(g.bias))} PIR<br>טעות דקות: ${num(g.minutesMae)}<br>${g.over} תחזיות גבוהות מדי · ${g.under} נמוכות מדי</p></div>`).join('');}
+  function groupCards(groups){return (groups||[]).map(g=>`<div class="auditCard"><b>${escape(g.label)}</b><p>${g.n} תחזיות · טעות ממוצעת ${num(g.mae)} PIR<br>פגיעות לפי סף המחזור: ${num(g.hitRate)}%<br>${g.bias>0?'נטייה לתחזית נמוכה מדי':'נטייה לתחזית גבוהה מדי'}: ${num(Math.abs(g.bias))} PIR<br>טעות דקות: ${num(g.minutesMae)}<br>${g.over} תחזיות גבוהות מדי · ${g.under} נמוכות מדי</p></div>`).join('');}
   function renderReport(){
     const el=document.getElementById('learningReport');if(!el)return;
     if(!data){el.innerHTML='<p class="muted">ממתין להרצה הראשונה.</p>';return;}
-    const v=data.validation||{},m=data.metrics||{},a=data.eligibleMetrics||{},all=data.rows||data.largestMisses||[],b=data.breakdowns||{};
+    const v=data.validation||{},m=data.servedMetrics||data.metrics||{},a=data.eligibleMetrics||{},all=(data.rows||data.largestMisses||[]).map(r=>Number.isFinite(r.servedPir)?{...r,basePir:r.servedPir,baseMinutes:r.servedMinutes??r.baseMinutes,error:r.actualPir-r.servedPir}:r),b=data.breakdowns||{};
     el.innerHTML=`<p class="notice">${active?'תיקון אוטומטי פעיל ועבר בדיקה על משחקים מאוחרים יותר.':'איסוף ובדיקה: תיקון אוטומטי עדיין לא הופעל.'}</p>
-      <div class="grid3">${stat(m.n||0,'השוואות שחקן־משחק')}${stat(num(m.mae),'טעות PIR ממוצעת')}${stat(num(m.hitRate)+'%','פגיעות בטווח ±5 PIR')}</div>
+      <div class="grid3">${stat(m.n||0,'השוואות שחקן־משחק')}${stat(num(m.mae),'טעות PIR ממוצעת')}${stat(num(m.hitRate)+'%','פגיעות לפי סף המחזור')}</div>
       <p class="muted">${a.n||0} בדיקות מהגרסה הנוכחית; ${data.legacyCount||0} מגרסאות עבר. יש לנתח אותן בנפרד. עודכן ${escape(data.updated_at?.slice(0,16).replace('T',' '))} UTC.</p>
       <details open><summary>מה האלגוריתם למד ומה השתנה</summary><p>בדיקה על משחקים מאוחרים: ${v.games||0} משחקים, ${v.n||0} תחזיות. טעות לפני תיקון ${num(v.baselineMae)}, אחרי ${num(v.candidateMae)} PIR.</p><p>התיקון הקיים מכייל דקות ו־PIR לדקה לפי עמדה. הוא מופעל רק לאחר 60 תחזיות לפחות בשישה משחקי בדיקה ושיפור של יותר מ־2%. הוא עדיין אינו לומד משקלים נפרדים לפציעות, בית/חוץ או מאצ׳אפ.</p>
       <div class="auditGrid">${Object.entries(data.coefficients||{}).map(([pos,c])=>`<div class="auditCard"><b>${escape(pos)} · ${c.n} דוגמאות</b><p>תיקון דקות מוצע: ${num(c.minutes)}<br>תיקון PIR לדקה במונחי PIR למשחק: ${num(c.efficiencyPir)}<br>${active?'פעיל לאחר אימות':'טרם אומת; אינו משנה תחזיות'}</p></div>`).join('')}</div></details>
       <details><summary>סיכום למידה בכל מחזור — הצלחות וטעויות</summary>${(data.roundReviews||[]).map(r=>`<div class="auditCard"><b>מחזור ${r.round} · ${r.complete?'הסתיים':'תוצאות חלקיות'}</b><p>${r.gradedGames} מתוך ${r.scheduledGames} משחקים עם תחזיות שניתן לבדוק.<br>טעות בתחזית שהוצגה: ${num(r.served.mae)} PIR · לפני תיקון: ${num(r.baseline.mae)} PIR.<br>פגיעות עם התאמה ברכיבים: ${r.outcomes.find(x=>x.label==='components-aligned')?.n||0}<br>פגיעות עם קיזוז טעויות: ${r.outcomes.find(x=>x.label==='offsetting-errors')?.n||0}</p></div>`).join('')}<p class="muted">סיכומי עבר עשויים לכלול גרסאות שונות. פירוק הפער הוא חשבוני ואינו מוכיח סיבה. תיקון מופעל רק לאחר שיפור בבדיקה כרונולוגית, כולל החלק האחרון שלה.</p></details>
-      <h3>איפה פגע ואיפה פספס</h3><p class="muted">פגיעה מוגדרת כאן כטעות של עד 5 PIR. זה סף תצוגה, לא הבטחה לדיוק.</p>
+      <h3>איפה פגע ואיפה פספס</h3><p class="muted">פגיעה מוגדרת כאן כטעות של עד 3 PIR ממחזור 8 ועד 5 PIR במחזורים 1–7. זה סף תצוגה, לא הבטחה לדיוק.</p>
       <div class="auditFilters"><select id="auditRound"><option value="">כל המחזורים</option>${[...new Set(all.map(r=>r.round))].sort((a,b)=>a-b).map(r=>`<option value="${r}">מחזור ${r}</option>`).join('')}</select><select id="auditSource"><option value="">כל הגרסאות</option><option value="live">הגרסה הנוכחית</option><option value="old">גרסאות עבר</option></select><select id="auditResult"><option value="miss">פספוסים — מהגדול לקטן</option><option value="hit">פגיעות — מהמדויק ביותר</option><option value="all">כל ההשוואות</option></select></div><p id="auditCount" class="muted"></p><div id="auditRows" class="auditGrid"></div><button id="auditMore" type="button">הצג עוד השוואות</button>
       <h3>באילו חלקים יש נטייה לטעות</h3><p class="muted">הסיכומים מתארים קשרים בנתונים שנבחרו; מדגם קטן אינו מוכיח מה גרם לטעות. הטיה חיובית פירושה שהתוצאות גבוהות מהתחזיות.</p><div id="auditGroups"></div>
       <h3>תחזיות קבוצות למשחק הקרוב</h3><div id="auditTeams" class="auditGrid">טוען תחזיות קבוצות…</div>
@@ -54,14 +55,14 @@
     let limit=20;
     const filtered=()=>all.filter(r=>{
       const rnd=document.getElementById('auditRound').value,src=document.getElementById('auditSource').value,result=document.getElementById('auditResult').value;
-      return (!rnd||String(r.round)===rnd)&&(!src||(src==='live'?(r.eligible&&r.modelId===data.modelId):!(r.eligible&&r.modelId===data.modelId)))&&(result==='all'||(result==='hit'?Math.abs(r.error)<=5:Math.abs(r.error)>5));
+      return (!rnd||String(r.round)===rnd)&&(!src||(src==='live'?(r.eligible&&r.modelId===data.modelId):!(r.eligible&&r.modelId===data.modelId)))&&(result==='all'||(result==='hit'?Math.abs(r.error)<=tolerance(r):Math.abs(r.error)>tolerance(r)));
     });
     function draw(){
       const result=document.getElementById('auditResult').value,rows=filtered().sort((a,b)=>result==='hit'?Math.abs(a.error)-Math.abs(b.error):Math.abs(b.error)-Math.abs(a.error));
       document.getElementById('auditCount').textContent=`${rows.length} השוואות נמצאו; מוצגות ${Math.min(limit,rows.length)}.`;
       document.getElementById('auditRows').innerHTML=rows.slice(0,limit).map(auditCard).join('')||'<p class="muted">אין השוואות במסנן שנבחר.</p>';
       document.getElementById('auditMore').hidden=rows.length<=limit;
-      const grouped=(field)=>{const groups={};for(const r of rows)(groups[String(r[field])]??=[]).push(r);return Object.entries(groups).map(([label,g])=>({label:field==='home'?(label==='true'?'בית':'חוץ'):label,n:g.length,mae:g.reduce((s,r)=>s+Math.abs(r.error),0)/g.length,bias:g.reduce((s,r)=>s+r.error,0)/g.length,minutesMae:g.reduce((s,r)=>s+Math.abs(r.actualMinutes-r.baseMinutes),0)/g.length,hitRate:g.filter(r=>Math.abs(r.error)<=5).length/g.length*100,over:g.filter(r=>r.error< -5).length,under:g.filter(r=>r.error>5).length}));};
+      const grouped=(field)=>{const groups={};for(const r of rows)(groups[String(r[field])]??=[]).push(r);return Object.entries(groups).map(([label,g])=>({label:field==='home'?(label==='true'?'בית':'חוץ'):label,n:g.length,mae:g.reduce((s,r)=>s+Math.abs(r.error),0)/g.length,bias:g.reduce((s,r)=>s+r.error,0)/g.length,minutesMae:g.reduce((s,r)=>s+Math.abs(r.actualMinutes-r.baseMinutes),0)/g.length,hitRate:g.filter(r=>Math.abs(r.error)<=tolerance(r)).length/g.length*100,over:g.filter(r=>r.error< -tolerance(r)).length,under:g.filter(r=>r.error>tolerance(r)).length}));};
       document.getElementById('auditGroups').innerHTML=[['pos','לפי עמדה'],['team','לפי קבוצה'],['round','לפי מחזור'],['home','בית וחוץ']].map(([field,label])=>`<details><summary>${label} — לפי המסננים למעלה</summary><div class="auditGrid">${groupCards(grouped(field))}</div></details>`).join('');
     }
     for(const id of ['auditRound','auditSource','auditResult'])document.getElementById(id).addEventListener('change',()=>{limit=20;draw();});

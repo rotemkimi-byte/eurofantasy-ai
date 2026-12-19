@@ -423,24 +423,38 @@ async function calendar(){
   await json('backtest/predictions-round-'+String(round).padStart(2,'0')+'.json').catch(()=>null):null;
  return [games,meta,archived];
 }
+let retryTimer=null,retryDelay=15000,lastArchive=null;
 async function refreshEvidence(){
  if(loading)return loading;
- if(Date.now()-lastLoaded<10*60*1000)return;
+ if(!lastError&&lastLoaded&&Date.now()-lastLoaded<10*60*1000)return;
+ clearTimeout(retryTimer);
  loading=(async()=>{
-  lastLoaded=Date.now();
+
   try{
    const [official,advanced,fixtures,calibration,clock]=await Promise.all([json('official-offense.json'),json('advanced-players.json').catch(()=>null),
-    loadActionFixtures().catch(()=>null),json('learning/rotation.json').catch(()=>null),calendar().catch(()=>null)]);
+    loadActionFixtures().catch(()=>null),json('learning/rotation.json').catch(()=>null),calendar()]);
    if(official.season!=='E2026'||official.schema!=='official-offense-v1')throw Error('Wrong season');
-   evidence=C.build(official,advanced,P);C.attachFixtures(evidence,fixtures);plans=null;policy=calibration;lastError=!advanced||!fixtures||!calibration||!clock;
-   if(clock)C.attachCalendar(evidence,...clock);
+   const next=C.build(official,advanced,P);
+   C.attachFixtures(next,fixtures);
+   const round=Number(clock[1]?.matchday_number);
+   if(clock[2]?.season==='E2026'&&clock[2].round===round)lastArchive=clock[2];
+   C.attachCalendar(next,clock[0],clock[1],clock[2]??lastArchive);
+   const incomplete=!advanced||!fixtures||!calibration||!clock[2];
+   if(incomplete&&lastLoaded&&evidence?.forecastRound===round)throw Error('Waiting for complete forecast data');
+   next.forecastRound=round;
+   evidence=next;plans=null;policy=calibration;lastError=incomplete;
    const published=data=>Number.isFinite(Date.parse(data?.updated_at))&&Date.parse(data.updated_at)<=Date.now();
    pregameEvidence=published(official)?(published(advanced)?evidence:C.build(official,null,P)):null;
+   if(!lastError){lastLoaded=Date.now();retryDelay=15000;}
    if(modelReady){
     if(typeof renderAll==='function')renderAll();
     window.dispatchEvent(new Event('player-dna-forecast-ready'));
    }
   }catch{lastError=true;}
+  if(lastError){
+   retryTimer=setTimeout(()=>void refreshEvidence(),retryDelay);
+   retryDelay=Math.min(120000,retryDelay*2);
+  }
   sourceText();drawBreakdown();if(section.classList.contains('active'))drawWeights();
  })().finally(()=>{loading=null;});
  return loading;

@@ -358,7 +358,7 @@ function attachCalendar(data,schedule,meta,archive){
    const saved=new Map();
    if(before)for(const p of archive.predictions||[]){
     if(data.team(p.team)!==team||data.team(p.opponent)!==opponent||!Number.isFinite(p.expectedPir)||
-       p.detail?.reason==='ממוצע פעולות לעמדה'||p.detail?.reason==='אין נתוני משחק בקבוצה')continue;
+       p.detail?.reason==='not-a-player')continue;
     saved.set(data.key(p.name),p);
    }
    data.calendar.set(team+'|'+opponent,{start,saved,savedAt:before?archive.created_at:null});
@@ -380,7 +380,7 @@ function prepareRotations(data,roster,rawPolicy,contextFor,now=Date.now()){
   const game=data.calendar?.get(team+'|'+opponent);
   if(game?.start<=now){
    const saved=game.saved.get(data.key(player));
-   rows.set(player,{closed:true,savedAt:saved?game.savedAt:null,base:saved?.expectedPir??0,
+   rows.set(player,{closed:true,missingForecast:!saved,savedAt:saved?game.savedAt:null,base:saved?.expectedPir??0,
     minutes:saved?.expectedMinutes??0,scale:0,signals:definitions.map(()=>null)});
    continue;
   }
