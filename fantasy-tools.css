@@ -1,0 +1,65 @@
+.ft-tool h4 { margin: 16px 0 6px; }
+.ft-tool p:empty { display: none; }
+.ft-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.ft-filters label { flex: 1 1 125px; font-weight: 700; }
+.ft-filters select { width: 100%; min-height: 44px; margin-top: 3px; font-size: 16px; }
+.ft-leaders { list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 0; margin-block: 12px 0; }
+.ft-leader { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 4px 9px; padding: 10px 12px; border: 1px solid #344970; border-radius: 16px; color: #f4f7fd; background: linear-gradient(130deg,#24365d,#131e34 70%); }
+.ft-leader:first-child { grid-column: 1 / -1; background: linear-gradient(128deg,#3b3154,#182642 65%); border-color: #98744f; }
+.ft-leader .ft-card-identity { grid-row: span 2; display: grid; grid-template-columns: 22px 48px minmax(0,1fr); align-items: center; gap: 8px; min-width: 0; text-align: start; color: inherit; padding: 0; }
+.ft-card-rank { display: grid; place-items: center; font-weight: 800; color: #d7e3f3; }
+.ft-leader:first-child .ft-card-rank, .ft-leader:first-child .ft-card-value strong { color: #ffc775; }
+.ft-card-portrait { position: relative; display: grid; place-items: center; width: 48px; height: 53px; overflow: hidden; border-radius: 10px; background: #101b30; }
+.ft-card-portrait img { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ft-card-portrait svg { width: 34px; height: 39px; }
+.ft-card-person { display: grid; gap: 3px; overflow-wrap: anywhere; line-height: 1.25; }
+.ft-card-person small, .ft-card-value small, .ft-card-meta { color: #c3d3ea; font-size: .78rem; }
+.ft-card-value { align-self: end; display: grid; justify-items: center; }
+.ft-card-value strong { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ft-card-meta { grid-column: 2; text-align: center; white-space: nowrap; align-self: start; }
+.ft-empty { grid-column: 1 / -1; }
+@media(max-width: 700px) { .ft-leaders { grid-template-columns: minmax(0,1fr); } }
+
+.ft-segments { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; padding: 4px; margin-block: 12px; border: 1px solid #d5e1ed; border-radius: 12px; background: var(--card2,#edf2f7); }
+.ft-segments.ft-ranges { grid-template-columns: repeat(3,minmax(0,1fr)); }
+#playerWeakness .ft-segments button { min-height: 42px; padding: 6px; border: 1px solid transparent; border-radius: 8px; box-shadow: none; background: transparent; color: var(--text,#1b2b43); font-weight: 750; font-size: clamp(.8rem,3.4vw,.94rem); }
+#playerWeakness .ft-segments button[aria-pressed="true"] { background: #182741; color: #ffca92; border-color: #263b5d; }
+.ft-ranking-note { margin-block: 4px 10px; font-size: .86rem; }
+.ft-rank-table table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0 5px; }
+.ft-rank-table :is(th,td) { text-align: center; vertical-align: middle; padding: 3px; border: 0; }
+.ft-rank-table th:nth-child(2) { text-align: start; }
+.ft-rank-table .ft-col-place { width: 10%; }
+.ft-rank-table .ft-col-player { width: 51%; }
+.ft-rank-table .ft-col-points { width: 21%; }
+.ft-rank-table .ft-col-sample { width: 18%; }
+#ftWeakLeague .ft-rank-table th { position: static; background: transparent; }
+#ftWeakLeague .ft-rank-table tbody th { color: inherit; }
+.ft-rank-table thead th { color: var(--muted,#526478); font-size: .74rem; }
+.ft-rank-table tbody tr { background: #17253d; color: #f3f6fc; }
+.ft-rank-table tbody tr:nth-child(even) { background: #20314e; }
+.ft-rank-table tbody tr:first-child { background: #312c43; }
+.ft-rank-table tbody tr > :first-child { border-start-start-radius: 11px; border-end-start-radius: 11px; color: #d1ddef; font-size: .8rem; font-weight: 750; }
+.ft-rank-table tbody tr > :last-child { border-start-end-radius: 11px; border-end-end-radius: 11px; }
+.ft-rank-table .ft-ranked-player { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 7px; align-items: center; width: 100%; min-height: 54px; padding: 4px 0; border: 0; background: transparent; box-shadow: none; color: inherit; text-align: start; line-height: 1.18; }
+.ft-ranked-player strong { overflow-wrap: anywhere; font-size: .88rem; }
+.ft-rank-kit { display: grid; place-items: center; }
+.ft-rank-kit svg { width: 27px; height: 31px; }
+.ft-ranked-player small,.ft-rank-sample small { display: block; color: #c2d1e8; margin-top: 3px; font-size: .66rem; }
+.ft-rank-points strong { color: #ffc276; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.ft-rank-sample { font-size: .82rem; font-variant-numeric: tabular-nums; }
+.ft-rank-meter { display: block; height: 4px; margin: 3px 4px; border-radius: 2px; background: #3d4e68; overflow: hidden; }
+.ft-rank-meter i { display: block; width: var(--fill); height: 100%; border-radius: 2px; background: linear-gradient(to left,#f29a52,#ffcd84); }
+.ft-more { margin-top: 8px; min-height: 42px; }
+
+#ftWeakPlayer .ft-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+#ftWeakPlayer .ft-player-choice select { direction: ltr; text-overflow: ellipsis; }
+#ftWeakPlayer .ft-game-navigation { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; margin-block: 8px 13px; }
+#ftWeakPlayer .ft-game-navigation[hidden] { display: none; }
+.ft-game-navigation span { text-align: center; color: var(--muted); font-size: .8rem; }
+.ft-game-navigation button.secondary { padding: 6px 9px; border-radius: 8px; font-size: .78rem; }
+.ft-game-navigation button:disabled { opacity: .45; }
+#ftWeakPlayer .ft-scroll-note { margin-block: 6px 9px; }
+@media(max-width: 600px) {
+  #ftWeakPlayer .ft-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #ftWeakPlayer .ft-player-choice { grid-column: 1 / -1; grid-row: 2; }
+}

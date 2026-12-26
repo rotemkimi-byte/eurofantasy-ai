@@ -1,0 +1,36 @@
+.head>div:first-child{position:relative}
+#languagePicker{position:absolute;inset-inline-end:0;top:-6px;display:flex;align-items:center;justify-content:center;gap:3px;min-height:38px;padding:0 8px;border-radius:13px;border:1px solid #8598b755;background:var(--card,#17263b);color:var(--text,#fff);font-size:12px;z-index:2}
+#languagePicker:focus-within{outline:2px solid #f87c25}
+#siteLanguage{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#languageError{font-size:12px}
+html[dir=ltr] #efBack span,html[dir=ltr] .hd-link-arrow{display:inline-block;transform:scaleX(-1)}
+html[dir=ltr] :is(.ef-tool-card,#efToolGroups button,#efNavigation button,.squadSourceControls button,#teamView button){white-space:normal;overflow-wrap:anywhere;line-height:1.22;height:auto}
+html[dir=ltr] #efNavigation button{font-size:clamp(10px,2.8vw,13px);min-width:0;padding-inline:2px}
+html[dir=ltr] :is(#efToolGroups,#efToolbar,.squadSourceControls,.hd-head,.ef-search,.ef-tool-card,.ef-intro){direction:ltr;text-align:start}
+html[dir=ltr] #efToolGroups button{text-align:start;min-width:0}
+html[dir=ltr] #efToolGroups button span{min-width:0}
+html[dir=ltr] #localRoster label{grid-template-columns:minmax(82px,32%) minmax(0,1fr);overflow-wrap:anywhere}
+@media(max-width:480px){
+  html.ef-redesign .ef-on-home .head{gap:6px}
+  html.ef-redesign .ef-on-home .head :is(button,.badge){padding-inline:6px;max-width:32%;white-space:normal;overflow-wrap:anywhere}
+  #languagePicker{padding:0 5px}
+}
+@media(max-width:365px){#languagePicker svg{display:none}}
+body:not(.ef-on-home) .head>div:first-child{padding-inline-end:74px;min-width:0}
+@media(max-width:520px){
+  body:not(.ef-on-home) .head>div:first-child{flex:1 0 100%;box-sizing:border-box}
+  .head .eyebrow{max-width:100%;overflow-wrap:anywhere}
+  html.ef-redesign .head{gap:6px}
+  html.ef-redesign .head :is(button,.badge){padding-inline:5px;max-width:32%;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:419px){
+  html.ef-redesign .ef-on-home .head .eyebrow{letter-spacing:0;font-size:8px}
+}
+@media(max-width:359px){
+  html.ef-redesign .ef-on-home .head .eyebrow{display:none}
+  html.ef-redesign .ef-on-home .head h1{font-size:21px}
+}
+html[dir=ltr] #teamView{direction:ltr}
+html #localRoster :is(label,small,p){color:#e0dcf7}
+html #localRoster [role=alert]{color:#ffd896}
+html #localRoster h3{color:white}

@@ -1,0 +1,267 @@
+.sgh-rival {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  background: #f6f9fc;
+  color: #17243a;
+}
+.sgh-rival > svg.squadJersey { display: block; flex: 0 0 24px; width: 24px; height: 27px; margin: 0; }
+.sgh-rival strong,.sgh-rival small { display: block; }
+.sgh-rival strong { font-size: 14px; }
+.sgh-rival small { color: #40546e; font-size: 11px; }
+.sgh-root {
+  --height: 114px;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  margin-top: 6px;
+  color: #16243a;
+  font-size: 12px;
+}
+.sgh-root .sgh-card {
+  min-width: 0;
+  position: relative;
+  padding: 7px 9px 6px;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px #29405d10;
+  background: #fff;
+  color: #16243a;
+  color-scheme: light;
+}
+.sgh-root .sgh-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.sgh-root .sgh-heading h5 { margin: 0; color: #17243a; font-size: 15px; }
+.sgh-root .sgh-heading button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border: 1px solid #d5dfe9;
+  border-radius: 7px;
+  background: #f4f8fc;
+  color: #3b5673;
+  padding: 0;
+}
+.sgh-root .sgh-heading button[aria-expanded="true"] { border-color: #147663; color: #0c6754; }
+.sgh-root .sgh-heading svg { width: 18px; height: 18px; }
+.sgh-root .sgh-heading [data-sgh-options] svg path { stroke: #3b5673; }
+.sgh-root .sgh-heading [data-sgh-options][aria-expanded="true"] svg path { stroke: #0c6754; }
+.sgh-root .sgh-options { margin-top: 8px; padding-top: 8px; border-top: 1px solid #dce5ef; }
+.sgh-root .sgh-options[hidden] { display: none; }
+.sgh-root .sgh-controls {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+  max-width: 440px;
+}
+.sgh-root .sgh-controls select {
+  min-width: 0;
+  min-height: 36px;
+  border-radius: 7px;
+  border: 1px solid #d5dfe9;
+  background: #f4f8fc;
+  color: #16243a;
+  padding: 4px;
+  font-size: 12px;
+}
+.sgh-root .sgh-results { --height: 72px; }
+.sgh-root .sgh-results .sgh-axis > strong { top: 0; }
+.sgh-root .sgh-results .sgh-plot { grid-template-columns: repeat(var(--columns),minmax(56px,1fr)); }
+.sgh-root .sgh-results .sgh-point { width: 54px; }
+.sgh-root .sgh-chart {
+  --top: 36px;
+  display: grid;
+  grid-template-columns: 38px minmax(0,1fr);
+  margin-block: 0 1px;
+  color: #40546e;
+}
+.sgh-root .sgh-axis { position: relative; text-align: center; font-size: 10px; }
+.sgh-root .sgh-axis > strong { position: absolute; top: 7px; left: 0; right: 0; }
+.sgh-root .sgh-axis > div { position: relative; height: var(--height); top: var(--top); }
+.sgh-root .sgh-axis span { position: absolute; top: var(--y); right: 5px; transform: translateY(-50%); }
+.sgh-root .sgh-scroll { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-color: #a4b7ca #f4f8fc; }
+.sgh-root .sgh-plot {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--columns),minmax(76px,1fr));
+  padding: var(--top) 2px 0;
+}
+.sgh-root .sgh-chart-defense .sgh-plot { padding-bottom: 12px; }
+.sgh-root .sgh-grid {
+  position: absolute;
+  inset: var(--top) 0 auto;
+  height: var(--height);
+  background: #f7faff;
+  pointer-events: none;
+}
+.sgh-root .sgh-gridline {
+  position: absolute;
+  inset: var(--y) 0 auto;
+  border-top: 1px solid #d9e3ef;
+}
+.sgh-root .sgh-column {
+  position: relative;
+  min-width: 0;
+  padding-bottom: 1px;
+}
+.sgh-root .sgh-track { position: relative; height: var(--height); border-inline-start: 1px solid #d9e3ef; }
+.sgh-root .sgh-upcoming::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--top) + 4px) 2px 0;
+  border: 1px solid #147663;
+  border-radius: 7px;
+  background: #16876d13;
+  pointer-events: none;
+}
+.sgh-root .sgh-x {
+  display: block;
+  position: relative;
+  text-align: center;
+  margin: 4px auto 0;
+  max-width: 68px;
+  font-size: 10px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sgh-root [data-tone="good"] { --dot: #087c55; }
+.sgh-root [data-tone="near"] { --dot: #66778e; }
+.sgh-root [data-tone="bad"] { --dot: #bc3453; }
+.sgh-root .sgh-point {
+  position: absolute;
+  z-index: 1;
+  top: var(--y);
+  left: 50%;
+  width: 74px;
+  height: 40px;
+  transform: translate(-50%,-50%);
+  border: 0;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+.sgh-root .sgh-point:hover,.sgh-root .sgh-point[aria-expanded="true"] { background: #dcebf88c; }
+.sgh-root .sgh-point-id { position: absolute; inset: auto 0 23px; display: grid; justify-items: center; gap: 1px; }
+.sgh-root .sgh-point-id bdi {
+  max-width: 71px;
+  color: #243b57;
+  font-size: 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sgh-root svg.squadJersey { display:block; width: 16px; height: 18px; margin: 0; filter: none; }
+.sgh-root .sgh-dot,.sgh-root .sgh-legend span i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.sgh-root .sgh-dot { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 0 2px #fff; }
+.sgh-root [data-baseline="missing"] .sgh-dot { background: #f7faff; border: 1px solid #66778e; }
+.sgh-root [data-method="full"] .sgh-dot { border-radius: 1px; transform: translate(-50%,-50%) rotate(45deg); }
+.sgh-root .sgh-point strong {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 8px);
+  transform: translateY(-50%);
+  color: #17243a;
+  font-size: 10px;
+  text-shadow: 0 1px 2px #fff,0 -1px 2px #fff;
+}
+.sgh-root .sgh-legend { display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: center; margin: 9px 0; font-size: 10px; }
+.sgh-root .sgh-legend span { color: #40546e; }
+.sgh-root .sgh-legend i { vertical-align: middle; }
+.sgh-root .sgh-summary,.sgh-root .sgh-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px;
+}
+.sgh-root :is(.sgh-summary,.sgh-detail-stats)>div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  text-align: center;
+  padding: 5px 3px;
+  border: 1px solid #dce5ef;
+  border-radius: 7px;
+  background: #f4f8fc;
+}
+.sgh-root :is(.sgh-summary,.sgh-detail-stats) strong { color: #17243a; font-size: 14px; }
+.sgh-root :is(.sgh-summary,.sgh-detail-stats) small { font-size: 10px; line-height: 1.3; color: #40546e; }
+.sgh-root .sgh-source { margin: 8px 0 0; color: #40546e; font-size: 11px; }
+.sgh-root .sgh-empty { margin: 14px 0; color: #40546e; }
+.sgh-root .sgh-loading { color: inherit; margin: 6px 0; }
+.sgh-root .sgh-card:has(.sgh-detail:not([hidden])) { z-index: 2; }
+.sgh-root .sgh-detail[hidden] { display: none; }
+.sgh-root .sgh-detail {
+  position: absolute;
+  inset: 46px 7px auto;
+  z-index: 3;
+  max-width: 420px;
+  background: #fff;
+  color: #17243a;
+  border: 1px solid #9fb5cb;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #273a5529;
+  padding: 8px;
+}
+.sgh-root .sgh-detail-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sgh-root .sgh-detail-head small { display: block; color: #40546e; }
+.sgh-root .sgh-detail-head svg.squadJersey { width: 27px; height: 30px; }
+.sgh-root .sgh-detail-head button[data-sgh-close] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #e5edf6;
+  color: #17243a;
+  border: 1px solid #b6c6d7;
+  border-radius: 9px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+.sgh-root :is(button,select,.sgh-scroll):focus-visible { outline: 2px solid #147663; outline-offset: -2px; }
+@media (max-width: 450px) {
+  .sgh-root .sgh-chart { grid-template-columns: 31px minmax(0,1fr); }
+  .sgh-root .sgh-controls select { min-height: 38px; font-size: 16px; }
+}
+
+@media (max-width: 760px) {
+  .squadExpansion.squadMatchupExpansion {
+    scroll-margin-top: calc(28px + env(safe-area-inset-top, 0px));
+  }
+  .squadBenchGrid > .squadMatchupExpansion { margin-inline: -11px; }
+  .sgh-root {
+    --height: clamp(48px, calc((100dvh - 470px) / 2), 114px);
+  }
+  .sgh-root:has(> .sgh-loading:only-child) {
+    min-height: calc(2 * var(--height) + 222px);
+    align-content: start;
+  }
+  .sgh-root .sgh-empty {
+    min-height: calc(var(--height) + 25px);
+  }
+}
+
+@media (max-width: 400px) {
+  .squadBenchGrid > .squadMatchupExpansion { margin-inline: -6px; }
+}
