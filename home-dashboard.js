@@ -213,6 +213,49 @@ const stats=[
 ];
 const statCells=()=>stats.map(()=>'<td dir="ltr"></td>').join('');
 $('hdBoxHead').innerHTML=`<tr><th scope="col">שחקן</th><th scope="col" aria-sort="descending">PIR</th>${stats.slice(1).map(([label])=>`<th scope="col">${label}</th>`).join('')}</tr><tr id="hdTeamTotal" hidden><th scope="row">סה״כ קבוצה</th>${statCells()}</tr>`;
+// Native touch scrolling would move this wide table diagonally. The browser keeps
+// vertical swipes (touch-action: pan-y); sideways swipes are followed here.
+const boxScroll=$('hdGameBox').querySelector('.hd-box-scroll');
+let swipe=null,glide=0;
+const stopGlide=()=>{cancelAnimationFrame(glide);glide=0;};
+boxScroll.addEventListener('touchstart',event=>{
+ stopGlide();
+ const touch=event.touches[0];
+ swipe=event.touches.length===1?{x:touch.clientX,y:touch.clientY,axis:null,samples:[{x:touch.clientX,t:event.timeStamp}]}:null;
+},{passive:true});
+boxScroll.addEventListener('touchmove',event=>{
+ if(!swipe||event.touches.length!==1){swipe=null;return;}
+ const {clientX:x,clientY:y}=event.touches[0];
+ if(!swipe.axis){
+  const across=Math.abs(x-swipe.x),down=Math.abs(y-swipe.y);
+  if(Math.max(across,down)<6)return;
+  swipe.axis=across>down?'x':'y';
+ }
+ if(swipe.axis!=='x')return;
+ if(event.cancelable)event.preventDefault();
+ boxScroll.scrollLeft-=x-swipe.x;
+ swipe.x=x;
+ swipe.samples=[...swipe.samples.filter(sample=>event.timeStamp-sample.t<150),{x,t:event.timeStamp}];
+},{passive:false});
+boxScroll.addEventListener('touchcancel',()=>{swipe=null;});
+boxScroll.addEventListener('touchend',event=>{
+ const samples=swipe?.axis==='x'?swipe.samples:[];
+ swipe=null;
+ // Holding still before letting go means the table should stay where it is.
+ if(samples.length<2||event.timeStamp-samples.at(-1).t>100||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const first=samples[0],last=samples.at(-1);
+ let speed=(last.x-first.x)/Math.max(1,last.t-first.t),previous=performance.now(),position=boxScroll.scrollLeft;
+ const step=now=>{
+  const elapsed=Math.min(40,Math.max(0,now-previous));
+  previous=now;
+  position-=speed*elapsed;
+  boxScroll.scrollLeft=position;
+  speed*=Math.exp(-elapsed/325);
+  // The browser clamps the offset, so a difference means the edge was reached.
+  glide=Math.abs(speed)>.03&&Math.abs(boxScroll.scrollLeft-position)<2?requestAnimationFrame(step):0;
+ };
+ glide=requestAnimationFrame(step);
+});
 function setText(element,value){
  if(element.textContent!==value)element.textContent=value;
 }
@@ -235,7 +278,7 @@ $('hdTeamPicker').onclick=event=>{
  selectedClub=button.dataset.hdClub;
  for(const item of $('hdTeamPicker').children)item.setAttribute('aria-pressed',String(item===button));
  paintTeamSelection(boxScores.get(activeGame.gameCode));
- $('hdGameBox').querySelector('.hd-box-scroll').scrollTop=0;
+ boxScroll.scrollTop=0;
 };
 function paintGameDetails(game){
  const status=gameStatus(game);
@@ -306,7 +349,8 @@ function openGame(game){
  displayedPlayers=null;
  playerRows.clear();
  $('hdBoxRows').replaceChildren();
- $('hdGameBox').querySelector('.hd-box-scroll').scrollTo(0,0);
+ stopGlide();
+ boxScroll.scrollTo(0,0);
  const gameTitle=$('hdGameTitle');
  gameTitle.textContent=`${club(game.local.club)} – ${club(game.road.club)}`;
  $('hdGameSource').href=`https://live.euroleague.net/api/Boxscore?gamecode=${game.gameCode}&seasoncode=${season}`;

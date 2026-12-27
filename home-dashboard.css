@@ -360,8 +360,8 @@ html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=pa
  background:var(--hd-schedule-bg);border-color:var(--hd-schedule-border);color:var(--hd-schedule-accent);
 }
 .hd-box-scroll {
- flex:1;min-height:160px;overflow:auto;-webkit-overflow-scrolling:touch;
- overscroll-behavior:contain;overflow-anchor:none;border:1px solid var(--line);border-radius:10px;
+ flex:1;min-height:160px;overflow:auto;touch-action:pan-y pinch-zoom;
+ overscroll-behavior:none;overflow-anchor:none;border:1px solid var(--line);border-radius:10px;
 }
 /* One table with every statistic. Player and PIR stay in place while it scrolls sideways. */
 #hdGameDialog .hd-box-table {
