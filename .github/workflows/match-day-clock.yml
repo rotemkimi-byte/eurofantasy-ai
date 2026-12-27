@@ -1,0 +1,93 @@
+name: EuroFantasy match-day clock
+# GitHub starts scheduled workflows hours late. While a game is close, this job
+# stays awake and requests the regular status sync at a dependable interval.
+# Everything lives in this file: publication rejects unknown files in the repo.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '8,28,48 * * * *'
+
+permissions: {}
+
+# A start that arrives while the clock is running waits and takes over from it.
+concurrency:
+  group: eurofantasy-match-day-clock
+  cancel-in-progress: false
+
+jobs:
+  clock:
+    if: github.repository_id == '1466932960' && github.repository == 'rotemkimi-byte/eurofantasy-ai' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Request status syncs until the last nearby game starts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const MINUTE = 60000, HOUR = 60 * MINUTE;
+            const AHEAD = 12 * HOUR, CLOSE = 4 * HOUR, SHIFT = 5 * HOUR;
+            const SYNC = 'scheduled-fast-live-sync.yml', PUBLISH = 'publish-live-demo.yml', SELF = 'match-day-clock.yml';
+            const repo = context.repo, began = Date.now();
+            const sleep = ms => new Promise(resolve => setTimeout(resolve, Math.max(0, ms)));
+
+            async function nextStarts() {
+              const { data } = await github.rest.repos.getContent({ ...repo, ref: 'main',
+                path: 'data/context/E2026-schedule.json', mediaType: { format: 'raw' } });
+              const games = JSON.parse(typeof data === 'string' ? data : Buffer.from(data).toString('utf8')).data;
+              if (!Array.isArray(games) || !games.length) throw Error('Schedule is empty');
+              const now = Date.now();
+              return games.map(game => Date.parse(game.utcDate))
+                .filter(start => start > now && start <= now + AHEAD).sort((a, b) => a - b);
+            }
+            const start = workflow_id => github.rest.actions.createWorkflowDispatch({ ...repo, workflow_id, ref: 'main' });
+            async function runsSince(workflow_id, since) {
+              const { data } = await github.rest.actions.listWorkflowRuns({ ...repo, workflow_id, per_page: 20 });
+              // Run times have whole seconds.
+              return data.workflow_runs.filter(run => Date.parse(run.created_at) >= since - 2000);
+            }
+
+            async function refresh() {
+              const requested = Date.now();
+              await start(SYNC);
+              let sync;
+              while (Date.now() < requested + 10 * MINUTE) {
+                await sleep(20000);
+                sync = (await runsSince(SYNC, requested)).find(run => run.status === 'completed');
+                if (sync) break;
+              }
+              if (!sync) return core.warning('The sync did not finish within 10 minutes');
+              if (sync.conclusion !== 'success') return core.warning(`The sync ended as ${sync.conclusion}`);
+              // A completed sync normally starts publication by itself. Make sure it did.
+              const finished = Date.parse(sync.updated_at);
+              await sleep(45000);
+              if (!(await runsSince(PUBLISH, finished)).length) {
+                await start(PUBLISH);
+                core.info('Publication was requested directly');
+              }
+              core.info(`Refreshed at ${new Date().toISOString()}`);
+            }
+
+            let failures = 0;
+            for (;;) {
+              const tick = Date.now();
+              let wait = 5 * MINUTE;
+              try {
+                const starts = await nextStarts();
+                if (!starts.length) return core.info('No game starts in the next 12 hours');
+                if (tick - began >= SHIFT) {
+                  await start(SELF);
+                  return core.info('Handing over to a new run');
+                }
+                await refresh();
+                failures = 0;
+                wait = (starts[0] - tick <= CLOSE ? 15 : 30) * MINUTE;
+              } catch (error) {
+                core.warning(error.message);
+                if (++failures === 5) throw error;
+              }
+              await sleep(tick + wait - Date.now());
+            }
