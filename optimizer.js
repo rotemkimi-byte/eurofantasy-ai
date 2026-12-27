@@ -19,45 +19,44 @@
     output.innerHTML = `<p class="${error ? 'bad' : 'notice'}" role="${error ? 'alert' : 'status'}">${esc(message)}</p>`;
   }
 
-  function playerCard({ player, forecast }, showSeason = false) {
-    const form = forecast.recentForm;
-    const season = form?.latestSeason === 'E2026' ? form.season : null;
-    const metrics = showSeason
-      ? [[clubNumber(season?.avgPir), 'PIR עונתי'], [clubNumber(season?.avgMinutes), 'דק׳']]
-      : [[clubNumber(forecast.expected), 'PIR לסגל'], [clubNumber(player.price), 'קרדיט']];
-    return squadCourtCard(player, metrics);
+  const ROLE_LABELS = { captain:'קפטן ×2', sixth:'שחקן שישי ×1', bench:'ספסל ×0.5' };
+  function playerCard({ player, forecast, role }) {
+    return squadCourtCard(player, [
+      [clubNumber(forecast.expected), 'PIR לסגל'],
+      [clubNumber(player.price), 'קרדיט']
+    ], { role:ROLE_LABELS[role] || '', captain:role === 'captain' });
   }
 
   function renderSquad(result, candidates, coach, budgetCredits, coachCredits) {
-    const selected = result.selected.map(id => candidates.get(id))
-      .sort((a, b) => b.forecast.expected - a.forecast.expected);
-    const positions = SQUAD_SLOTS.slice(0, 5).map(([position]) => position);
-    const bench = [...selected];
-    const starters = positions.map(position =>
-      bench.splice(bench.findIndex(({ player }) => player.pos === position), 1)[0]
-    );
+    const selected = result.roster.map(({ id, role }) => ({ ...candidates.get(id), role }));
+    const starters = selected.filter(({ role }) => role === 'captain' || role === 'starter');
+    const cards = role => selected.filter(item => item.role === role).map(playerCard).join('');
     const total = Math.round(result.cost * 10) + coachCredits;
 
     output.innerHTML = `<div class="buildSquadSummary" role="status">
+      <span>נקודות פנטזי צפויות <bdi>${clubNumber(result.score)}</bdi></span>
       <span>עלות כולל מאמן <bdi>${clubNumber(total / 10)} / ${clubNumber(budgetCredits / 10)}</bdi></span>
       <span>נשארו <bdi>${clubNumber((budgetCredits - total) / 10)}</bdi> קרדיט</span>
-      <span>PIR משוקלל לסגל <bdi>${clubNumber(result.score)}</bdi></span>
+      <span title="גארדים–פורוורדים–סנטרים">מערך <bdi dir="ltr">${result.formation.join('–')}</bdi></span>
     </div>
     <p class="muted">הצפי משקלל את הסיכוי לשחק. נכללים רק שחקנים עם דקות מוכחות שמשחקם טרם התחיל.</p>
     <div class="squadCourt buildSquadCourt">
       <div class="squadCourtLines" aria-hidden="true"></div>
       <section class="buildSquadStarters">
         <h4>חמישייה</h4>
-        ${squadCourtRows(starters, positions, item => playerCard(item))}
+        ${squadCourtRows(starters, starters.map(({ player }) => player.pos), playerCard)}
       </section>
       <section class="buildSquadBench">
         <h4>ספסל</h4>
-        <div class="buildSquadBenchGrid">${bench.map(item => playerCard(item, true)).join('')}</div>
+        <div class="buildSquadBenchGrid buildSquadBenchFour">${cards('bench')}</div>
       </section>
-      <section class="buildSquadCoach">
-        <h4>מאמן</h4>
-        ${squadCourtCard(coach, [[clubNumber(coach.price), 'קרדיט']], { coach:true })}
-      </section>
+      <div class="superCourtSideline">
+        <section><h4>שחקן שישי</h4>${cards('sixth')}</section>
+        <section class="buildSquadCoach">
+          <h4>מאמן</h4>
+          ${squadCourtCard(coach, [[clubNumber(coach.price), 'קרדיט']], { coach:true })}
+        </section>
+      </div>
     </div>`;
   }
 
@@ -117,7 +116,7 @@
         const score = Number(forecast.squadExpected);
         const confidence = Number(forecast.confidence);
         if (!Number.isFinite(score) || !Number.isFinite(confidence) || confidence < threshold) return;
-        pool.push({ id, position, cost, score });
+        pool.push({ id, position, cost, score, club: canonicalTeam(player.team) });
         candidates.set(id, { player, forecast });
       });
       if (!pool.length) {
@@ -128,7 +127,7 @@
         return;
       }
 
-      const response = await fetch('./optimizer-worker.js?v=1', { cache: 'no-store' });
+      const response = await fetch('./optimizer-worker.js?v=2', { cache: 'no-store' });
       if (!response.ok) throw new Error('Optimizer worker load failed');
       url = URL.createObjectURL(new Blob([await response.text()], { type: 'text/javascript' }));
       worker = new Worker(url);
@@ -163,7 +162,7 @@
           finish();
         }
       };
-      worker.postMessage({ pool, budget: budgetCredits - coachCredits });
+      worker.postMessage({ pool, budget: budgetCredits - coachCredits, coachClub: canonicalTeam(coach.team) });
     } catch (error) {
       console.error('Optimizer failed', error);
       showMessage('לא ניתן להפעיל את החישוב. רענן את האתר ונסה שוב.', true);

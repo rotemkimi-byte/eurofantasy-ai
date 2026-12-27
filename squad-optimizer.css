@@ -263,6 +263,18 @@
   gap:8px 5px;
 }
 :is(#optResult,#superResult) .buildSquadPlayer { min-width:0; text-align:center; }
+#optResult .buildSquadBenchFour { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#optResult .buildSquadRole {
+  justify-self:center;
+  padding:1px 6px;
+  border-radius:4px;
+  background:#ffdc82;
+  color:#332300;
+  font-size:10px;
+  font-weight:800;
+}
+#optResult .buildSquadCaptain .buildSquadIdentity { box-shadow:inset 0 0 0 2px #edce79; }
+#optResult .superCourtSideline .buildSquadPlayer { width:100%; }
 :is(#optResult,#superResult) .buildSquadPlayer .squadJersey { width:36px; height:42px; margin-bottom:2px; }
 :is(#optResult,#superResult) .buildSquadBench .squadJersey { width:29px; height:34px; }
 :is(#optResult,#superResult) .buildSquadIdentity {
