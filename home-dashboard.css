@@ -363,6 +363,11 @@ html.ef-redesign .ef-active-tool-nav #efSectionNavigation button[aria-current=pa
  flex:1;min-height:160px;overflow:auto;touch-action:pan-y pinch-zoom;
  overscroll-behavior:none;overflow-anchor:none;border:1px solid var(--line);border-radius:10px;
 }
+/* iOS drags its scroll indicator into the table when a swipe is followed in script. */
+@media(hover:none) and (pointer:coarse) {
+ .hd-box-scroll { scrollbar-width:none; }
+ .hd-box-scroll::-webkit-scrollbar { display:none; }
+}
 /* One table with every statistic. Player and PIR stay in place while it scrolls sideways. */
 #hdGameDialog .hd-box-table {
  --hd-name-width:clamp(104px,30vw,240px);
