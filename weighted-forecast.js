@@ -468,6 +468,7 @@ model=function(p){
  if(!evidence||policy?.schema!=='plans-v1')return {...x,squadEligible:false,value:0};
  if(!plans||currentRoster!==players||plans.expires<=Date.now()){
   currentRoster=players;
+  evidence.learned={report:window.__learningReport,modelId:window.__learningModelId};
   plans=C.prepareRotations(evidence,players,policy,previous);
  }
  const frozen=plans.rows.get(p)||plans.rows.get(players.find(q=>q.fantasy_id!=null&&q.fantasy_id===p.fantasy_id&&P.team(q.team)===P.team(p.team)));

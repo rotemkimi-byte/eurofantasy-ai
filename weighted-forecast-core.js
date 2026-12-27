@@ -262,7 +262,11 @@ function actionProjection(frozen,weights,omit=-1){
  const minutes=a.rotation?(overrides.some(Boolean)?R.roleMinutes(a.rotation,overrides):a.minutes):clip(a.minutes*(1+role),0,40);
  const exposure=a.minutes>0?minutes/a.minutes:0;
  const values=a.actions.map((value,j)=>value*exposure*(1+Math.sign(value)*shifts[j]));
- return {minutes,values,expected:sum(values,v=>v)};
+ const fix=a.correction,volume=sum(values,Math.abs);
+ if(!fix||!(volume>0))return {minutes,values,expected:sum(values,v=>v)};
+ // Spread the correction over the actions so the breakdown still adds up.
+ const corrected=values.map(v=>v+fix.pir*Math.abs(v)/volume);
+ return {minutes:clip(minutes+fix.minutes,0,40),values:corrected,expected:sum(corrected,v=>v)};
 }
 function legacyProject(frozen,weights=defaults,omit=-1){
  const w=valid(weights)?weights:defaults;
@@ -300,7 +304,9 @@ function apply(x,p,frozen,weights){
  x.expected=expected;
  if(actionLine){
   x.minutes=actionLine.minutes;x.actionValues=actionLine.values;x.source=frozen.action.origin;
-  x.learning={basePir:frozen.base,baseMinutes:frozen.minutes,applied:false};
+  const fix=frozen.action.correction;
+  x.learning={basePir:frozen.base,baseMinutes:frozen.minutes,applied:!!fix,
+   ...(fix?{pirChange:fix.pir,minutesChange:fix.minutes,sample:fix.sample}:{})};
  }else if(num(frozen.minutes)!==null){
   const minutesDelta=(frozen.signals[indices.teamMarket]??0)*w.teamMarket*.15
    +(frozen.signals[indices.injuries]??0)*w.injuries*.1
